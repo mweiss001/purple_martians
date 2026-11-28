@@ -214,9 +214,7 @@ class mwNetgame
    void session_flush_active_at_server_exit();
    void session_check_active_in_db();
 
-
-
-
+   bool does_player_have_valid_session_muid(int p);
 
 
 

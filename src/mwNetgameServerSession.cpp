@@ -21,13 +21,8 @@ void mwNetgame::session_close(int p, int er)
    if (er == 4) sprintf(endreason, "comm_loss");
    if (er == 6) sprintf(endreason, "inactive");
    if (er == 8) sprintf(endreason, "server quit");
-
    session_update(p, endreason);
-//   mLevel.mPlayer.loc[p].session_id = 0;
-
    strcpy(mLevel.mPlayer.loc[p].session_muid, "");
-
-
 }
 
 // this is called every frame from server_control() to check and clean up active sessions
@@ -35,18 +30,7 @@ void mwNetgame::session_check_active()
 {
    if (!mLog.log_types[LOG_NET_SESSION].action) return;
    for (int p=1; p<8; p++)
-   {
-
-      // get session id from player
-      char muid[17];
-      strcpy(muid, mLevel.mPlayer.loc[p].session_muid);
-      if ((strlen(muid) == 16) && (!mLevel.mPlayer.syn[p].active)) session_close(p, 6); // session still active, but player is not active anymore
-
-
-
-      //if ((mLevel.mPlayer.loc[p].session_id) && (!mLevel.mPlayer.syn[p].active)) session_close(p, 6); // session still active, but player is not active anymore
-   }
-
+      if ((does_player_have_valid_session_muid(p) && !mLevel.mPlayer.syn[p].active)) session_close(p, 6); // valid session_muid, but player not active
 }
 
 
@@ -60,71 +44,34 @@ void mwNetgame::session_check_active_in_db()
    mSql.execute_sql_and_return_vector_string("SELECT muid FROM sessions WHERE endreason='open'", mSql.db_sessions, ret );
 
    // iterate
-   for (const auto &muid : ret)
+   for (const auto &session_muid : ret)
    {
-      // check if id matches a currently active player
+      // check if session_muid matches a currently active player
       int still_active = 0;
       for (int p=1; p<8; p++)
-         if (muid == mLevel.mPlayer.loc[p].session_muid) still_active = 1;
+         if (session_muid == mLevel.mPlayer.loc[p].session_muid) still_active = 1;
 
       if (!still_active)
       {
          printf("\nFound orphaned open session in database, setting endreason to 'unknown'\n");
          char sql[80];
-         sprintf(sql, "UPDATE sessions SET endreason='unknown' WHERE muid=%s", muid.c_str());
+         sprintf(sql, "UPDATE sessions SET endreason='unknown' WHERE muid='%s'", session_muid.c_str());
          mSql.execute_sql(sql, mSql.db_sessions);
       }
    }
 }
 
-
-
-
-
-//
-//
-//    // find all open sessions in database
-// //   std::vector<std::vector<int>> matrix = {};
-// //   mSql.execute_sql_and_return_2d_vector_int("SELECT muid FROM sessions WHERE endreason='open'", mSql.db_sessions, matrix );
-//
-//    // iterate
-//    for (auto m : matrix)
-//    {
-//       int id = m[0];
-//
-//       // check if id matches a currently active player
-//       int still_active = 0;
-//       for (int p=1; p<8; p++)
-//          if (mLevel.mPlayer.loc[p].session_id == id) still_active = 1;
-//
-//       if (!still_active)
-//       {
-//          printf("\nFound orphaned open session in database, setting endreason to 'unknown'\n");
-//          char sql[80];
-//          sprintf(sql, "UPDATE sessions SET endreason='unknown' WHERE id=%d", id);
-//          mSql.execute_sql(sql, mSql.db_sessions);
-//       }
-//    }
-// }
-
-
+bool mwNetgame::does_player_have_valid_session_muid(int p)
+{
+   if (strlen(mLevel.mPlayer.loc[p].session_muid) < 16) return false;
+   return true;
+}
 
 void mwNetgame::session_flush_active_at_server_exit()
 {
    if (!mLog.log_types[LOG_NET_SESSION].action) return;
    for (int p=1; p<8; p++)
-   {
-      // get session id from player
-      char muid[17];
-      strcpy(muid, mLevel.mPlayer.loc[p].session_muid);
-      if (strlen(muid) == 16) session_close(p, 8);
-
-      //
-      // if (mLevel.mPlayer.loc[p].session_id)
-      //    session_close(p, 8);
-
-
-   }
+      if (does_player_have_valid_session_muid(p)) session_close(p, 8);
 }
 
 
@@ -137,24 +84,12 @@ void mwNetgame::session_update_at_level_done()
    // printf("frame:%d - session_save_active_at_level_done() level:%d  ffs:%d  )\n ", mLoop.frame_num, mLevel.play_level, mLoop.ff_state);
    if (!mLog.log_types[LOG_NET_SESSION].action) return;
    for (int p=1; p<8; p++)
-   {
-      // get session_muid from player
-      char muid[17];
-      strcpy(muid, mLevel.mPlayer.loc[p].session_muid);
-      if (strlen(muid) == 16)
+      if (does_player_have_valid_session_muid(p))
       {
          if (mLevel.play_level != 1) mLevel.mPlayer.syn[p].stat_next_levels++;
          if (p == mGameState.level_done_player) mLevel.mPlayer.syn[p].stat_exits++;
          session_update(p);
       }
-   }
-      // if (mLevel.mPlayer.loc[p].session_id)
-      // {
-      //    if (mLevel.play_level != 1) mLevel.mPlayer.syn[p].stat_next_levels++;
-      //    if (p == mGameState.level_done_player) mLevel.mPlayer.syn[p].stat_exits++;
-      //    session_update(p);
-      // }
-
 }
 
 void mwNetgame::session_open(const char* address, const char* hostname, int p, int endreason)
@@ -192,7 +127,7 @@ void mwNetgame::session_open(const char* address, const char* hostname, int p, i
    while (muid_created == false)
    {
       // generate a new muid
-      std::string muid = mMiscFnx.generate_muid();
+      muid = mMiscFnx.generate_muid();
 
       // check if muid already exists
       char sql[500];
@@ -204,7 +139,7 @@ void mwNetgame::session_open(const char* address, const char* hostname, int p, i
       else
       {
          muid_created = true;
-         printf("muid: '%s' created and tested for uniqueness\n", muid.c_str());
+         //printf("muid: '%s' created and tested for uniqueness\n", muid.c_str());
       }
    }
 
@@ -213,11 +148,17 @@ void mwNetgame::session_open(const char* address, const char* hostname, int p, i
    "INSERT INTO sessions (muid, dt_start, ip, port, hostname, player_num, player_color,         player_name, endreason) VALUES('%s', '%s', '%s', %d, '%s', %d, %d, '%s', 'open');" ,
                           muid.c_str(), ts.c_str(),   ip, port, hostname, p,          mLevel.mPlayer.syn[p].color, name.c_str());
 
+   //printf("test 1\n");
+
+
+
    mSql.execute_sql(sql, mSql.db_sessions);
 
+   //printf("test 2\n");
+
+   // save sessions_muid in player struct
    sprintf(mLevel.mPlayer.loc[p].session_muid, "%s", muid.c_str() );
 
-//   mLevel.mPlayer.loc[p].session_id = mSql.execute_sql_and_return_one_int(sql, mSql.db_sessions);
 
    mGameMoves.create_gm_session_link(mLevel.mPlayer.loc[p].session_muid);
 
@@ -242,15 +183,21 @@ void mwNetgame::session_update(int p, char * m_endreason)
 {
    if (!mLog.log_types[LOG_NET_SESSION].action) return;
 
-
-   // get session id from player
-   char muid[17];
-   strcpy(muid, mLevel.mPlayer.loc[p].session_muid);
-   if (strlen(muid) < 16)
+   if (!does_player_have_valid_session_muid(p))
    {
-      printf("session_update_sql p:%d muid:%s  endreason:%s) - session_muid length is less than 16! exiting\n", p, muid, m_endreason);
+      printf("session_update_sql p:%d muid:%s  endreason:%s) - session_muid length is less than 16! exiting\n", p, mLevel.mPlayer.loc[p].session_muid, m_endreason);
       return;
    }
+
+   char muid[17];
+   strcpy(muid, mLevel.mPlayer.loc[p].session_muid);
+
+
+
+   // // get session id from player
+   // char muid[17];
+   // strcpy(muid, mLevel.mPlayer.loc[p].session_muid);
+   // if (strlen(muid) < 16)
 
 
    // // get session id from player
@@ -322,7 +269,10 @@ void mwNetgame::session_update(int p, char * m_endreason)
                         rx_packets_total          , \
                         rx_packets_avg_per_sec    , \
                         rx_packets_max_per_frame  , \
-                        dt_start FROM sessions WHERE muid='?'";
+                        dt_start FROM sessions WHERE muid=?";
+
+   // printf("sql: '%s'  muid:%s  \n", sql, muid);
+
 
    sqlite3_prepare_v2(mSql.db_sessions, sql, -1, &stmt, nullptr);
 
@@ -438,7 +388,7 @@ void mwNetgame::session_update(int p, char * m_endreason)
       rx_packets_max_per_frame =?,\
       duration                 =?,\
       dt_end                   =?,\
-      endreason                =? WHERE muid='?'";
+      endreason                =? WHERE muid=?";
    sqlite3_prepare_v2(mSql.db_sessions, sql2, -1, &stmt, nullptr);
 
 
@@ -467,11 +417,8 @@ void mwNetgame::session_update(int p, char * m_endreason)
    sqlite3_bind_int(stmt,  22,  duration);
    sqlite3_bind_text(stmt, 23,  dt_end.c_str(), -1, SQLITE_TRANSIENT);
    sqlite3_bind_text(stmt, 24,  endreason, -1, SQLITE_TRANSIENT);
+   sqlite3_bind_text(stmt, 25,  muid, -1, SQLITE_TRANSIENT);
 
-   sqlite3_bind_text(stmt, 25, muid, -1, SQLITE_TRANSIENT);
-
-
-//   sqlite3_bind_int(stmt,  25,  sid);
 
    // execute and step through results
    step_result = sqlite3_step(stmt);

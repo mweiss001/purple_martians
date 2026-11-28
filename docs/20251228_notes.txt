@@ -60610,12 +60610,27 @@ void mwNetgame::session_update(int p, char * m_endreason)
    }
 
 
-
-
-
 removed all traces of old session_id
-
 test with m36 and e6430
+
+what do I need to do to save gm
+
+   // make sure we are always saving games
+   mGameMoves.autosave_game_on_level_done = 1;
+   mGameMoves.autosave_game_on_level_quit = 1;
+
+Ok I am ready to see what happens on web...
+
+
+commit and deply to o7040
+
+
+
+
+
+
+
+
 
 
 
