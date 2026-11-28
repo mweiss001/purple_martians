@@ -60624,13 +60624,321 @@ Ok I am ready to see what happens on web...
 
 commit and deply to o7040
 
+before even testing, look in code...
+
+
+going through all files in session dir alphabetically:
+
+...
+fetchDataServerStatusClients.php
+
+
+<?php
+header('Content-Type: application/json');
+
+// database setup
+$db_filepath = "/home/m/dev/purple_martians/data/sessions.db";
+if (!file_exists($db_filepath)) { echo "Database file: $db_filepath not found."; return; }
+$db = new PDO("sqlite:$db_filepath");
+
+function show_player_num_icon_name_host($num, $col, $name, $sid, $host, $ip)
+{
+   $nm = str_pad($name, 8, " ", STR_PAD_RIGHT); 
+   $ss = "Session Id:$sid";
+   $ss = str_pad($ss, 15, " ", STR_PAD_RIGHT); 
+   $ip = "IP:$ip";
+   $ip = str_pad($ip, 20, " ", STR_PAD_RIGHT); 
+   $hn = "Hostname:$host";
+   $hn = str_pad($hn, 32, " ", STR_PAD_RIGHT); 
+
+   $iconpath = "/assets/icons/player_icon_$col.png";
+   $alt = "alt=\"icon not found\"";
+   echo "<div style=\" display:flex; gap:32px; \">";
+      echo "<div class='iconTextContainer'>";
+         echo "<span class=\"text\">$num</span>";
+         echo "<img src=$iconpath $alt class='iconTextContainerIcon'>";
+         echo "<span class='iconTextContainerText'>$nm</span>";
+     echo "</div>";
+   echo "<span class='iconTextContainerText'>$ss</span>";
+   echo "<span class='iconTextContainerText'>$ip</span>";
+   echo "<span class='iconTextContainerText'>$hn</span>";
+}
+
+$res = $db->query("SELECT id, player_name, player_num, player_color, hostname, ip FROM sessions WHERE endreason='open'");
+while ($row = $res->fetch(PDO::FETCH_ASSOC))
+{
+   $num = $row['player_num'];
+   $col = $row['player_color'];
+   $nam = $row['player_name'];
+   $hst = $row['hostname'];
+   $sid = $row['id'];
+   $ip = $row['ip'];
+   echo "<tr><td style=\"text-align: left;\">";
+   show_player_num_icon_name_host($num, $col, $nam, $sid, $hst, $ip);
+   echo "</td></tr>";
+}
+
+?>
 
 
 
+new:
+
+<?php
+header('Content-Type: application/json');
+
+// database setup
+$db_filepath = "/home/m/dev/purple_martians/data/sessions.db";
+if (!file_exists($db_filepath)) { echo "Database file: $db_filepath not found."; return; }
+$db = new PDO("sqlite:$db_filepath");
+
+function show_player_num_icon_name_host($num, $col, $name, $muid, $host, $ip)
+{
+   $nm = str_pad($name, 8, " ", STR_PAD_RIGHT); 
+
+   $ss = "Session muid:$muid";
+   $ss = str_pad($ss, 15, " ", STR_PAD_RIGHT); 
+   
+   $ip = "ip:$ip";
+   $ip = str_pad($ip, 20, " ", STR_PAD_RIGHT); 
+
+   $hn = "Hostname:$host";
+   $hn = str_pad($hn, 32, " ", STR_PAD_RIGHT); 
+
+   $iconpath = "/assets/icons/player_icon_$col.png";
+   $alt = "alt=\"icon not found\"";
+   echo "<div style=\" display:flex; gap:32px; \">";
+      echo "<div class='iconTextContainer'>";
+         echo "<span class=\"text\">$num</span>";
+         echo "<img src=$iconpath $alt class='iconTextContainerIcon'>";
+         echo "<span class='iconTextContainerText'>$nm</span>";
+     echo "</div>";
+   echo "<span class='iconTextContainerText'>$ss</span>";
+   echo "<span class='iconTextContainerText'>$ip</span>";
+   echo "<span class='iconTextContainerText'>$hn</span>";
+}
+
+$res = $db->query("SELECT muid, player_name, player_num, player_color, hostname, ip FROM sessions WHERE endreason='open'");
+while ($row = $res->fetch(PDO::FETCH_ASSOC))
+{
+   $num = $row['player_num'];
+   $col = $row['player_color'];
+   $nam = $row['player_name'];
+   $hst = $row['hostname'];
+   $muid = $row['muid'];
+   $ip = $row['ip'];
+   echo "<tr><td style=\"text-align: left;\">";
+   show_player_num_icon_name_host($num, $col, $nam, $muid, $hst, $ip);
+   echo "</td></tr>";
+}
+
+?>
+
+status page is working
+
+
+fetchDataStatus.php
+refers to $db_filepath = "/home/m/dev/purple_martians/data/client_status.db";
+does not exist anymore...removing this file....
+
+
+<?php
+header('Content-Type: application/json');
+
+// database setup
+$db_filepath = "/home/m/dev/purple_martians/data/client_status.db";
+if (!file_exists($db_filepath)) { echo "Database file: $db_filepath not found."; return; }
+$db = new PDO("sqlite:$db_filepath");
+
+
+$max_records = 100000;
+
+$start_timestamp = -40000;
+if (isset($_GET['start_timestamp'])) $start_timestamp = $_GET['start_timestamp'];
+
+// if start_timestamp < 0 then subtract from last timestamp
+if ($start_timestamp < 0)
+{
+   // find last_timestamp
+   $res = $db->query("SELECT MAX(timestamp) FROM client_status");
+   if ($row = $res->fetch(PDO::FETCH_ASSOC)) $last_timestamp = $row['MAX(timestamp)'];
+   $start_timestamp = $last_timestamp + $start_timestamp;
+}
+
+$data = array();
+$sql = "SELECT * FROM client_status WHERE timestamp>=$start_timestamp ORDER BY timestamp LIMIT $max_records";
+$res = $db->query($sql);
+while ($row = $res->fetch(PDO::FETCH_ASSOC)) $data[] = $row;
+
+echo json_encode($data);
+
+?>
 
 
 
+fetchDataTimeline.php
 
+made few changes
+
+// get sessions
+$sql = "SELECT id, dt_start, dt_end, player_name, player_color, hostname FROM sessions $sqlWhere";
+$res = $db->query($sql);
+while ($row = $res->fetch(PDO::FETCH_ASSOC))
+{
+   $st     =  getJDate($row['dt_start']);
+   $en     =  getJDate($row['dt_end']);
+   $ty++;                            // each session to have unique row
+   $cl     =  $row['player_color'];  // color
+   $rn     =  $row['player_name'];   // row name
+   $nm     =  $row['player_name'];   // element name
+   $id     =  $row['id'];            // session id
+   $hn     =  $row['hostname'];      // hostame
+   $data[] = [ 'value' => [$st, $en, $ty, $cl, $rn, $nm, $id, $hn, 0, 0 ] ] ;
+}
+
+
+// get sessions
+$sql = "SELECT muid, dt_start, dt_end, player_name, player_color, hostname FROM sessions $sqlWhere";
+$res = $db->query($sql);
+while ($row = $res->fetch(PDO::FETCH_ASSOC))
+{
+   $st     =  getJDate($row['dt_start']);
+   $en     =  getJDate($row['dt_end']);
+   $ty++;                            // each session to have unique row
+   $cl     =  $row['player_color'];  // color
+   $rn     =  $row['player_name'];   // row name
+   $nm     =  $row['player_name'];   // element name
+   $muid   =  $row['muid'];          // session muid
+   $hn     =  $row['hostname'];      // hostame
+   $data[] = [ 'value' => [$st, $en, $ty, $cl, $rn, $nm, $muid, $hn, 0, 0 ] ] ;
+}
+
+
+
+fillCurrentGm.php
+changes...JOIN
+
+
+
+fillCurrentSession.php
+
+
+2026-11-28 09:18:44
+the page loads!!
+current session does not work
+
+I think I have all the things working
+
+
+Can I make it make more sense?
+
+The global values
+
+session_id
+session_muid
+etc.
+
+in sessions.js
+currentSessionId
+
+lets see if I can make this more consistant
+what is its scope?
+
+
+----------------------------
+Current Session
+----------------------------
+
+'currentSessionId'
+defined in sessions.js
+var currentSessionId;
+
+currentSessionId        = JSON.parse(sessionStorage.getItem("currentSessionId"));
+
+   if (currentSessionId        === null) fetchDataMostRecentSession();
+
+async function fetchDataMostRecentSession()
+{
+   try {
+      const response = await fetch('findMostRecentSession.php');
+      if (!response.ok) { throw new Error(`HTTP error! Status: ${response.status}`); }
+      var html = await response.text();
+      setCurrentSession(html.trim());
+   } catch (error) { console.error("Fetch error:", error.message); } // Handles network errors or the error thrown above
+}
+
+<?php
+include 'database.php';
+$sql = "SELECT muid, dt_start FROM sessions ORDER BY dt_start DESC LIMIT 1";
+$res = $db->query($sql);
+if ($row = $res->fetch(PDO::FETCH_ASSOC)) echo $row['muid'];
+?>
+
+the varaible I send to php p?sessions_muid='
+
+
+OK lets stop right there...
+
+in order to be more consistant, 
+
+var currentSessionMUID;
+var currentGmMUID;
+
+var currentSessionMUID;
+and also try to make the php variables names the same...if possible
+
+   var url = 'fillGmTable.php?sessions_muid=' + currentSessionMUID + "&view=" + gmTable.view + '&min=' + gmTable.minimized;
+
+if (isset($_GET['sessions_muid']))   $sessions_muid   = $_GET['sessions_muid'];
+
+new:
+
+
+now all refs in fillGmTable.php are common:
+
+async function fetchDataGmTable()
+{
+   var gmTable = new mtControls('gmTable', fetchDataGmTable, 0, 0, 60, ['Current', 'All', 'Orphan']);
+   var url = 'fillGmTable.php?currentSessionMUID=' + currentSessionMUID + "&view=" + gmTable.view + '&min=' + gmTable.minimized;
+
+$currentSessionMUID = "";
+$min = 0;
+$view = 0;
+
+if (isset($_GET['currentSessionMUID']))   $currentSessionMUID   = $_GET['currentSessionMUID'];
+if (isset($_GET['min']))  $min  = $_GET['min'];
+if (isset($_GET['view'])) $view = $_GET['view'];
+
+if ($currentSessionMUID)
+{
+
+
+what else gets that passed?
+
+async function fetchDataCurrentSession()
+{
+   var currentSession = new mtControls('currentSession', fetchDataCurrentSession, 0, 0, 120, ['Minimal', 'Player', 'Bandwidth']);
+   var url = 'fillCurrentSession.php?sessions_muid=' + currentSessionMUID + "&view=" + currentSession.view + '&min=' + currentSession.minimized;
+   try
+   {
+
+done...
+
+
+I think that takes care of currentSessionMUID
+
+now do currentGmMUID
+
+async function fetchDataCurrentGm()
+{
+   var currentGm = new mtControls('currentGm', fetchDataCurrentGm, 0, 1, 360, null );
+   var url = 'fillCurrentGm.php?id=' + currentGmMUID + '&min=' + currentGm.minimized;
+   try {
+
+
+I think I have all that done as well
+2026-11-28 11:04:27
+time for a commit
 
 
 

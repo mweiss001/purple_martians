@@ -2,17 +2,17 @@
 
 include 'database.php';
 
-function showSessionPlayerIconNameHost($sid, $col, $name, $host, $validId)
+function showSessionPlayerIconNameHost($muid, $col, $name, $host, $validId)
 {
    echo "Current Session: ";
 
    if (!$validId)
    {
-      echo "[$sid] not found";
+      echo "[$muid] not found";
       return;
    }
 
-   echo '<span style="font-weight: normal; ; font-size: 24px">' . $sid . '</span>';
+   echo '<span style="font-weight: normal; ; font-size: 24px">' . $muid . '</span>';
 
    $iconpath = "/assets/icons/player_icon_$col.png";
    echo "<img class='iconTextContainerIcon' src=$iconpath alt='icon not found'>";
@@ -23,18 +23,18 @@ function showSessionPlayerIconNameHost($sid, $col, $name, $host, $validId)
 }
 
 
-$id = 0;
+$currentSessionMUID = "";
 $min = 0;
 $view = 0;
 
-if (isset($_GET['id']))   $id   = $_GET['id'];
+if (isset($_GET['currentSessionMUID']))   $currentSessionMUID   = $_GET['currentSessionMUID'];
 if (isset($_GET['min']))  $min  = $_GET['min'];
 if (isset($_GET['view'])) $view = $_GET['view'];
 
-if ($id)
+if ($currentSessionMUID)
 {
    $validId = 1;
-   $res = $db->query("SELECT COUNT(*) FROM sessions WHERE id=$id");
+   $res = $db->query("SELECT COUNT(*) FROM sessions WHERE muid='$currentSessionMUID'");
    if ($res->fetchColumn() == 0)
    { 
       $min = 1;
@@ -42,7 +42,7 @@ if ($id)
    }
    else
    {      
-      $res = $db->query("SELECT *, STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dts, STRFTIME('%Y-%m-%d %H:%M:%S', dt_end, 'localtime') AS dte FROM sessions WHERE id=$id");
+      $res = $db->query("SELECT *, STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dts, STRFTIME('%Y-%m-%d %H:%M:%S', dt_end, 'localtime') AS dte FROM sessions WHERE muid='$currentSessionMUID'");
       $row = $res->fetch(PDO::FETCH_ASSOC);
       $col    = $row['player_color'];
       $name   = $row['player_name'];
@@ -56,7 +56,7 @@ if ($id)
       echo '<div class="currentSession divSectionTitleSectionFrame">';
          echo '<div class="currentSession divSectionTitleSectionContainer">';
             echo '<div class="currentSession divSectionTitleFrame">';
-               showSessionPlayerIconNameHost($id, $col, $name, $host, $validId);
+               showSessionPlayerIconNameHost($currentSessionMUID, $col, $name, $host, $validId);
             echo '</div>';
             echo '<div class="currentSession divSectionTitleFrameButtonsFrame">';
                echo '<div id="currentSessionControlsContainer"></div>';
@@ -68,7 +68,7 @@ if ($id)
       {
          $hr = "<hr class='currentSession'>";   
          echo "<div class='currentSession divSectionSubSectionPretext'>";
-            echo "Session Id      : "         . $row['id']                                  . "\n";
+            echo "Session Id      : "         . $row['muid']                                . "\n";
             echo "hostname        : "         . $row['hostname']                            . "\n";
             echo "ip:port         : "         . $row['ip'] . ":" . $row['port']             . "\n";
             echo $hr;

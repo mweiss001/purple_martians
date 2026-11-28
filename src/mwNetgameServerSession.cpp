@@ -119,44 +119,28 @@ void mwNetgame::session_open(const char* address, const char* hostname, int p, i
 
 
 
-   // generate a new muid
+   char sql[500];
    std::string muid;
-   bool muid_created = false;
-
-
-   while (muid_created == false)
+   bool muid_created_unique = false;
+   while (muid_created_unique == false)
    {
       // generate a new muid
       muid = mMiscFnx.generate_muid();
 
       // check if muid already exists
-      char sql[500];
       sprintf(sql, "SELECT COUNT(*) FROM sessions WHERE muid='%s'", muid.c_str());
-      if (mSql.execute_sql_and_return_one_int(sql, mSql.db_sessions))
-      {
-         printf("muid: '%s' exists  --  holy shit!!!\n", muid.c_str());
-      }
-      else
-      {
-         muid_created = true;
-         //printf("muid: '%s' created and tested for uniqueness\n", muid.c_str());
-      }
+      if (mSql.execute_sql_and_return_one_int(sql, mSql.db_sessions)) printf("muid: '%s' exists  --  this is very unlikely!\n", muid.c_str());
+      else muid_created_unique = true;
    }
 
-   char sql[500];
    sprintf(sql,
    "INSERT INTO sessions (muid, dt_start, ip, port, hostname, player_num, player_color,         player_name, endreason) VALUES('%s', '%s', '%s', %d, '%s', %d, %d, '%s', 'open');" ,
                           muid.c_str(), ts.c_str(),   ip, port, hostname, p,          mLevel.mPlayer.syn[p].color, name.c_str());
 
-   //printf("test 1\n");
-
-
-
    mSql.execute_sql(sql, mSql.db_sessions);
 
-   //printf("test 2\n");
 
-   // save sessions_muid in player struct
+   // save session muid in player struct
    sprintf(mLevel.mPlayer.loc[p].session_muid, "%s", muid.c_str() );
 
 
@@ -185,29 +169,12 @@ void mwNetgame::session_update(int p, char * m_endreason)
 
    if (!does_player_have_valid_session_muid(p))
    {
-      printf("session_update_sql p:%d muid:%s  endreason:%s) - session_muid length is less than 16! exiting\n", p, mLevel.mPlayer.loc[p].session_muid, m_endreason);
+      printf("session_update_sql p:%d muid:%s  endreason:%s) - invalid session_muid!\n", p, mLevel.mPlayer.loc[p].session_muid, m_endreason);
       return;
    }
 
    char muid[17];
    strcpy(muid, mLevel.mPlayer.loc[p].session_muid);
-
-
-
-   // // get session id from player
-   // char muid[17];
-   // strcpy(muid, mLevel.mPlayer.loc[p].session_muid);
-   // if (strlen(muid) < 16)
-
-
-   // // get session id from player
-   // int sid = mLevel.mPlayer.loc[p].session_id;
-   // if (!sid)
-   // {
-   //    printf("session_update_sql(%d, %s) - session_id is zero! exiting\n", p, m_endreason);
-   //    return;
-   // }
-
 
    // by default the session is still open
    char endreason[128];

@@ -577,13 +577,8 @@ let rangeTableTextSize = 1.0;
 
 let useDatatables = 1;
 
-
-
-
-
-
-var currentSessionId;
-var currentGmMuid;
+var currentSessionMUID;
+var currentGmMUID;
 
 
 function readVariablesFromSessionStorage()
@@ -596,8 +591,8 @@ function readVariablesFromSessionStorage()
    colorSliderEnable       = JSON.parse(sessionStorage.getItem("colorSliderEnable"));
    rangeTableTextSize      = JSON.parse(sessionStorage.getItem("rangeTableTextSize"));
    useDatatables           = JSON.parse(sessionStorage.getItem("useDatatables"));
-   currentSessionId        = JSON.parse(sessionStorage.getItem("currentSessionId"));
-   currentGmMuid           = JSON.parse(sessionStorage.getItem("currentGmMuid"));
+   currentSessionMUID      = JSON.parse(sessionStorage.getItem("currentSessionMUID"));
+   currentGmMUID           = JSON.parse(sessionStorage.getItem("currentGmMUID"));
 
    // if null, set default values
    if (timelineHeight          === null) timelineHeight          = 400;
@@ -607,8 +602,8 @@ function readVariablesFromSessionStorage()
    if (colorSliderEnable       === null) colorSliderEnable       = 0;
    if (rangeTableTextSize      === null) rangeTableTextSize      = 1.0;
    if (useDatatables           === null) useDatatables           = 1;
-   if (currentSessionId        === null) fetchDataMostRecentSession();
-   if (currentGmMuid           === null) fetchDataMostRecentGm();
+   if (currentSessionMUID      === null) fetchDataMostRecentSession();
+   if (currentGmMUID           === null) fetchDataMostRecentGm();
 
 
    // initialize things associated with these variables
@@ -620,7 +615,7 @@ function readVariablesFromSessionStorage()
 
 function checkLoaded()
 {
-   if ((currentGmMuid !== null) && (currentSessionId !== null)) 
+   if ((currentGmMUID !== null) && (currentSessionMUID !== null)) 
    {
       fetchDataTimeline();
       fetchDataSessionsTable();
@@ -658,16 +653,15 @@ document.addEventListener('DOMContentLoaded', (event) =>
 });
 
 
-
-function setCurrentSession(id)
+function setCurrentSessionMUID(id)
 {
-   currentSessionId = Number(id);
-   sessionStorage.setItem("currentSessionId", JSON.stringify(currentSessionId));
+   currentSessionMUID = id;
+   sessionStorage.setItem("currentSessionMUID", JSON.stringify(currentSessionMUID));
 }
-function setCurrentGmMuid(id)
+function setCurrentGmMUID(id)
 {
-   currentGmMuid = id;
-   sessionStorage.setItem("currentGmMuid", JSON.stringify(currentGmMuid));
+   currentGmMUID = id;
+   sessionStorage.setItem("currentGmMUID", JSON.stringify(currentGmMUID));
 }
 function setTimelineHeight(val)
 {
@@ -871,8 +865,8 @@ function setChartCurrentSelection()
    for (let i = 0; i < data.length; i++)
    {
       data[i].value[8] = 0; // unset
-      if (data[i].value[2] && (data[i].value[6] === currentSessionId)) data[i].value[8] = 1;
-      if (!data[i].value[2] && (data[i].value[5] === currentGmMuid)) data[i].value[8] = 1;
+      if ( data[i].value[2] && (data[i].value[6] === currentSessionMUID)) data[i].value[8] = 1;
+      if (!data[i].value[2] && (data[i].value[5] === currentGmMUID))      data[i].value[8] = 1;
    }
 }
 
@@ -1098,7 +1092,7 @@ async function fetchDataTimeline()
    {
       if (params.value[2]) // session
       {
-         setCurrentSession(params.value[6]);
+         setCurrentSessionMUID(params.value[6]);
          fetchDataCurrentSession();
          fetchDataGmTable();
          if (timeline.view === 3) fetchData_timeline();
@@ -1106,7 +1100,7 @@ async function fetchDataTimeline()
       }
       else // gm
       {
-         setCurrentGmMuid(params.value[5]);
+         setCurrentGmMUID(params.value[5]);
          fetchDataCurrentGm();
          reloadChart();
       }
@@ -1137,7 +1131,7 @@ async function fetchDataTimeline()
    if (range == 2) url += '?range=last&val=10080';
    if (range == 3) url += '?range=last&val=1440';
    if (range == 4) url += '?range=last&val=60';
-   if (range == 5) url += '?range=session&val=' + currentSessionId;
+   if (range == 5) url += '?range=session&val=' + currentSessionMUID;
    try
    {
       const response = await fetch(url);
@@ -1167,18 +1161,16 @@ async function fetchDataSessionsTable()
       const rows = document.querySelectorAll('#myTable tr');
       rows.forEach(row => {
          row.addEventListener('click', function() {
-            const id = this.getAttribute('currentSessionId');
+            const id = this.getAttribute('currentSessionMUID');
             if (id)
             {
-               setCurrentSession(id);
+               setCurrentSessionMUID(id);
                fetchDataCurrentSession();
                fetchDataGmTable();
                fetchDataTimeline();
             }
          });
       });
-
-
 
       if (useDatatables)
       {
@@ -1190,8 +1182,6 @@ async function fetchDataSessionsTable()
          }  );
       }
 
-
-
       sessionsTable.create();
    } catch (error) { console.error("Fetch error:", error.message); } // Handles network errors or the error thrown above
 }
@@ -1199,7 +1189,7 @@ async function fetchDataSessionsTable()
 async function fetchDataCurrentSession()
 {
    var currentSession = new mtControls('currentSession', fetchDataCurrentSession, 0, 0, 120, ['Minimal', 'Player', 'Bandwidth']);
-   var url = 'fillCurrentSession.php?id=' + currentSessionId + "&view=" + currentSession.view + '&min=' + currentSession.minimized;
+   var url = 'fillCurrentSession.php?currentSessionMUID=' + currentSessionMUID + "&view=" + currentSession.view + '&min=' + currentSession.minimized;
    try
    {
       const response = await fetch(url);
@@ -1213,8 +1203,7 @@ async function fetchDataCurrentSession()
 async function fetchDataGmTable()
 {
    var gmTable = new mtControls('gmTable', fetchDataGmTable, 0, 0, 60, ['Current', 'All', 'Orphan']);
-
-   var url = 'fillGmTable.php?id=' + currentSessionId + "&view=" + gmTable.view + '&min=' + gmTable.minimized;
+   var url = 'fillGmTable.php?currentSessionMUID=' + currentSessionMUID + "&view=" + gmTable.view + '&min=' + gmTable.minimized;
    try
    {
       const response = await fetch(url);
@@ -1226,10 +1215,10 @@ async function fetchDataGmTable()
       const rows = document.querySelectorAll('.gmTableTable tr');
       rows.forEach(row => {
          row.addEventListener('click', function() {
-            const id = this.getAttribute('currentGmMuid');
+            const id = this.getAttribute('currentGmMUID');
             if (id)
             { 
-               setCurrentGmMuid(id);
+               setCurrentGmMUID(id);
                fetchDataCurrentGm();
                reloadChart();
             }
@@ -1254,7 +1243,7 @@ async function fetchDataGmTable()
 async function fetchDataCurrentGm()
 {
    var currentGm = new mtControls('currentGm', fetchDataCurrentGm, 0, 1, 360, null );
-   var url = 'fillCurrentGm.php?id=' + currentGmMuid + '&min=' + currentGm.minimized;
+   var url = 'fillCurrentGm.php?currentGmMUID=' + currentGmMUID + '&min=' + currentGm.minimized;
    try {
       const response = await fetch(url);
       if (!response.ok) { throw new Error(`HTTP error! Status: ${response.status}`); }
@@ -1270,7 +1259,7 @@ async function fetchDataMostRecentSession()
       const response = await fetch('findMostRecentSession.php');
       if (!response.ok) { throw new Error(`HTTP error! Status: ${response.status}`); }
       var html = await response.text();
-      setCurrentSession(Number(html));
+      setCurrentSessionMUID(html.trim());
    } catch (error) { console.error("Fetch error:", error.message); } // Handles network errors or the error thrown above
 }
 
@@ -1281,7 +1270,7 @@ async function fetchDataMostRecentGm()
       const response = await fetch('findMostRecentGm.php');
       if (!response.ok) { throw new Error(`HTTP error! Status: ${response.status}`); }
       var html = await response.text();
-      setCurrentGmMuid(html.trim());
+      setCurrentGmMUID(html.trim());
    } catch (error) { console.error("Fetch error:", error.message); } // Handles network errors or the error thrown above
 }
 

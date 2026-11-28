@@ -5,22 +5,22 @@ include 'database.php';
 
 function showPlayerCell($muid)
 {
-   $sql = "SELECT sessions.id, player_name, player_num, player_color, hostname FROM sessions ";
-   $sql .= "LEFT JOIN gm_sessions ON sessions.id = session_id ";
-   $sql .= "WHERE gm_muid='$muid'";
+   $sql = "SELECT sessions.muid, player_name, player_num, player_color, hostname FROM sessions ";
+   $sql .= "LEFT JOIN gm_sessions ON sessions.muid = gm_sessions.session_muid ";
+   $sql .= "WHERE gm_sessions.gm_muid='$muid'";
    $res = $GLOBALS['db']->query($sql);
 
    echo "<div class='playersCell'>";
       while ($row = $res->fetch(PDO::FETCH_ASSOC))
       {
-         $sid  = $row['id'];
+         $session_muid  = $row['muid'];
          $num  = $row['player_num'];
          $col  = $row['player_color'];
          $name = $row['player_name'];
          $host = $row['hostname'];
          $iconpath = "/assets/icons/player_icon_$col.png";
          $alt = 'alt="icon not found" ';
-         $title = " title=\"Player number: $num\nPlayer name: $name\nHostname: $host\nSession id: $sid\"  ";
+         $title = " title=\"Player number: $num\nPlayer name: $name\nHostname: $host\nSession id: $currentSessionMUID\"  ";
          echo "<img src=$iconpath $alt $title class='playersCellIcon'>";
       }
    echo "</div>";
@@ -39,24 +39,23 @@ function showLevelCell($level)
 }
 
 
-$id = 0;
+$currentSessionMUID = "";
 $min = 0;
 $view = 0;
 
-if (isset($_GET['id']))   $id   = $_GET['id'];
+if (isset($_GET['currentSessionMUID']))   $currentSessionMUID   = $_GET['currentSessionMUID'];
 if (isset($_GET['min']))  $min  = $_GET['min'];
 if (isset($_GET['view'])) $view = $_GET['view'];
 
-if ($id)
+if ($currentSessionMUID)
 {
    $sql = "SELECT gm.muid, STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dts, level, duration, filename FROM gm ";
-
    if ($view == 1) $title = "All Save Game Files";   
    if ($view == 0)
    {
       $title = "Save Game Files for Current Session";
       $sql .= "LEFT JOIN gm_sessions ON gm.muid = gm_sessions.gm_muid ";
-      $sql .= "WHERE gm_sessions.session_id=$id";
+      $sql .= "WHERE gm_sessions.session_muid='$currentSessionMUID'";
    }
    if ($view == 2)
    {
@@ -107,8 +106,8 @@ if ($id)
                   $filename = $row['filename'];
                   $fullpath = "/downloads/$filename";
 
+                  echo "<tr>";
 
-                  echo "<tr currentGmMuid=$muid >";
                      echo "<td>$dts</td>";
                      echo "<td>$duration</td>";
 

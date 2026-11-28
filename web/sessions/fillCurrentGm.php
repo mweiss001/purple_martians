@@ -3,10 +3,10 @@
 include 'database.php';
 include 'levelNames.php';
 
-function showPlayerNumIconNameHost($num, $col, $name, $sid, $host)
+function showPlayerNumIconNameHost($num, $col, $name, $muid, $host)
 {
    $nm = str_pad($name, 8, " ", STR_PAD_RIGHT); 
-   $ss = "Session Id:$sid";
+   $ss = "Session Id:$muid";
    $ss = str_pad($ss, 15, " ", STR_PAD_RIGHT); 
    $hn = "Hostname:$host";
    $hn = str_pad($hn, 32, " ", STR_PAD_RIGHT); 
@@ -63,17 +63,16 @@ function doMainHTML($title, $filename, $validMuid)
 $min = 0;
 if (isset($_GET['min'])) $min = $_GET['min'];
 
-
 $err = 0;
-if (isset($_GET['id'])) $currentGmMuid = $_GET['id'];
+if (isset($_GET['currentGmMUID'])) $currentGmMUID = $_GET['currentGmMUID'];
 else { doMainHTML('Current Saved Game: muid not set', '',  0); return; } 
 
-if ($currentGmMuid === 'undefined') { doMainHTML('Current Saved Game: muid not defined', '', 0);  return; }
+if ($currentGmMUID === 'undefined') { doMainHTML('Current Saved Game: muid not defined', '', 0);  return; }
 
-$res = $db->query("SELECT COUNT(*) FROM gm WHERE muid='$currentGmMuid'");
-if ($res->fetchColumn() == 0) { doMainHTML("Current Saved Game: muid: [$currentGmMuid] not found", '', 0); return; }
+$res = $db->query("SELECT COUNT(*) FROM gm WHERE muid='$currentGmMUID'");
+if ($res->fetchColumn() == 0) { doMainHTML("Current Saved Game: muid: [$currentGmMUID] not found", '', 0); return; }
 
-$res = $db->query("SELECT *, STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dts, STRFTIME('%Y-%m-%d %H:%M:%S', dt_end, 'localtime') AS dte FROM gm WHERE muid='$currentGmMuid'");
+$res = $db->query("SELECT *, STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dts, STRFTIME('%Y-%m-%d %H:%M:%S', dt_end, 'localtime') AS dte FROM gm WHERE muid='$currentGmMUID'");
 $row = $res->fetch(PDO::FETCH_ASSOC);
 
 
@@ -81,7 +80,6 @@ $title_text = "Current Saved Game: ";
 
 $title_text .= '<span style="font-weight: normal; ; font-size: 24px">';
 $title_text .= $currentGmMuid . '</span>';
-
 
 $title_text .= '<span style="font-weight: normal; font-size: 18px">';
 $title_text .= "(Level:" . $row['level'] . " - " . $levelName[$row['level']] . ")</span>";
@@ -111,9 +109,9 @@ if (!$min)
 
    echo '<div class="currentGm divSectionSubSectionTitleFrame">Players</div>';
 
-   $sql = "SELECT sessions.id, player_name, player_num, player_color, hostname FROM sessions ";
-   $sql .= "LEFT JOIN gm_sessions ON sessions.id = session_id ";
-   $sql .= "WHERE gm_muid='$currentGmMuid'";
+   $sql = "SELECT sessions.muid, player_name, player_num, player_color, hostname FROM sessions ";
+   $sql .= "LEFT JOIN gm_sessions ON sessions.muid = gm_sessions.session_muid ";
+   $sql .= "WHERE gm_sessions.gm_muid='$currentGmMUID'";
 
    echo '<div class="currentGm divSectionSubSectionTable">';
       echo '<table class="currentGmTable">';
