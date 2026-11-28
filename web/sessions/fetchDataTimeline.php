@@ -80,7 +80,7 @@ while ($row = $res->fetch(PDO::FETCH_ASSOC))
 }
 
 // get sessions
-$sql = "SELECT id, dt_start, dt_end, player_name, player_color, hostname FROM sessions $sqlWhere";
+$sql = "SELECT muid, dt_start, dt_end, player_name, player_color, hostname FROM sessions $sqlWhere";
 $res = $db->query($sql);
 while ($row = $res->fetch(PDO::FETCH_ASSOC))
 {
@@ -90,9 +90,9 @@ while ($row = $res->fetch(PDO::FETCH_ASSOC))
    $cl     =  $row['player_color'];  // color
    $rn     =  $row['player_name'];   // row name
    $nm     =  $row['player_name'];   // element name
-   $id     =  $row['id'];            // session id
+   $muid   =  $row['muid'];          // session id
    $hn     =  $row['hostname'];      // hostame
-   $data[] = [ 'value' => [$st, $en, $ty, $cl, $rn, $nm, $id, $hn, 0, 0 ] ] ;
+   $data[] = [ 'value' => [$st, $en, $ty, $cl, $rn, $nm, $muid, $hn, 0, 0 ] ] ;
 }
 
 

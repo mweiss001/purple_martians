@@ -8,11 +8,11 @@ function setupColumns()
    global $columnNames;
    global $view;
 
-   $columnDisplayNamesBasic = array("id", "Player",     "player_name", "Start Time",                                                       "duration", "duration (s)",     "ip", "host",     "Session End Reason", "cdat"    );
-   $columnNamesBasic        =       "id,   player_color, player_name,   STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dt_start,   duration,   duration AS dur2,   ip,   hostname,   endreason,            cdat_rx";
+   $columnDisplayNamesBasic = array("Session muid", "Player",     "player_name", "Start Time",                                                       "duration", "duration (s)",     "ip", "host",     "Session End Reason", "cdat"    );
+   $columnNamesBasic        =       "muid,   player_color, player_name,   STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dt_start,   duration,   duration AS dur2,   ip,   hostname,   endreason,            cdat_rx";
 
-   $columnDisplayNamesBasic2 = array("id", "Date",     "ip", "port", "host",     "endreason", "duration",  "cdat");
-   $columnNamesBasic2        =       "id,   dt_start,   ip,   port,   hostname,   endreason,   duration,   cdat_rx";
+   $columnDisplayNamesBasic2 = array("Session muid", "Date",     "ip", "port", "host",     "endreason", "duration",  "cdat");
+   $columnNamesBasic2        =       "muid,   dt_start,   ip,   port,   hostname,   endreason,   duration,   cdat_rx";
 
    $columnDisplayNamesPlayer = array("player number", "next levels", "exits activated", "respawns", "shots fired", "enemy hits", "player hits", "self hits", "purple coins");
    $columnNamesPlayer        =       "player_num,      next_levels,   exits_activated,   respawns,   shots_fired,   enemy_hits,   player_hits,   self_hits,   purple_coins";
@@ -96,26 +96,19 @@ if (!$min)
             $res = $GLOBALS['db']->query($sql);
             while ($row = $res->fetch(PDO::FETCH_ASSOC))
             {
-               $id = $row['id'];
-               echo "<tr currentSessionId=$id>";
+               echo '<tr>';
                foreach($row as $col => $val)
                {
                   if ($col == 'player_name') continue;
                   if ($col == 'player_color')
                   {
-
-
                      $iconpath = "/assets/icons/player_icon_$val.png";
                      $alt = 'alt="icon not found"';
                      $name = $row['player_name'];
-
                      echo '<td><div class="iconTextContainerSt">';
                      echo "<img class='iconTextContainerIconSt' src=$iconpath $alt>";
                      echo "<span class='iconTextContainerTextSt'>$name</span>";
-
                      echo '</div></td>';
-
-
                      continue;
                   }
                   if ($col == 'duration')
