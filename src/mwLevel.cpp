@@ -995,6 +995,9 @@ int mwLevel::save_level_prompt()
    sprintf(lf,"levels\\level%03d.pml", num);
    if (mMiscFnx.mw_file_select(title, lf, ".pml", 1))
    {
+
+//
+
       int len = strlen(lf);
       char g[10];
       g[0] = lf[len-7];

@@ -16,6 +16,7 @@ Trigger Event receivers check for a specific event in the array.
 Transmitters are responsible for clearing the event, not receivers.
 The method works like this.
 When an object is checking if it will set an event, first it clears it.
+
 This allows multiple receivers to do something with the event.
 
 This also means that multiple senders of the same event will not work as the other senders will clear it.

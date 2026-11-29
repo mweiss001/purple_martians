@@ -4,6 +4,12 @@
 BUGS!!
 ------------------------------------------------------------------------------
 
+events links shown in level editor do not show for lifts
+save level prompt does not work
+
+I will need to make save_level_filename
+
+
 
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -14,6 +20,40 @@ TO DO
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
+
+add keyboard shortcut for level editor adjust height to full screen rearrange windows
+
+
+edit selection copy and paste...do something with keys and mouse buttons
+- cancel copy mode when leaving edit selection
+- cancel copy mode with right mouse click (then next right click goes back)
+
+
+do the lift thing to hold player up under the stats message
+
+start with it completely invisible to players, items, etc
+
+when triggered go to next mode and make it solid for players
+do an external trigger high enough above the lift that it will not trigger until players feet are above lift
+
+do prox reset to go back to mode 0 if player leaves...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 web pages to do:
@@ -29,51 +69,29 @@ Check for:
 - extra exits and doors for dev
 - overall aesthetics
 
-2-good
-3-good
-4-good
-5
-6
-7
-8
-9
-10 - The Dead Zone -- looks great!
-11 - Good and Evil -- classic good looks, did not change
-12 - Bucket of Bad
-needs some works to look better
-done
 
-   data_helper(13,  14400, "Falling Arrows");      // 6:00 demo 4:41
+up to 30 done
 
 
+   data_helper(31,  19200, "Beginnings");          // 8:00 demo 6:03
+   data_helper(32,  9600,  "Yellow Cake");         // 4:00 demo 3:19
+   data_helper(33,  6000,  "Kates Gate");          // 2:30 demo 2:06
+   data_helper(34,  3600,  "Crush");               // 1:30 demo 1:04
+   data_helper(35,  12000, "Bomb Toss");           // 5:00 demo 3:36
+   data_helper(37,  6000,  "Cannon Bees");         // 2:30 demo 2:21
+   data_helper(36,  4800,  "Spike Cave");          // 2:00 demo 1:38
+   data_helper(38,  3200,  "Come Over");           // 1:20 demo 1:06
+   data_helper(39,  9600,  "Ender");               // 4:00 demo 3:27
 
-   data_helper(14,  600,   "Block Puzzle");        // 0:15 demo 0:08.8
-   data_helper(15,  1800,  "Smash");               // 0:45 demo 0:34.1
-   data_helper(16,  14400, "Big Apple");           // 6:00 demo 4:01
-   data_helper(17,  16800, "Little Rocket");       // 7:00 demo 5:08
-   data_helper(18,  12000, "Incinerator");         // 5:00 demo 4:04
-   data_helper(19,  16800, "Crazy Fox");           // 7:00 demo 5.24
-   data_helper(20,  7200,  "Strange Things");      // 3:00 demo 2:22
-   data_helper(21,  4200,  "Long One");            // 1:45 demo 1:25
-   data_helper(22,  4800,  "Rocket Stew");         // 2:00 demo 1:28
-   data_helper(23,  19200, "Amazing");             // 8:00 demo 5:58
-   data_helper(24,  7200,  "Wendy");               // 3:00 demo 2:26
-   data_helper(25,  10400, "Psycho Killer");       // 4:20 demo 4:00
+   data_helper(64,  12000, "Escape Rocket!");      // 5:00 demo 4:38
 
 
 
 
+probably wont spend much time on extras
 
 
-
-
-
-
-
-
-
-
-
+   data_helper(70,  4000,  "Gauntlet");            // 1:40 demo 1:38
 
 
 

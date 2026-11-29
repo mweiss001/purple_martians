@@ -14,14 +14,10 @@ class mwMain
    int pm_main(int argument_count, char **argument_array);
 
    int classic_mode;
-
    int headless_server = 0;
 
 
-
-
-
-   // z_args.h
+   // mwMainArgs.cpp
    void pm_copy_src(const char* filepath);
    void pm_copy_exe(const char* filepath);
    void pm_copy_cfg(const char* filepath);
@@ -29,7 +25,6 @@ class mwMain
    void pm_delete_all(const char* filepath);
    void pm_copy_misc(const char* filepath);
    void copy_files_to_clients(int exe_only);
-
 
    void proc_command_line_args1(int argument_count, char **argument_array);
    void proc_command_line_args2(int argument_count, char **argument_array);
