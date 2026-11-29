@@ -60941,6 +60941,93 @@ I think I have all that done as well
 time for a commit
 
 
+BUGS:
+
+tooltip hover for session shows undefined name. make it so that only level name is shown...done
+
+current saved game has column for player session id but it is blank..fixed
+
+sessions table is sorted by column 1 which used to be the session id
+move session id to the last row, or at least close to it
+and now sort by dt_start
+done...
+
+
+2 sessions with the same player name will overlap
+I think the best solution to this is to check if the times overlap
+or when checking if identical names, make sure everything matches
+
+where does this take place?
+
+
+
+how about making some helper functions:
+
+do_track_overlap?
+
+find_track for new element
+
+
+inputs:
+the data item index, this has x, y, type, name
+
+outputs none, just add to tracks
+
+does name exist?
+yes
+   can we put it in that track?
+   yes
+      do it
+   no
+      find another empty spot for it
+no
+      find another empty spot for it
+
+
+how about simply find another empty spot for it?
+
+
+i have start and end
+
+iterate existing and look for empty spot
+
+can it go in track 1, 2, 3, 4
+
+2026-11-28 16:59:03
+
+omg that was oddly difficult...all done now
+
+2026-11-28 18:09:15
+
+still bad...
+
+The timeline is messed up until at least one game is saved
+it got better
+
+2026-11-28 18:23:31
+commit....
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

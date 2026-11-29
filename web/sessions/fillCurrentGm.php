@@ -6,8 +6,8 @@ include 'levelNames.php';
 function showPlayerNumIconNameHost($num, $col, $name, $muid, $host)
 {
    $nm = str_pad($name, 8, " ", STR_PAD_RIGHT); 
-   $ss = "Session Id:$muid";
-   $ss = str_pad($ss, 15, " ", STR_PAD_RIGHT); 
+   $ss = "Sesssion Id:$muid";
+//   $ss = str_pad($ss, 15, " ", STR_PAD_RIGHT); 
    $hn = "Hostname:$host";
    $hn = str_pad($hn, 32, " ", STR_PAD_RIGHT); 
 
@@ -98,7 +98,7 @@ if (!$min)
       echo '<div class="currentGm divSectionSubSectionPretext">';
          echo "muid     : "            . $row['muid']             . "\n";
          echo "Filename : "            . $row['filename']         . "\n";
-         echo "Level    : "            . $row['level'] . " - " . $levelName[$row['level']]  . "\n";
+         echo "Level    : "            . $row['level'] . " - "    . $levelName[$row['level']]  . "\n";
          echo "Moves    : "            . $row['num_entries']      . "\n";
          echo "Start    : "            . date('Y-m-d h:i:s', strtotime($row['dts'])) . "\n";
          echo "End      : "            . date('Y-m-d h:i:s', strtotime($row['dte'])) . "\n";
@@ -123,9 +123,9 @@ if (!$min)
             $col = $row['player_color'];
             $nam = $row['player_name'];
             $hst = $row['hostname'];
-            $sid = $row['id'];
+            $muid = $row['muid'];
             echo "<tr><td style=\"text-align: left;\">";
-            showPlayerNumIconNameHost($num, $col, $nam, $sid, $hst);
+            showPlayerNumIconNameHost($num, $col, $nam, $muid, $hst);
             echo "</td></tr>";
          }
       echo "</tbody></table>";

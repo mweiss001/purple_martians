@@ -8,11 +8,11 @@ function setupColumns()
    global $columnNames;
    global $view;
 
-   $columnDisplayNamesBasic = array("Session muid", "Player",     "player_name", "Start Time",                                                       "duration", "duration (s)",     "ip", "host",     "Session End Reason", "cdat"    );
-   $columnNamesBasic        =       "muid,   player_color, player_name,   STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dt_start,   duration,   duration AS dur2,   ip,   hostname,   endreason,            cdat_rx";
+   $columnDisplayNamesBasic = array("Start Time",                                                     "duration", "Session End Reason", "Player",     "player_name",  "ip", "host",      "cdat", "Session muid"    );
+   $columnNamesBasic        =       "STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dt_start, duration,   endreason,            player_color, player_name,    ip,   hostname,    cdat_rx, muid  "  ;
 
-   $columnDisplayNamesBasic2 = array("Session muid", "Date",     "ip", "port", "host",     "endreason", "duration",  "cdat");
-   $columnNamesBasic2        =       "muid,   dt_start,   ip,   port,   hostname,   endreason,   duration,   cdat_rx";
+   $columnDisplayNamesBasic2 = array("Date",     "ip", "port", "host",     "endreason", "duration",  "cdat",  "Session muid");
+   $columnNamesBasic2        =       "dt_start,   ip,   port,   hostname,   endreason,   duration,    cdat_rx, muid   ";
 
    $columnDisplayNamesPlayer = array("player number", "next levels", "exits activated", "respawns", "shots fired", "enemy hits", "player hits", "self hits", "purple coins");
    $columnNamesPlayer        =       "player_num,      next_levels,   exits_activated,   respawns,   shots_fired,   enemy_hits,   player_hits,   self_hits,   purple_coins";

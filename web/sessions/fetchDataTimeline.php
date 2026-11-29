@@ -63,7 +63,7 @@ $dt = getJDate($dt_start);
 $data[] = [ 'value' => [$dt, $dt, 0, 0, 'fk', '', '', '', 0, 0 ] ] ;
 */
 
-// get game moves
+// get saved games
 $sql = "SELECT gm.muid, dt_start, dt_end, level, duration, filename FROM gm $sqlWhere";
 $res = $db->query($sql);
 while ($row = $res->fetch(PDO::FETCH_ASSOC))
@@ -79,6 +79,8 @@ while ($row = $res->fetch(PDO::FETCH_ASSOC))
    $data[] = [ 'value' => [$st, $en, $ty, $cl, $rn, $nm, $lv, $fn, 0, 0 ] ] ;
 }
 
+
+
 // get sessions
 $sql = "SELECT muid, dt_start, dt_end, player_name, player_color, hostname FROM sessions $sqlWhere";
 $res = $db->query($sql);
@@ -86,12 +88,12 @@ while ($row = $res->fetch(PDO::FETCH_ASSOC))
 {
    $st     =  getJDate($row['dt_start']);
    $en     =  getJDate($row['dt_end']);
-   $ty++;                            // each session to have unique row
+   $ty     = 99;                      // to mark sessions
    $cl     =  $row['player_color'];  // color
    $rn     =  $row['player_name'];   // row name
    $nm     =  $row['player_name'];   // element name
    $muid   =  $row['muid'];          // session id
-   $hn     =  $row['hostname'];      // hostame
+   $hn     =  $row['hostname'];      // hostname
    $data[] = [ 'value' => [$st, $en, $ty, $cl, $rn, $nm, $muid, $hn, 0, 0 ] ] ;
 }
 

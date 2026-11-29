@@ -69,7 +69,6 @@ var option =
           dataZoom: { show: true, yAxisIndex: 'none'  },
       }
    },
-
 */
 
    xAxis:
@@ -152,16 +151,29 @@ var option =
             var minWidth = 5;
             if (width < minWidth) end[0] = start[0] + minWidth;
 
+
+
+
+            // ------------------------------------------------ 
             // text to show on element 
+            // ------------------------------------------------ 
+
+
+            // session element  
+            // ------------------------------------------------ 
             var elementName = api.value(5); // player name
-            //if (api.value(2) == 0) elementName = `Level:${api.value(6)}`; // level number for type = gm
+
+
+            // saved game element
+            // ------------------------------------------------ 
             if (api.value(2) == 0)
             {
-               //var levtxt =  "Level:" + api.value(6);
-               //var levtxt =  "Level:" + levelName[api.value(6)];
-               var levtxt =  "Level:" + api.value(6) + "\n" + levelName[api.value(6)];
+               var lev = api.value(6); // level number
+               var levtxt =  "Level:" + lev + "\n" + levelName[lev];
                elementName = levtxt; // level number for type = gm
             }
+
+
 
             // create rect and clip to chart area 
             var rect = echarts.graphic.clipRectByRect
@@ -320,52 +332,50 @@ var option =
 
       formatter: params =>
       {
-         var name = "";
-         var icon = "";
+         var txt = "";
+         var s1 = '<span style="white-space:pre">'; // start of line
+         var eol = "</span><br>"; // end of line
+
          
-         if (params.data.value[2]) // type = session
+         // element type = session
+         if (params.data.value[2]) 
          {
-            icon = `/assets/icons/player_icon_${params.data.value[3]}.png`;
-            name = '<img src="' + icon + '" style="width: 20px; height: 20px; vertical-align: middle;">';
-            name += '<span style="white-space:pre"> ';
-            name += params.data.value[4]; // player name
-            name += '</span><hr>';
+            var icon = `/assets/icons/player_icon_${params.data.value[3]}.png`;
+            txt = '<img src="' + icon + '" style="width: 20px; height: 20px; vertical-align: middle;">';
+            txt += '<span style="white-space:pre"> ';
+            txt += params.data.value[4]; // player name
+            txt += '</span><hr>';
          }
-         else // type = gm
+
+
+         // element type = saved game
+         else 
          {
-            var level    = params.data.value[6];
+            var level = params.data.value[6]; // level number
             var levelPad = String(level).padStart(3, '0');
-            icon = `/assets/icons/lev${levelPad}.png`;
+            var icon = `/assets/icons/lev${levelPad}.png`;
 
             var filename = params.data.value[7];
             var fullpath = "/downloads/" + filename;
             var link = `<a href="${fullpath}" download="${filename}">Download</a>`;
 
-            name = '<div style="display: flex; gap: 10px">';
-            name += '<img src="' + icon + '" style="width: 100px; height: 100px; vertical-align: middle;">';
-            name += '<div style="display: flex; flex-direction:column; justify-content:space-evenly">';
-            name += `Level:${level}` + link + '</div></div><hr>';
-
+            txt = '<div style="display: flex; gap: 10px">';
+            txt += '<img src="' + icon + '" style="width: 100px; height: 100px; vertical-align: middle;">';
+            txt += '<div style="display: flex; flex-direction:column; justify-content:space-evenly">';
+            txt += `Level:${level}` + link + '</div></div><hr>';
+            txt +=  s1 + 'Name: ' + levelName[level] + eol;   
          }            
+
 
          // get date objects from start and end
          const d1 = new Date(params.data.value[0]);
          const d2 = new Date(params.data.value[1]);
 
          // get start, end and duration in string format
-
-         const lvn  = levelName[level];
-
          const d1s = dateFns.format(d1, 'yyyy-MM-dd HH:mm:ss');
          const d2s = dateFns.format(d2, 'yyyy-MM-dd HH:mm:ss');
          const dur = getDuration(d1, d2);
 
-         var s1 = '<span style="white-space:pre">';
-         var eol = "</span><br>"; // end of line
-
-         var txt = name;
-
-         txt +=    s1 + 'Name: '         + lvn  + eol;
          txt +=    s1 + 'Start: '        + d1s  + eol;
          txt +=    s1 + 'End:   '        + d2s  + eol;
          txt +=    s1 + 'Duration:     ' + dur  + eol;
@@ -835,28 +845,144 @@ function setViewRange()
    getViewRange();
 }
 
+
+function do_elements_overlap(e1, e2)
+{
+   var st1 = data[e1].value[0]; 
+   var en1 = data[e1].value[1]; 
+   var st2 = data[e2].value[0]; 
+   var en2 = data[e2].value[1]; 
+   return ((st1 < en2) && (st2 < en1));
+}
+
+
+function find_lowest_track_for_element(index)
+{
+   // start at track 1 and work up
+   for (let track=1; track<16; track++)
+   {
+      // assume that nothing is stopping us from adding 
+      var overlap = 0;
+
+      // iterate all items on that track and test for anything overlapping
+      for (let i=0; i<data.length; i++)
+         if ((data[i].value[2] == track) &&  (i != index) && (do_elements_overlap(index, i))) overlap = 1;
+
+      // if nothing was overlapping on that track, add the element
+      if (overlap == 0)
+      {
+         data[index].value[2] = track;
+         return;
+      }      
+   }
+}
+
 // iterate data and setup categories
 function setCategories()
 {
+   // iterate the data array and arrange elements into tracks
+   for (let i=0; i<data.length; i++)
+      if (data[i].value[2]) find_lowest_track_for_element(i);
+
+// what if I did it twice?
+
+   // iterate the data array and arrange elements into tracks
+   for (let i=0; i<data.length; i++)
+      if (data[i].value[2]) find_lowest_track_for_element(i);
+
+
+
+   // find the max track
+   var max = 0;
+   for (let i=0; i<data.length; i++)
+      if (data[i].value[2] > max) max = data[i].value[2];
+
    // clear the category array
    categoryArray.length = 0;
 
-   // iterate the data array
-   for (let i = 0; i < data.length; i++)
-   {
-      // get name
-      var name = data[i].value[4];
+   // add max tracks
+   for (let i=0; i<=max; i++)
+      categoryArray.push("");
 
-      // check if name already exists in categoryArray and get index if it does
-      var categoryIndex = categoryArray.indexOf(name);
+}
+     
+
+/*
+
+
+      // all save games will be in track 0 
+     
+      var type = data[i].value[2];
+     //      if (type == 0) data[i].value[2] = 0; already set
       
-      // does not exist, create it and get index     
-      if (categoryIndex === -1) categoryIndex = categoryArray.push(name) - 1;
 
-      // set category index in data  
-      data[i].value[2] = categoryIndex;
+
+
+         
+      // element type = session
+      if (type)
+      {
+
+         find_lowest_track_for_element(i);
+
+
+   
+         // get name
+         var name = data[i].value[4];
+
+
+         // check if name already exists in categoryArray and get index if it does
+         var categoryIndex = categoryArray.indexOf(name);
+         
+
+         // name does not already exist 
+         if (categoryIndex == -1)
+         {
+            
+            // add name to array
+            categoryArray.push(name);
+
+            // set category index in data  
+            data[i].value[2] = categoryArray.length - 1;
+         }
+         else
+         {
+            // name already exists in category array
+            
+            // we need to decide whether to add a new category or reuse the existing
+            // check to see if they overlap
+
+
+            // matched name index
+            var matched_index = 0;
+
+            // find matching names  
+            // iterate the data array
+            for (let j=0; j<data.length; j++)
+            {
+
+               if (data[j].value[2] == categoryIndex) matched_index = j;
+            }
+
+
+            if (do_elements_overlap(i, matched_index))
+            {
+               categoryArray.push(name);
+               // set category index in data  
+               data[i].value[2] = categoryArray.length - 1;
+            }
+            else data[i].value[2] = categoryIndex; 
+            
+         }
+         
+         
+
+         
+      }         
    }
 }
+
+*/
 
 
 function setChartCurrentSelection()

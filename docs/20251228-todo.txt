@@ -5,13 +5,6 @@ BUGS!!
 ------------------------------------------------------------------------------
 
 
-sessions table
-- dont allow overlapping sessions (happens when name is the same)
-maybe don't allow duplicate names in netgame, like I now do with color
-
-
-
-
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -24,67 +17,6 @@ TO DO
 
 
 web pages to do:
-
-timeline 
-- dont allow overlapping sessions (happens when name is the same)
-maybe don't allow duplicate names in netgame, like I now do with color
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
---------------------------------------------
-add muid to sessions
-the main reason is:
-if I want to persist sessions and gms over multiple years and servers
-I cant have session id starting at 1 everytime
-
-what about players
-more like installations
-when the game is first run after being installed, generate a unique id for that player and system
-and also the server
-I am unsure of the benefits of this
-----------------------------------------
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -208,7 +140,7 @@ one was a single line and one was double
 at the very simplest:
 A pair of vertical or horizontal lines
 when passing through it you instantly jump to the other line
----------------------------------------------
+------------------------------------------------
 
 
 ------------------------------------------------
@@ -318,6 +250,16 @@ level done: many changes
 
 
 
+
+
+--------------------------------------------
+add muid to sessions...done
+what about players
+more like installations
+when the game is first run after being installed, generate a unique id for that player and system
+and also the server
+I am unsure of the benefits of this
+----------------------------------------
 
 
 
