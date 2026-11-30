@@ -5,10 +5,9 @@ BUGS!!
 ------------------------------------------------------------------------------
 
 events links shown in level editor do not show for lifts
+
 save level prompt does not work
-
 I will need to make save_level_filename
-
 
 
 ------------------------------------------------------------------------------
@@ -56,6 +55,17 @@ do prox reset to go back to mode 0 if player leaves...
 
 
 
+
+
+
+
+
+
+
+
+
+
+
 web pages to do:
 
 
@@ -71,18 +81,23 @@ Check for:
 
 
 up to 30 done
+34 done
+36 done
+38 done
+37...
+
+
+
+
+left...
 
 
    data_helper(31,  19200, "Beginnings");          // 8:00 demo 6:03
    data_helper(32,  9600,  "Yellow Cake");         // 4:00 demo 3:19
    data_helper(33,  6000,  "Kates Gate");          // 2:30 demo 2:06
-   data_helper(34,  3600,  "Crush");               // 1:30 demo 1:04
    data_helper(35,  12000, "Bomb Toss");           // 5:00 demo 3:36
    data_helper(37,  6000,  "Cannon Bees");         // 2:30 demo 2:21
-   data_helper(36,  4800,  "Spike Cave");          // 2:00 demo 1:38
-   data_helper(38,  3200,  "Come Over");           // 1:20 demo 1:06
    data_helper(39,  9600,  "Ender");               // 4:00 demo 3:27
-
    data_helper(64,  12000, "Escape Rocket!");      // 5:00 demo 4:38
 
 
@@ -92,12 +107,6 @@ probably wont spend much time on extras
 
 
    data_helper(70,  4000,  "Gauntlet");            // 1:40 demo 1:38
-
-
-
-
-
-
 
 
 
