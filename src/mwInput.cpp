@@ -19,6 +19,7 @@
 #include "mwQuickGraph2.h"
 
 #include "mwBottomMessage.h"
+#include "mwLevelEditor.h"
 #include "mwLogo.h"
 #include "mwSound.h"
 #include "mwTransitions.h"
@@ -437,7 +438,12 @@ void mwInput::function_key_check()
       // zoom controls
       if (key[function_key_zoom_out][0]) mDisplay.set_scale_factor(mDisplay.scale_factor * .90, 0);
       if (key[function_key_zoom_in][0])  mDisplay.set_scale_factor(mDisplay.scale_factor * 1.1, 0);
-      if ((key[function_key_zoom_out][0]) && (key[function_key_zoom_in][0])) mDisplay.set_scale_factor(1, 1);
+
+      if ((key[function_key_zoom_out][0]) && (key[function_key_zoom_in][0]))
+      {
+         if (CTRL()) mLevelEditor.arrange_windows();
+         else mDisplay.set_scale_factor(1, 1);
+      }
 
 
       // toggle fake keypress mode (for stress testing netgame)

@@ -153,42 +153,48 @@ void mwEditorMain::find_point_item()
        mo[a][0] = 0;
        mo[a][1] = 0;
    }
+
+   int hx = mLevelEditor.hx;
+   int hy = mLevelEditor.hx;
+
    for (int i=0; i<500; i++) // check for item
-      if ((mLevel.mItem.item[i][0]) && (ob < max_ob))
+   {
+      int type = mLevel.mItem.item[i][0];
+      int x = mLevel.mItem.item[i][4];
+      int y = mLevel.mItem.item[i][5];
+      if ((ob < max_ob) && (type) && (mEditorMain.obj_filter[PM_OBJECT_TYPE_ITEM][type][0]) && (hx >= x) && (hx <= x+19) && (hy > y) && (hy < y+19))
       {
-         int x = mLevel.mItem.item[i][4];
-         int y = mLevel.mItem.item[i][5];
-         if ( (mLevelEditor.hx >= x) && (mLevelEditor.hx <= x+19) && (mLevelEditor.hy > y) && (mLevelEditor.hy < y+19) && (ob < max_ob))
-         {
-             mo[ob][0] = 2;
-             mo[ob][1] = i;
-             ob++;
-         }
+          mo[ob][0] = PM_OBJECT_TYPE_ITEM;
+          mo[ob][1] = i;
+          ob++;
       }
+   }
    for (int e=0; e<100; e++) // check for enemy
-      if ((mLevel.mEnemy.Ei[e][0]) && (ob < max_ob))
+   {
+      int type = mLevel.mEnemy.Ei[e][0];
+      int x = mLevel.mEnemy.Ef[e][0];
+      int y = mLevel.mEnemy.Ef[e][1];
+      if ( (ob < max_ob) && (type) && (mEditorMain.obj_filter[PM_OBJECT_TYPE_ENEMY][type][0]) && (hx >= x) && (hx <= x+19) && (hy > y) && (hy < y+19))
       {
-         int x = mLevel.mEnemy.Ef[e][0];
-         int y = mLevel.mEnemy.Ef[e][1];
-         if ( (mLevelEditor.hx >= x) && (mLevelEditor.hx <= x+19) && (mLevelEditor.hy > y) && (mLevelEditor.hy < y+19) && (ob < max_ob))
-         {
-             mo[ob][0] = 3;
-             mo[ob][1] = e;
-             ob++;
-         }
+          mo[ob][0] = PM_OBJECT_TYPE_ENEMY;
+          mo[ob][1] = e;
+          ob++;
       }
-   for (int l=0; l<NUM_LIFTS; l++) // check for lifts
-      if (mLevel.mLift.cur[l].active)
-      {
-         int x = mLevel.mLift.cur[l].x;
-         int y = mLevel.mLift.cur[l].y;
-         if ( (mLevelEditor.hx >= x) && (mLevelEditor.hx <= x+19) && (mLevelEditor.hy > y) && (mLevelEditor.hy < y+19) && (ob < max_ob))
+   }
+
+   if (mEditorMain.obj_filter[PM_OBJECT_TYPE_LIFT][1][0])
+      for (int l=0; l<NUM_LIFTS; l++) // check for lifts
+         if (mLevel.mLift.cur[l].active)
          {
-             mo[ob][0] = 4;
-             mo[ob][1] = l;
-             ob++;
+            int x = mLevel.mLift.cur[l].x;
+            int y = mLevel.mLift.cur[l].y;
+            if ( (hx >= x) && (hx <= x+19) && (hy > y) && (hy < y+19) && (ob < max_ob))
+            {
+                mo[ob][0] = PM_OBJECT_TYPE_LIFT;
+                mo[ob][1] = l;
+                ob++;
+            }
          }
-      }
 
    //int dx = mLevelEditor.mWM.mW[1].rect.x1;
    //int dy = mLevelEditor.mWM.mW[1].rect.y1;
@@ -827,28 +833,7 @@ void mwEditorMain::process_menu_bar(mwWindow &w)
       if (ret == 2) mDisplay.set_scale_factor(mDisplay.scale_factor * .90, 0);
       if (ret == 3) mDisplay.set_scale_factor(mDisplay.scale_factor * 1.1, 0);
       if (ret == 4) mDisplay.set_scale_factor(1.0, 1);
-      if (ret == 5)
-      {
-         float level_size = mDisplay.SCREEN_H - BORDER_WIDTH*2;
-
-         mDisplay.set_scale_factor(level_size/2000, 1);
-
-         int wx = level_size + BORDER_WIDTH + 10;
-         int wy = BORDER_WIDTH + 10;
-
-
-         // set window positions
-
-         mLevelEditor.mWM.mW[1].set_pos(wx, wy); // Status Window
-         mLevelEditor.mWM.mW[2].set_pos(wx, wy + 240 ); // Selection Window
-         mLevelEditor.mWM.mW[3].set_pos(wx+330, wy); // Filters
-         mLevelEditor.mWM.mW[4].set_pos(wx, wy ); // Edit Selection
-         mLevelEditor.mWM.mW[5].set_pos(wx, wy ); // Group Edit List
-         mLevelEditor.mWM.mW[6].set_pos(wx, wy+300 ); // Group Edit Controls
-         mLevelEditor.mWM.mW[7].set_pos(wx, wy ); // Object Viewer
-         mLevelEditor.mWM.mW[9].set_pos(wx, wy ); // Tile Helper
-
-      }
+      if (ret == 5) mLevelEditor.arrange_windows();
       if (ret == 6) mDisplay.set_saved_display_transform(0);
       if (ret == 7) mDisplay.set_saved_display_transform(1);
       if (ret == 8) mDisplay.set_saved_display_transform(2);

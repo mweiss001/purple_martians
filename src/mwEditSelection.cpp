@@ -316,7 +316,7 @@ void mwEditSelection::fill_ft_variables_from_selection(int save_to_disk)
    // enemies
    for (int b=0; b<100; b++) // check for enemies in box
    {
-      int type = mLevel.mItem.item[b][0];
+      int type = mLevel.mEnemy.Ei[b][0];
       int ex = mLevel.mEnemy.Ef[b][0];
       int ey = mLevel.mEnemy.Ef[b][1];
 
@@ -501,7 +501,7 @@ void mwEditSelection::fill_ft_variables_from_selection_l2()
    // enemies
    for (int b=0; b<100; b++) // check for enemies in box
    {
-      int type = l2.mItem.item[b][0];
+      int type = l2.mEnemy.Ei[b][0];
       int ex = l2.mEnemy.Ef[b][0];
       int ey = l2.mEnemy.Ef[b][1];
 

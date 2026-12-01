@@ -13,6 +13,8 @@ class mwLevelEditor
    void init(int level);
    void init_windows();
 
+   void arrange_windows();
+
    void set_mode(int new_mode);
 
    int loop(int level);

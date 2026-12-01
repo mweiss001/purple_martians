@@ -61015,6 +61015,24 @@ up to level 30 done the final go through
 
 
 
+2026-12-01 06:26:31
+
+added keyboard shortcut for level editor adjust height to full screen rearrange windows
+CTRL F5+F6
+done
+
+BUG - when filter is off for object do not allow detection as view item..fixed
+
+BUG - selection window, when 90 tileset is after blocks section it gets overwritten..fixed
+
+
+
+working on:
+
+events links shown in level editor do not show for lifts
+test with what level?
+
+2026-12-01 07:44:04 gtg
 
 
 

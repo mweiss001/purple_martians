@@ -612,8 +612,7 @@ void mwSelectionWindow::set_block_set_16(int t, int &x, int &y)
 void mwSelectionWindow::set_block_set_90(int t, int &x, int &y)
 {
    // check at the start
-   if (x>0) { x=0; y+=2; }
-
+   if (x>0) { x=0; y+=4; }
 
    // 1st 6x4
    int tt = t;

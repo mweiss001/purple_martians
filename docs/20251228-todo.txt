@@ -5,9 +5,22 @@ BUGS!!
 ------------------------------------------------------------------------------
 
 events links shown in level editor do not show for lifts
+test with what level?
+
+
 
 save level prompt does not work
 I will need to make save_level_filename
+
+
+
+
+
+
+
+
+
+
 
 
 ------------------------------------------------------------------------------
@@ -20,7 +33,8 @@ TO DO
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
-add keyboard shortcut for level editor adjust height to full screen rearrange windows
+
+
 
 
 edit selection copy and paste...do something with keys and mouse buttons
@@ -28,13 +42,12 @@ edit selection copy and paste...do something with keys and mouse buttons
 - cancel copy mode with right mouse click (then next right click goes back)
 
 
+
+
 do the lift thing to hold player up under the stats message
-
 start with it completely invisible to players, items, etc
-
 when triggered go to next mode and make it solid for players
 do an external trigger high enough above the lift that it will not trigger until players feet are above lift
-
 do prox reset to go back to mode 0 if player leaves...
 
 
@@ -84,7 +97,7 @@ up to 30 done
 34 done
 36 done
 38 done
-37...
+37 done
 
 
 
@@ -96,17 +109,18 @@ left...
    data_helper(32,  9600,  "Yellow Cake");         // 4:00 demo 3:19
    data_helper(33,  6000,  "Kates Gate");          // 2:30 demo 2:06
    data_helper(35,  12000, "Bomb Toss");           // 5:00 demo 3:36
-   data_helper(37,  6000,  "Cannon Bees");         // 2:30 demo 2:21
    data_helper(39,  9600,  "Ender");               // 4:00 demo 3:27
    data_helper(64,  12000, "Escape Rocket!");      // 5:00 demo 4:38
 
 
+then: 
+
+training is very important
+
+probably wont spend much time on extras or dev demo
 
 
-probably wont spend much time on extras
 
-
-   data_helper(70,  4000,  "Gauntlet");            // 1:40 demo 1:38
 
 
 
