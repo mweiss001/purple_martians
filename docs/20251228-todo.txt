@@ -15,19 +15,11 @@ TO DO
 
 
 
-
-
 do the lift thing to hold player up under the stats message
 start with it completely invisible to players, items, etc
 when triggered go to next mode and make it solid for players
 do an external trigger high enough above the lift that it will not trigger until players feet are above lift
 do prox reset to go back to mode 0 if player leaves...
-
-
-
-
-
-
 
 
 web pages to do:
@@ -45,23 +37,23 @@ Check for:
 
 
 up to 30 done
+31 done
+
+33 done
 34 done
 36 done
 38 done
 37 done
 
 
-
-
 left...
 
-
-   data_helper(31,  19200, "Beginnings");          // 8:00 demo 6:03
    data_helper(32,  9600,  "Yellow Cake");         // 4:00 demo 3:19
-   data_helper(33,  6000,  "Kates Gate");          // 2:30 demo 2:06
    data_helper(35,  12000, "Bomb Toss");           // 5:00 demo 3:36
    data_helper(39,  9600,  "Ender");               // 4:00 demo 3:27
    data_helper(64,  12000, "Escape Rocket!");      // 5:00 demo 4:38
+
+
 
 
 then: 

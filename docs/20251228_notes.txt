@@ -61053,10 +61053,8 @@ where can I hook into right mouse click and esc pressed?
 esc should first cancel copy mode, then second exit back to main edit
 
 
-
-
-
-
+2026-12-02 07:28:44 gtg working on yellow cake
+do something with red blocks....
 
 
 
