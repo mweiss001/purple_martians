@@ -1337,7 +1337,7 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
             odbi(d, xa, xb, ya, bts, 11, mLevel.mItem.item[n][7], 9, 0, 1,  1, 0, "Start Index:");
             odbt(d, xa, xb, ya, bts, 15, mLevel.mItem.item[n][8],  11, 11, "Increase Index Only:OFF", "Increase Index Only:ON");
             ya+=4; // spacer
-            if (odbb(d, xa, xb, ya, bts, 13, "Set Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(2, n, 0, 0);
+            if (odbb(d, xa, xb, ya, bts, 13, "Set Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(PM_OBJECT_TYPE_ITEM, n, 0, 0);
             odb0(d, xa, xb, ya, bts,  13, mLevel.mItem.item[n][9],  99, 0,  1,   1, 0, "Event Trigger:", "Off");
             break;
          case PM_ITEM_TYPE_ORB:
@@ -1397,7 +1397,7 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
                ya+=4; // spacer
                odbt(d, xa, xb, ya, bts,  mLevel.mItem.item[n][3], PM_ITEM_MESSAGE_SHOW_SCROLL , "Show Scroll:OFF", "Show Scroll:ON", 9+dim, 9, 15+dim, 15);
                ya+=4; // spacer
-               if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(2, n, 0, 0);
+               if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(PM_OBJECT_TYPE_ITEM, n, 0, 0);
                odb0(d, xa, xb, ya, bts,  13, mLevel.mItem.item[n][1],  99, 0,  1,   1, 0, "Event Trigger:", "Off");
                ya+=4; // spacer
             }
@@ -1480,7 +1480,7 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
             if (mLevel.mItem.item[n][10])
             {
                odbp(d, xa, xb, ya, bts, q, 160, t1_mode); // timer mode
-               if (odbb(d, xa, xb, ya, bts, q, "Set Input Event from Object")) mTriggerEvent.find_event_sender_for_obj(2, n, 1, t1_mode);
+               if (odbb(d, xa, xb, ya, bts, q, "Set Input Event from Object")) mTriggerEvent.find_event_sender_for_obj(PM_OBJECT_TYPE_ITEM, n, 1, t1_mode);
                odb0(d, xa, xb, ya, bts, q, mLevel.mItem.item[n][12],  99, 0, 1,   1, 0, "Input Event:", "Off");
                odb0(d, xa, xb, ya, bts, q, mLevel.mItem.item[n][13],  99, 0, 1,   1, 0, "Output Event:", "Off");
                odbt(d, xa, xb, ya, bts,  15, t1_op_mode, q, q, "Output Mode:One Time", "Output Mode:Continuous");
@@ -1490,7 +1490,7 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
             if (mLevel.mItem.item[n][11])
             {
                odbp(d, xa, xb, ya, bts, q, 160, t2_mode); // timer mode
-               if (odbb(d, xa, xb, ya, bts, q, "Set Input Event from Object")) mTriggerEvent.find_event_sender_for_obj(2, n, 1, t2_mode);
+               if (odbb(d, xa, xb, ya, bts, q, "Set Input Event from Object")) mTriggerEvent.find_event_sender_for_obj(PM_OBJECT_TYPE_ITEM, n, 2, t2_mode);
                odb0(d, xa, xb, ya, bts, q, mLevel.mItem.item[n][14],  99, 0, 1,   1, 0, "Input Event:", "Off");
                odb0(d, xa, xb, ya, bts, q, mLevel.mItem.item[n][15],  99, 0, 1,   1, 0, "Output Event:", "Off");
                odbt(d, xa, xb, ya, bts,  15, t2_op_mode, q, q, "Output Mode:One Time", "Output Mode:Continuous");
@@ -1572,7 +1572,7 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
                   if (mLevel.mItem.item[n][3] > 4) {  odbc(d, xa, xb, ya, bts, 8, 15, 310, n, 13, 3); ya+=6; } // Block 3
                   if (mLevel.mItem.item[n][3] > 5) {  odbc(d, xa, xb, ya, bts, 8, 15, 310, n, 14, 4); ya+=6; } // Block 4
                }
-               if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(2, n, 0, 0);
+               if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(PM_OBJECT_TYPE_ITEM, n, 0, 0);
                odb0(d, xa, xb, ya, bts,  13, mLevel.mItem.item[n][1],  99, 0,  1,   1, 0, "Event Trigger:", "Off");
             }
          }
@@ -1601,7 +1601,7 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
             if ((MODE == 1) || (MODE == 2) || (MODE == 3)) // Mode 1, 2, and 3
             {
                ya+=4; // spacer
-               if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(2, n, 0, 0);
+               if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(PM_OBJECT_TYPE_ITEM, n, 0, 0);
                odb0(d, xa, xb, ya, bts,  13, mLevel.mItem.item[n][1],  99, 0,  1,   1, 0, "Event Trigger:", "Off");
             }
             ya+=4; // spacer
@@ -1675,7 +1675,7 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
             if ((MODE == 2) || (MODE == 3) || (MODE == 4) || (MODE == 5))
             {
                ya+=4; // spacer
-               if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(2, n, 0, 0);
+               if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(PM_OBJECT_TYPE_ITEM, n, 0, 0);
                odb0(d, xa, xb, ya, bts,  13, mLevel.mItem.item[n][1],  99, 0,  1,   1, 0, "Event Trigger:", "Off");
             }
 
@@ -1827,7 +1827,7 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
             odbt(d, xa, xb, ya, bts, mLevel.mEnemy.Ei[n][20], PM_ENEMY_VINEPOD_INV_EXTN, "Invincible Extended:OFF", "Invincible Extended:ON ", 14+dim, 14, 15+dim, 15);
             odbt(d, xa, xb, ya, bts, mLevel.mEnemy.Ei[n][20], PM_ENEMY_VINEPOD_INV_MOVE, "Invincible Moving:OFF"  , "Invincible Moving:ON ",   14+dim, 14, 15+dim, 15);
             ya+=4; // spacer
-            if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(3, n, 0, 0);
+            if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(PM_OBJECT_TYPE_ENEMY, n, 0, 0);
             odb0(d, xa, xb, ya, bts, 13, mLevel.mEnemy.Ei[n][18],       99,        0,        1,        1,       10,      "Event Trigger:", "OFF");
             ya+=4; // spacer
             odbt(d, xa, xb, ya, bts, mLevel.mEnemy.Ei[n][20], PM_ENEMY_VINEPOD_USE_TRIGGER, "Use Internal Trigger:OFF", "Use Internal Trigger:ON ",   14+dim, 14, 15+dim, 15);
@@ -1900,7 +1900,7 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
          case PM_ENEMY_TYPE_CLONER: // cloner
             do_common_enemy_flags(d, xa, xb, ya, bts, n);
             ya+=4; // spacer
-            if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(3, n, 0, 0);
+            if (odbb(d, xa, xb, ya, bts, 13, "Set Event Trigger from Object")) mTriggerEvent.find_event_sender_for_obj(PM_OBJECT_TYPE_ENEMY, n, 0, 0);
             odb0(d, xa, xb, ya, bts, 13, mLevel.mEnemy.Ei[n][8],        99,        0,        1,        1,       10,      "Event Trigger:", "none");
             ya+=4; // spacer
             odb0(d, xa, xb, ya, bts, 14, mLevel.mEnemy.Ei[n][9],      4800,        0,        1,        1,       10,      "Created Time To Live:", "-");

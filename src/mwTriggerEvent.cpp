@@ -32,29 +32,29 @@ void mwTriggerEvent::initialize()
 
 void mwTriggerEvent::show_event_line(int x, int &y, int ev, int type, int v1, int v2)
 {
-   if (type == 2) // item
+   if (type == PM_OBJECT_TYPE_ITEM)
    {
-      if (mLevel.mItem.item[v1][0] == 5)  al_draw_textf(mFont.pr8, mColor.pc[5],  x, y, 0, "ev:%2d - item:%3d [st] ", ev, v1);
-      if (mLevel.mItem.item[v1][0] == 6)  al_draw_textf(mFont.pr8, mColor.pc[7],  x, y, 0, "ev:%2d - item:%3d [orb] ", ev, v1);
-      if (mLevel.mItem.item[v1][0] == 9)  al_draw_textf(mFont.pr8, mColor.pc[14], x, y, 0, "ev:%2d - item:%3d [trg] ", ev, v1);
-      if (mLevel.mItem.item[v1][0] == 10) al_draw_textf(mFont.pr8, mColor.pc[11], x, y, 0, "ev:%2d - item:%3d [msg] ", ev, v1);
-      if (mLevel.mItem.item[v1][0] == 16) al_draw_textf(mFont.pr8, mColor.pc[13], x, y, 0, "ev:%2d - item:%3d [bm]  ", ev, v1);
-      if (mLevel.mItem.item[v1][0] == 17) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [bd]  ", ev, v1);
-      if (mLevel.mItem.item[v1][0] == 19) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [bd]  ", ev, v1);
+      if (mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_START)      al_draw_textf(mFont.pr8, mColor.pc[5],  x, y, 0, "ev:%2d - item:%3d [str] ", ev, v1);
+      if (mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_ORB)        al_draw_textf(mFont.pr8, mColor.pc[7],  x, y, 0, "ev:%2d - item:%3d [orb] ", ev, v1);
+      if (mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_TRIGGER)    al_draw_textf(mFont.pr8, mColor.pc[14], x, y, 0, "ev:%2d - item:%3d [trg] ", ev, v1);
+      if (mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_MESSAGE)    al_draw_textf(mFont.pr8, mColor.pc[11], x, y, 0, "ev:%2d - item:%3d [msg] ", ev, v1);
+      if (mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_ALTERTILES) al_draw_textf(mFont.pr8, mColor.pc[13], x, y, 0, "ev:%2d - item:%3d [alt] ", ev, v1);
+      if (mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_DAMAGEAREA) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [dmg] ", ev, v1);
+      if (mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_HIDER)      al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [hdr] ", ev, v1);
 
-      if ((mLevel.mItem.item[v1][0] == 13) && (v2 == 1)) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [t1 i/p]  ", ev, v1);
-      if ((mLevel.mItem.item[v1][0] == 13) && (v2 == 2)) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [t1 o/p]  ", ev, v1);
-      if ((mLevel.mItem.item[v1][0] == 13) && (v2 == 3)) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [t2 i/p]  ", ev, v1);
-      if ((mLevel.mItem.item[v1][0] == 13) && (v2 == 4)) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [t2 o/p]  ", ev, v1);
+      if ((mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_TIMER) && (v2 == 1)) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [t1 i/p]  ", ev, v1);
+      if ((mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_TIMER) && (v2 == 2)) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [t1 o/p]  ", ev, v1);
+      if ((mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_TIMER) && (v2 == 3)) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [t2 i/p]  ", ev, v1);
+      if ((mLevel.mItem.item[v1][0] == PM_ITEM_TYPE_TIMER) && (v2 == 4)) al_draw_textf(mFont.pr8, mColor.pc[10], x, y, 0, "ev:%2d - item:%3d [t2 o/p]  ", ev, v1);
    }
-   if (type == 3) // enemy
+   if (type == PM_OBJECT_TYPE_ENEMY)
    {
-      if (mLevel.mEnemy.Ei[v1][0] == 9)                al_draw_textf(mFont.pr8, mColor.pc[7],  x, y, 0, "ev:%2d - enem:%3d [clonr] ", ev, v1);
-      if ((mLevel.mEnemy.Ei[v1][0] == 7) && (v2 == 0)) al_draw_textf(mFont.pr8, mColor.pc[7],  x, y, 0, "ev:%2d - enem:%3d [vp i/p] ", ev, v1);
-      if ((mLevel.mEnemy.Ei[v1][0] == 7) && (v2 == 1)) al_draw_textf(mFont.pr8, mColor.pc[7],  x, y, 0, "ev:%2d - enem:%3d [vp o/p] ", ev, v1);
+      if (mLevel.mEnemy.Ei[v1][0] == PM_ENEMY_TYPE_CLONER)                 al_draw_textf(mFont.pr8, mColor.pc[7],  x, y, 0, "ev:%2d - enem:%3d [cloner] ", ev, v1);
+      if ((mLevel.mEnemy.Ei[v1][0] == PM_ENEMY_TYPE_VINEPOD) && (v2 == 0)) al_draw_textf(mFont.pr8, mColor.pc[7],  x, y, 0, "ev:%2d - enem:%3d [vp i/p] ", ev, v1);
+      if ((mLevel.mEnemy.Ei[v1][0] == PM_ENEMY_TYPE_VINEPOD) && (v2 == 1)) al_draw_textf(mFont.pr8, mColor.pc[7],  x, y, 0, "ev:%2d - enem:%3d [vp o/p] ", ev, v1);
    }
 
-   if (type == 4) // lift
+   if (type == PM_OBJECT_TYPE_LIFT)
    {
       al_draw_textf(mFont.pr8, mColor.pc[15], x, y, 0, "ev:%2d - lift:%3d step:%d", ev, v1, v2);
    }
@@ -70,53 +70,66 @@ void mwTriggerEvent::show_all_events()
 
    al_draw_textf(mFont.pr8, mColor.pc[15], 0, 0, 0, "All non-zero event references");
 
+   // iterate items
    for (int i=0; i<500; i++)
    {
-      if (mLevel.mItem.item[i][0] == PM_ITEM_TYPE_ORB)
+      int type = mLevel.mItem.item[i][0];
+      if (type == PM_ITEM_TYPE_ORB)
       {
-         if (mLevel.mItem.item[i][10]) show_event_line(x, y, mLevel.mItem.item[i][10], 2, i, 0);
-         if (mLevel.mItem.item[i][11]) show_event_line(x, y, mLevel.mItem.item[i][11], 2, i, 0);
-         if (mLevel.mItem.item[i][12]) show_event_line(x, y, mLevel.mItem.item[i][12], 2, i, 0);
-         if (mLevel.mItem.item[i][13]) show_event_line(x, y, mLevel.mItem.item[i][13], 2, i, 0);
+         if (mLevel.mItem.item[i][10]) show_event_line(x, y, mLevel.mItem.item[i][10], PM_OBJECT_TYPE_ITEM, i, 0);
+         if (mLevel.mItem.item[i][11]) show_event_line(x, y, mLevel.mItem.item[i][11], PM_OBJECT_TYPE_ITEM, i, 0);
+         if (mLevel.mItem.item[i][12]) show_event_line(x, y, mLevel.mItem.item[i][12], PM_OBJECT_TYPE_ITEM, i, 0);
+         if (mLevel.mItem.item[i][13]) show_event_line(x, y, mLevel.mItem.item[i][13], PM_OBJECT_TYPE_ITEM, i, 0);
       }
-      if (mLevel.mItem.item[i][0] == PM_ITEM_TYPE_TRIGGER)
+      if (type == PM_ITEM_TYPE_TRIGGER)
       {
-         if (mLevel.mItem.item[i][11]) show_event_line(x, y, mLevel.mItem.item[i][11], 2, i, 0);
-         if (mLevel.mItem.item[i][12]) show_event_line(x, y, mLevel.mItem.item[i][12], 2, i, 0);
-         if (mLevel.mItem.item[i][13]) show_event_line(x, y, mLevel.mItem.item[i][13], 2, i, 0);
-         if (mLevel.mItem.item[i][14]) show_event_line(x, y, mLevel.mItem.item[i][14], 2, i, 0);
+         if (mLevel.mItem.item[i][11]) show_event_line(x, y, mLevel.mItem.item[i][11], PM_OBJECT_TYPE_ITEM, i, 0);
+         if (mLevel.mItem.item[i][12]) show_event_line(x, y, mLevel.mItem.item[i][12], PM_OBJECT_TYPE_ITEM, i, 0);
+         if (mLevel.mItem.item[i][13]) show_event_line(x, y, mLevel.mItem.item[i][13], PM_OBJECT_TYPE_ITEM, i, 0);
+         if (mLevel.mItem.item[i][14]) show_event_line(x, y, mLevel.mItem.item[i][14], PM_OBJECT_TYPE_ITEM, i, 0);
       }
-      if (mLevel.mItem.item[i][0] == PM_ITEM_TYPE_TIMER)
+      if (type == PM_ITEM_TYPE_TIMER)
       {
-         if (mLevel.mItem.item[i][12]) show_event_line(x, y, mLevel.mItem.item[i][12], 2, i, 1); // t1 i/p
-         if (mLevel.mItem.item[i][13]) show_event_line(x, y, mLevel.mItem.item[i][13], 2, i, 2); // t1 o/p
-         if (mLevel.mItem.item[i][14]) show_event_line(x, y, mLevel.mItem.item[i][14], 2, i, 3); // t2 i/p
-         if (mLevel.mItem.item[i][15]) show_event_line(x, y, mLevel.mItem.item[i][15], 2, i, 4); // t2 o/p
+         if (mLevel.mItem.item[i][12]) show_event_line(x, y, mLevel.mItem.item[i][12], PM_OBJECT_TYPE_ITEM, i, 1); // t1 i/p
+         if (mLevel.mItem.item[i][13]) show_event_line(x, y, mLevel.mItem.item[i][13], PM_OBJECT_TYPE_ITEM, i, 2); // t1 o/p
+         if (mLevel.mItem.item[i][14]) show_event_line(x, y, mLevel.mItem.item[i][14], PM_OBJECT_TYPE_ITEM, i, 3); // t2 i/p
+         if (mLevel.mItem.item[i][15]) show_event_line(x, y, mLevel.mItem.item[i][15], PM_OBJECT_TYPE_ITEM, i, 4); // t2 o/p
 
       }
-      if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_START )     && (mLevel.mItem.item[i][9])) show_event_line(x, y, mLevel.mItem.item[i][9], 2, i, 0);
-      if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_MESSAGE)    && (mLevel.mItem.item[i][1])) show_event_line(x, y, mLevel.mItem.item[i][1], 2, i, 0);
-      if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_ALTERTILES) && (mLevel.mItem.item[i][1])) show_event_line(x, y, mLevel.mItem.item[i][1], 2, i, 0);
-      if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_DAMAGEAREA) && (mLevel.mItem.item[i][1])) show_event_line(x, y, mLevel.mItem.item[i][1], 2, i, 0);
-      if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_HIDER)      && (mLevel.mItem.item[i][1])) show_event_line(x, y, mLevel.mItem.item[i][1], 2, i, 0);
+      if ((type == PM_ITEM_TYPE_START )     && (mLevel.mItem.item[i][9])) show_event_line(x, y, mLevel.mItem.item[i][9], PM_OBJECT_TYPE_ITEM, i, 0);
+      if ((type == PM_ITEM_TYPE_MESSAGE)    && (mLevel.mItem.item[i][1])) show_event_line(x, y, mLevel.mItem.item[i][1], PM_OBJECT_TYPE_ITEM, i, 0);
+      if ((type == PM_ITEM_TYPE_ALTERTILES) && (mLevel.mItem.item[i][1])) show_event_line(x, y, mLevel.mItem.item[i][1], PM_OBJECT_TYPE_ITEM, i, 0);
+      if ((type == PM_ITEM_TYPE_DAMAGEAREA) && (mLevel.mItem.item[i][1])) show_event_line(x, y, mLevel.mItem.item[i][1], PM_OBJECT_TYPE_ITEM, i, 0);
+      if ((type == PM_ITEM_TYPE_HIDER)      && (mLevel.mItem.item[i][1])) show_event_line(x, y, mLevel.mItem.item[i][1], PM_OBJECT_TYPE_ITEM, i, 0);
    }
 
-   for (int l=0; l<NUM_LIFTS; l++) // lifts
-      if (mLevel.mLift.cur[l].active)
-         for (int s=0; s<mLevel.mLift.cur[l].num_steps; s++) // steps
-            if ((((mLevel.mLift.stp[l][s].flags & 31) == 5) || ((mLevel.mLift.stp[l][s].flags & 31) == 6)) && (mLevel.mLift.stp[l][s].val)) show_event_line(x, y, mLevel.mLift.stp[l][s].val, 4, l, s);
-
-   for (int e=0; e<100; e++) // enemies
+   // iterate enemies
+   for (int e=0; e<100; e++)
    {
       if (mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_CLONER)
-         if (mLevel.mEnemy.Ei[e][8]) show_event_line(x, y, mLevel.mEnemy.Ei[e][8], 3, e, 0);
+         if (mLevel.mEnemy.Ei[e][8]) show_event_line(x, y, mLevel.mEnemy.Ei[e][8], PM_OBJECT_TYPE_ENEMY, e, 0);
 
       if (mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_VINEPOD)
       {
-         if (mLevel.mEnemy.Ei[e][18]) show_event_line(x, y, mLevel.mEnemy.Ei[e][18], 3, e, 0);
-         if (mLevel.mEnemy.Ei[e][19]) show_event_line(x, y, mLevel.mEnemy.Ei[e][19], 3, e, 1);
+         if (mLevel.mEnemy.Ei[e][18]) show_event_line(x, y, mLevel.mEnemy.Ei[e][18], PM_OBJECT_TYPE_ENEMY, e, 0);
+         if (mLevel.mEnemy.Ei[e][19]) show_event_line(x, y, mLevel.mEnemy.Ei[e][19], PM_OBJECT_TYPE_ENEMY, e, 1);
       }
    }
+
+   // iterate lifts
+   for (int l=0; l<NUM_LIFTS; l++)
+      if (mLevel.mLift.cur[l].active)
+         // iterate steps
+            for (int s=0; s<mLevel.mLift.cur[l].num_steps; s++)
+            {
+               int type = mLevel.mLift.stp[l][s].type;
+               int val = mLevel.mLift.stp[l][s].val;
+               if ((val) && ((type == PM_LIFT_STEP_TYPE_WAIT_EVENT) || (type == PM_LIFT_STEP_TYPE_SEND_EVENT)))  show_event_line(x, y, val, PM_OBJECT_TYPE_LIFT, l, s);
+            }
+
+
+
+
    al_flip_display();
    mInput.tsw(); // wait for keypress
 }
@@ -152,7 +165,8 @@ int mwTriggerEvent::add_item_link_translation(int obt, int num, int ext, int src
 // checks all objects for a reference to the passed event number
 int mwTriggerEvent::is_pm_event_used(int ev)
 {
-   for (int i=0; i<500; i++) // iterate items
+   // iterate items
+   for (int i=0; i<500; i++)
    {
       if (mLevel.mItem.item[i][0] == PM_ITEM_TYPE_ORB)
       {
@@ -175,8 +189,6 @@ int mwTriggerEvent::is_pm_event_used(int ev)
          if (mLevel.mItem.item[i][14] == ev) return 1;
          if (mLevel.mItem.item[i][15] == ev) return 1;
       }
-
-
       if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_START )     && (mLevel.mItem.item[i][9] == ev)) return 1;
       if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_MESSAGE)    && (mLevel.mItem.item[i][1] == ev)) return 1;
       if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_ALTERTILES) && (mLevel.mItem.item[i][1] == ev)) return 1;
@@ -184,20 +196,21 @@ int mwTriggerEvent::is_pm_event_used(int ev)
       if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_HIDER)      && (mLevel.mItem.item[i][1] == ev)) return 1;
    }
 
-   for (int l=0; l<NUM_LIFTS; l++) // iterate lifts
+
+   // iterate enemies
+   for (int e=0; e<100; e++)
+   {
+      if ((mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_CLONER) &&  (mLevel.mEnemy.Ei[e][8] == ev)) return 1;
+      if ((mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_VINEPOD) && ((mLevel.mEnemy.Ei[e][18] == ev) || (mLevel.mEnemy.Ei[e][19] == ev))) return 1;
+   }
+   // iterate lifts
+   for (int l=0; l<NUM_LIFTS; l++)
       if (mLevel.mLift.cur[l].active)
          for (int s=0; s<mLevel.mLift.cur[l].num_steps; s++) // iterate steps
-            if (((((mLevel.mLift.stp[l][s].flags & 31) == 5) || (mLevel.mLift.stp[l][s].flags & 31) == 6)) && (mLevel.mLift.stp[l][s].val == ev)) return 1;
+            if ( ( (mLevel.mLift.stp[l][s].type == PM_LIFT_STEP_TYPE_WAIT_EVENT) || (mLevel.mLift.stp[l][s].type == PM_LIFT_STEP_TYPE_SEND_EVENT)) && (mLevel.mLift.stp[l][s].val == ev)) return 1;
 
-   for (int e=0; e<100; e++) // iterate enemies
-   {
-      if (mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_CLONER)
-         if (mLevel.mEnemy.Ei[e][8] == ev) return 1;
 
-      if (mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_VINEPOD)
-         if ((mLevel.mEnemy.Ei[e][18] == ev) || (mLevel.mEnemy.Ei[e][19] == ev)) return 1;
 
-   }
    return 0;
 }
 
@@ -243,22 +256,15 @@ void mwTriggerEvent::find_event_txrs_for_event(int ev, int &evan, int eva[][2])
    fills array eva with x and x positions
 */
 {
+   // iterate items
    for (int i=0; i<500; i++)
    {
       int type = mLevel.mItem.item[i][0];
-      if ((type == PM_ITEM_TYPE_TRIGGER) && ((mLevel.mItem.item[i][11] == ev) || (mLevel.mItem.item[i][12] == ev) || (mLevel.mItem.item[i][13] == ev) || (mLevel.mItem.item[i][14] == ev)))
-      {
-         eva[evan][0] = mLevel.mItem.item[i][4]+10;
-         eva[evan][1] = mLevel.mItem.item[i][5]+10;
-         evan++;
-      }
-      if ((type == PM_ITEM_TYPE_ORB) && ((mLevel.mItem.item[i][10] == ev) || (mLevel.mItem.item[i][11] == ev) || (mLevel.mItem.item[i][12] == ev) || (mLevel.mItem.item[i][13] == ev)))
-      {
-         eva[evan][0] = mLevel.mItem.item[i][4]+10;
-         eva[evan][1] = mLevel.mItem.item[i][5]+10;
-         evan++;
-      }
-      if ((type == PM_ITEM_TYPE_TIMER) && ((mLevel.mItem.item[i][13] == ev) || (mLevel.mItem.item[i][15] == ev)))
+      bool match = false;
+      if ((type == PM_ITEM_TYPE_TRIGGER) && ((mLevel.mItem.item[i][11] == ev) || (mLevel.mItem.item[i][12] == ev) || (mLevel.mItem.item[i][13] == ev) || (mLevel.mItem.item[i][14] == ev))) match = true;
+      if ((type == PM_ITEM_TYPE_ORB) && ((mLevel.mItem.item[i][10] == ev) || (mLevel.mItem.item[i][11] == ev) || (mLevel.mItem.item[i][12] == ev) || (mLevel.mItem.item[i][13] == ev))) match = true;
+      if ((type == PM_ITEM_TYPE_TIMER) && ((mLevel.mItem.item[i][13] == ev) || (mLevel.mItem.item[i][15] == ev))) match = true;
+      if (match)
       {
          eva[evan][0] = mLevel.mItem.item[i][4]+10;
          eva[evan][1] = mLevel.mItem.item[i][5]+10;
@@ -266,7 +272,8 @@ void mwTriggerEvent::find_event_txrs_for_event(int ev, int &evan, int eva[][2])
       }
    }
 
-   for (int e=0; e<100; e++) // iterate enemies
+   // iterate enemies
+   for (int e=0; e<100; e++)
    if ((mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_VINEPOD) && (mLevel.mEnemy.Ei[e][19] == ev))
    {
       eva[evan][0] = mLevel.mEnemy.Ei[e][9] +10;
@@ -274,10 +281,11 @@ void mwTriggerEvent::find_event_txrs_for_event(int ev, int &evan, int eva[][2])
       evan++;
    }
 
-   for (int l=0; l<NUM_LIFTS; l++) // iterate lifts
+   // iterate lifts
+   for (int l=0; l<NUM_LIFTS; l++)
       if (mLevel.mLift.cur[l].active)
          for (int s=0; s<mLevel.mLift.cur[l].num_steps; s++) // iterate steps
-            if (((mLevel.mLift.stp[l][s].flags & 31) == 6) && (mLevel.mLift.stp[l][s].val == ev))
+            if ((mLevel.mLift.stp[l][s].type == PM_LIFT_STEP_TYPE_SEND_EVENT) && (mLevel.mLift.stp[l][s].val == ev))
             {
                //printf("found a match with a lift:%d step:%d ", l, s);
                int pms = mLevel.mLift.find_previous_move_step(l, s);
@@ -294,6 +302,7 @@ void mwTriggerEvent::find_event_rxrs_for_event(int ev, int &evan, int eva[][2])
    fills array eva with x and x positions
 */
 {
+   // iterate items
    for (int i=0; i<500; i++)
    {
       int type = mLevel.mItem.item[i][0];
@@ -317,6 +326,7 @@ void mwTriggerEvent::find_event_rxrs_for_event(int ev, int &evan, int eva[][2])
       }
    }
 
+   // iterate enemies
    for (int e=0; e<100; e++)
    {
       if ((mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_CLONER) && (mLevel.mEnemy.Ei[e][8] == ev))
@@ -333,10 +343,11 @@ void mwTriggerEvent::find_event_rxrs_for_event(int ev, int &evan, int eva[][2])
       }
    }
 
-   for (int l=0; l<NUM_LIFTS; l++) // iterate lifts
+   // iterate lifts
+   for (int l=0; l<NUM_LIFTS; l++)
       if (mLevel.mLift.cur[l].active)
          for (int s=0; s<mLevel.mLift.cur[l].num_steps; s++) // iterate steps
-            if (((mLevel.mLift.stp[l][s].flags & 31) == 5) && (mLevel.mLift.stp[l][s].val == ev))
+            if ((mLevel.mLift.stp[l][s].type == PM_LIFT_STEP_TYPE_WAIT_EVENT) && (mLevel.mLift.stp[l][s].val == ev))
             {
                //printf("found a match with a lift:%d step:%d ", l, s);
                int pms = mLevel.mLift.find_previous_move_step(l, s);
@@ -345,6 +356,25 @@ void mwTriggerEvent::find_event_rxrs_for_event(int ev, int &evan, int eva[][2])
                evan++;
             }
 }
+
+
+
+
+/*
+
+why does this draw after each detection?
+
+for (int i2=0; i2<evan; i2++)
+   al_draw_line(x1, y1, eva[i2][0], eva[i2][1], mColor.pc[10], 2);
+
+could I not have a common draw at the end?
+if evan == 0 nothing will happen....
+the draw is repeated 11 times....
+
+there is more to it than that...there is also the x1 and y1
+
+*/
+
 
 void mwTriggerEvent::find_and_show_event_links(int obj_type, int obj_num, int obj_ext)
 {
@@ -366,8 +396,6 @@ void mwTriggerEvent::find_and_show_event_links(int obj_type, int obj_num, int ob
             ev = mLevel.mItem.item[obj_num][en];
             if (ev > 0) find_event_rxrs_for_event(ev, evan, eva);
          }
-         for (int i2=0; i2<evan; i2++)
-            al_draw_line(x1, y1, eva[i2][0], eva[i2][1], mColor.pc[10], 2);
       }
       if (itype == PM_ITEM_TYPE_TRIGGER)
       {
@@ -396,6 +424,8 @@ void mwTriggerEvent::find_and_show_event_links(int obj_type, int obj_num, int ob
       }
       if (itype == PM_ITEM_TYPE_TIMER)
       {
+
+
          ev = mLevel.mItem.item[i][12]; // input links for timer 1
          if (ev > 0) find_event_txrs_for_event(ev, evan, eva);
 
@@ -404,6 +434,8 @@ void mwTriggerEvent::find_and_show_event_links(int obj_type, int obj_num, int ob
 
          for (int i2=0; i2<evan; i2++)
             al_draw_line(x1, y1, eva[i2][0], eva[i2][1], mColor.pc[10], 2);
+
+
 
          evan = 0;
          ev = mLevel.mItem.item[i][13]; // output links for timer 1
@@ -432,17 +464,15 @@ void mwTriggerEvent::find_and_show_event_links(int obj_type, int obj_num, int ob
             al_draw_line(x1, y1, eva[i2][0], eva[i2][1], mColor.pc[10], 2);
       }
 
-      if (etype == PM_ENEMY_TYPE_VINEPOD) // vinepod input
+      if (etype == PM_ENEMY_TYPE_VINEPOD)
       {
-         ev = mLevel.mEnemy.Ei[e][18];
+         ev = mLevel.mEnemy.Ei[e][18]; // input
          if (ev > 0) find_event_txrs_for_event(ev, evan, eva);
          for (int i2=0; i2<evan; i2++)
             al_draw_line(x1, y1, eva[i2][0], eva[i2][1], mColor.pc[10], 2);
-      }
 
-      if (etype == PM_ENEMY_TYPE_VINEPOD) // vinepod output
-      {
-         ev = mLevel.mEnemy.Ei[e][19];
+         evan = 0;
+         ev = mLevel.mEnemy.Ei[e][19]; // output
          if (ev > 0) find_event_rxrs_for_event(ev, evan, eva);
          for (int i2=0; i2<evan; i2++)
             al_draw_line(x1, y1, eva[i2][0], eva[i2][1], mColor.pc[10], 2);
@@ -453,9 +483,9 @@ void mwTriggerEvent::find_and_show_event_links(int obj_type, int obj_num, int ob
    {
       int l = obj_num;
       int s = obj_ext;
-      int stype = mLevel.mLift.stp[l][s].flags & 31;
+      int type = mLevel.mLift.stp[l][s].type;
 
-      if (stype == 5) // step type "wait for trig"
+      if (type == 5) // step type "wait for trig"
       {
          // get position from previous move step
          int pms = mLevel.mLift.find_previous_move_step(l, s);
@@ -468,7 +498,7 @@ void mwTriggerEvent::find_and_show_event_links(int obj_type, int obj_num, int ob
             al_draw_line(x1, y1, eva[i2][0], eva[i2][1], mColor.pc[10], 2);
 
       }
-      if (stype == 6) // step type "send event"
+      if (type == 6) // step type "send event"
       {
          // get position from previous move step
          int pms = mLevel.mLift.find_previous_move_step(l, s);
@@ -487,16 +517,16 @@ void mwTriggerEvent::find_and_show_event_links(int obj_type, int obj_num, int ob
 
 int mwTriggerEvent::is_mouse_on_trigger_item(int &obj_type, int &obj_num, int &obj_ext)
 /*
-// things that emit events
-works for items (trigger, orb, timer) and lift step type 6
-and vinepod now
-
+works for items (trigger, orb, timer) vinepod and lift step type 6
 */
 {
    int mouse_on_item = 0;
 
+   // iterate items
    for (int x=0; x<500; x++)
-      if ((mLevel.mItem.item[x][0] == PM_ITEM_TYPE_TRIGGER) || (mLevel.mItem.item[x][0] == PM_ITEM_TYPE_ORB) || (mLevel.mItem.item[x][0] == PM_ITEM_TYPE_TIMER))
+   {
+      int type = mLevel.mItem.item[x][0];
+      if ((type == PM_ITEM_TYPE_TRIGGER) || (type == PM_ITEM_TYPE_ORB) || (type == PM_ITEM_TYPE_TIMER))
       {
          if ((mLevelEditor.gx == mLevel.mItem.item[x][4]/20) && (mLevelEditor.gy == mLevel.mItem.item[x][5]/20))
          {
@@ -511,7 +541,9 @@ and vinepod now
             }
          }
       }
+   }
 
+   // iterate enemies
    for (int e=0; e<100; e++)
       if (mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_VINEPOD)
       {
@@ -523,10 +555,11 @@ and vinepod now
          }
       }
 
+   // iterate lifts
    for (int l=0; l<NUM_LIFTS; l++)
       if (mLevel.mLift.cur[l].active)
          for (int s=0; s<mLevel.mLift.cur[l].num_steps; s++)
-            if ((mLevel.mLift.stp[l][s].flags & 31) == 6)  // only step type 6 - send trigger event
+            if (mLevel.mLift.stp[l][s].type == PM_LIFT_STEP_TYPE_SEND_EVENT)
             {
                // get previous move step
                int pms = mLevel.mLift.find_previous_move_step(l, s);
@@ -538,9 +571,7 @@ and vinepod now
                int y2 = mLevel.mLift.stp[l][pms].h + y1;
                if ((mLevelEditor.hx > x1)  && (mLevelEditor.hx < x2) && (mLevelEditor.hy > y1)  && (mLevelEditor.hy < y2))
                {
-
                   mLevel.mLift.set_lift_to_step(l, pms);
-
                   mouse_on_item = 1;
                   obj_type = 4;
                   obj_ext = l;
@@ -556,12 +587,9 @@ int mwTriggerEvent::get_trigger_item(int obj_type, int obj_num, int obj_ext, int
 /*
    prompts to select an object that has an event sender
 
-   passed the object that we want to link to (the receiver) int obj_type, int obj_num, int obj_ext
-   currently works for items (orb, trigger, timer) enemies (cloner and vinepod) and lift step type 5
+   pass the object that we want to link to (the receiver) int obj_type, int obj_num, int obj_ext
+   works for items (orb, trigger, timer) enemies (cloner and vinepod) and lift step type 5
 
-   currently only looks for items (orb, trigger, timer 1 and 2)
-
-   want to make work for list step type 6 also
 */
 
 {
@@ -688,11 +716,8 @@ int mwTriggerEvent::get_trigger_item(int obj_type, int obj_num, int obj_ext, int
 void mwTriggerEvent::set_event_num_in_sender(int obj_type, int obj_num, int obj_ext, int tog, int ev)
 /*
    sets trigger event num in sender
-
-   currently only works for items orb, trigger, timer
-
+   works for orb, trigger, timer, vinepod, lift
    uses tog and item num to set event num in appropriate variable number
-
 */
 {
    if (obj_type == PM_OBJECT_TYPE_ITEM)
@@ -741,13 +766,8 @@ void mwTriggerEvent::set_event_num_in_sender(int obj_type, int obj_num, int obj_
 
 void mwTriggerEvent::find_event_sender_for_obj(int obj_type, int obj_num, int obj_ext, int obj_ext2)
 /*
-   called from an object that needs a trigger event sender set
-   works for timer, bd, bm, msg
-   vinepod, cloner
-   lifts
-
-   // need to add start...
-
+   called from an object that wants a trigger event sender set
+   works for timer, alter, damage, message, start, vinepod, cloner, lifts
 
    prompts for a trigger sender
    finds unused event number
@@ -777,8 +797,6 @@ void mwTriggerEvent::find_event_sender_for_obj(int obj_type, int obj_num, int ob
             if (timer_num == 2) rx_event_index = 14; // timer 2
          }
 
-
-
          // set event num in receiver
          mLevel.mItem.item[obj_num][rx_event_index] = ev;
 
@@ -789,12 +807,8 @@ void mwTriggerEvent::find_event_sender_for_obj(int obj_type, int obj_num, int ob
          if ((rx_type == PM_ITEM_TYPE_DAMAGEAREA) && (mLevel.mItem.item[obj_num][11] == 1)) tog = 1; // mode 1 - toggle damage
          if ((rx_type == PM_ITEM_TYPE_TRIGGER)    && (timer_mode == 1))                     tog = 1; // mode 1 - free run after trigger
 
-//         if (rx_type == PM_ITEM_TYPE_START)                                                 tog = 1; // start ???
-
-
          // set event num in sender
          set_event_num_in_sender(ti_obj_type, ti_num, ti_obj_ext, tog, ev);
-
       }
    }
 
@@ -816,29 +830,25 @@ void mwTriggerEvent::find_event_sender_for_obj(int obj_type, int obj_num, int ob
 
          // set event num in sender
          set_event_num_in_sender(ti_obj_type, ti_num, ti_obj_ext, 1, ev);
-
       }
    }
 
    if (obj_type == PM_OBJECT_TYPE_LIFT)
    {
       int ti_obj_type, ti_obj_ext, ti_num;
-      if (mTriggerEvent.get_trigger_item(PM_OBJECT_TYPE_LIFT, obj_num, obj_ext, ti_obj_type, ti_num, ti_obj_ext))
+      if (get_trigger_item(PM_OBJECT_TYPE_LIFT, obj_num, obj_ext, ti_obj_type, ti_num, ti_obj_ext))
       {
-         int ev = mTriggerEvent.get_unused_pm_event();
+         // get unused event
+         int ev = get_unused_pm_event();
 
-         mLevel.mLift.stp[obj_num][obj_ext].val = ev; // set event number in receiver
+         // set event number in receiver
+         mLevel.mLift.stp[obj_num][obj_ext].val = ev;
 
          // set event num in sender
          set_event_num_in_sender(ti_obj_type, ti_num, ti_obj_ext, 1, ev);
-
       }
-
    }
-
-
-
-
-
-
 }
+
+
+

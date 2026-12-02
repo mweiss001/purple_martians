@@ -155,7 +155,7 @@ void mwEditorMain::find_point_item()
    }
 
    int hx = mLevelEditor.hx;
-   int hy = mLevelEditor.hx;
+   int hy = mLevelEditor.hy;
 
    for (int i=0; i<500; i++) // check for item
    {

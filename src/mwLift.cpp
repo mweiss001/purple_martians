@@ -700,7 +700,7 @@ int mwLift::draw_current_step_buttons(int x1, int x2, int y, int l, int s, int d
       break;
       case 5: // wait trigger
          mWidget.mStepSliderInt(0, xa, xb,  1, ya, bts-1,  2, 2, 1, 1,  13, 13, 15, 15, 15,0, 0,  stp[l][s].val, 99, 1, 1,  1, 10, "Event:",  1, d); ya+=bts+1;
-         if (mWidget.mButton(0, xa, xb,   1, ya, bts-2,    1, 2, 0, 1,   13, 0, 15, 0, 0, "Set Trigger",   d)) mTriggerEvent.find_event_sender_for_obj(4, l, s, 0);
+         if (mWidget.mButton(0, xa, xb,   1, ya, bts-2,    1, 2, 0, 1,   13, 0, 15, 0, 0, "Set Trigger",   d)) mTriggerEvent.find_event_sender_for_obj(PM_OBJECT_TYPE_LIFT, l, s, 0);
          ya+=bts;
       break;
       case 6: // send trigger

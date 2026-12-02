@@ -4,23 +4,9 @@
 BUGS!!
 ------------------------------------------------------------------------------
 
-events links shown in level editor do not show for lifts
-test with what level?
-
-
 
 save level prompt does not work
 I will need to make save_level_filename
-
-
-
-
-
-
-
-
-
-
 
 
 ------------------------------------------------------------------------------
@@ -36,12 +22,9 @@ TO DO
 
 
 
-
 edit selection copy and paste...do something with keys and mouse buttons
 - cancel copy mode when leaving edit selection
 - cancel copy mode with right mouse click (then next right click goes back)
-
-
 
 
 do the lift thing to hold player up under the stats message
@@ -49,28 +32,6 @@ start with it completely invisible to players, items, etc
 when triggered go to next mode and make it solid for players
 do an external trigger high enough above the lift that it will not trigger until players feet are above lift
 do prox reset to go back to mode 0 if player leaves...
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
