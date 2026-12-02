@@ -96,7 +96,7 @@ public:
 
    void ov_process_mouse_on_background();
    void ov_check_if_valid();
-   void ov_process_keypress();
+   void process_keypress();
 
 
 

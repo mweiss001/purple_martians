@@ -403,7 +403,6 @@ void mwEditSelection::fill_ft_variables_from_selection(int save_to_disk)
 
    //printf("finished copying to ft - i:%d e:%d l:%d\n", iib, eib, lib);
 
-
    if (save_to_disk)
    {
       char sel_filename[500];
@@ -425,12 +424,9 @@ void mwEditSelection::fill_ft_variables_from_selection(int save_to_disk)
          FILE *fp = fopen(sel_filename,"wb");
          fwrite(cmp, cmp_size, 1, fp);
          fclose(fp);
-
       }
    }
 }
-
-
 
 
 void mwEditSelection::fill_ft_variables_from_selection_l2()
@@ -985,6 +981,25 @@ void mwEditSelection::draw_fsel()
          ftLevel.mLift.draw_lift(l, mwRect<float>::fromX1Y1WH(ftLevel.mLift.cur[l].x, ftLevel.mLift.cur[l].y, ftLevel.mLift.cur[l].w, ftLevel.mLift.cur[l].h));
 }
 
+
+void mwEditSelection::process_keypress()
+{
+   if (mInput.key[ALLEGRO_KEY_ESCAPE][0])
+   {
+
+      // capture ESC and use it to cancel copy mode, if copy mode active
+      // otherwise ESC will pass to void mwLevelEditor::process_keypress()
+
+      if (copy_mode)
+      {
+         while(mInput.key[ALLEGRO_KEY_ESCAPE][0]) mEventQueue.proc(1);
+         copy_mode = 0;
+      }
+   }
+
+}
+
+
 void mwEditSelection::process_mouse_on_background()
 {
    if (mInput.mouse_b[1][0])
@@ -997,10 +1012,15 @@ void mwEditSelection::process_mouse_on_background()
       }
       else mLevelEditor.get_new_selection("selection"); // get new selection
    }
+
    if (mInput.mouse_b[2][0])
    {
+      // use mouse b2 to cancel copy mode, if copy mode active
+      // otherwise use it to go back to main edit
+
       while (mInput.mouse_b[2][0]) mEventQueue.proc(1);
-      mLevelEditor.set_mode(1);
+      if (copy_mode) copy_mode = 0;
+      else mLevelEditor.set_mode(1);
    }
 }
 

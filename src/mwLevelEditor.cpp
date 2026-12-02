@@ -144,11 +144,11 @@ void mwLevelEditor::set_mode(int new_mode)
       mWM.mW[9].active = 0; // tile helper
    }
 
-   if (mode == 2) // selection edit
+   if (mode == 2) // edit selection
    {
       mWM.mW[1].active = 0; // status
       mWM.mW[2].active = 0; // select
-      mWM.mW[4].active = 1; // selection edit
+      mWM.mW[4].active = 1; // edit selection
       mWM.mW[5].active = 0; // ge list
       mWM.mW[6].active = 0; // ge controls
       mWM.mW[7].active = 0; // viewer
@@ -479,7 +479,8 @@ void mwLevelEditor::get_mouse_position_on_background()
 
 void mwLevelEditor::process_keypress()
 {
-   if (mode == 4) mObjectViewer.ov_process_keypress();
+   if (mode == 2) mEditSelection.process_keypress();
+   if (mode == 4) mObjectViewer.process_keypress();
 
    if (mInput.key[ALLEGRO_KEY_H][0]) set_mode(9); // tile Helper
    if (mInput.key[ALLEGRO_KEY_Q][3]) mBitmapTools.copy_tiles();

@@ -61041,6 +61041,16 @@ fixed lift event lines
 2026-12-02 05:45:01 commit
 
 
+BUG - save level prompt is broken...fixed
+made void mwLevel::save_level(const char* filename)
+
+
+edit selection copy and paste...do something with keys and mouse buttons
+- cancel copy mode when leaving edit selection
+- cancel copy mode with right mouse click (then next right click goes back)...done
+where can I hook into right mouse click and esc pressed?
+
+esc should first cancel copy mode, then second exit back to main edit
 
 
 

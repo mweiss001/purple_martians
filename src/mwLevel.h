@@ -165,6 +165,12 @@ class mwLevel
    void save_level(int level_to_save);
    int save_level_prompt();
 
+   void save_level(const char* filename);
+
+
+
+
+
 
    // levelDataStats
    // -----------------------------
@@ -198,13 +204,7 @@ class mwLevel
 
    int get_total_purple_coins(int level);
 
-
-
-
-
    void make_level_name_web_includes();
-
-
 
 
    void zero_level_data();

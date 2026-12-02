@@ -904,25 +904,13 @@ int mwLevel::load_level(const char* filename, int load_only, int fail_silently)
          }
 
          //level_check();
-
          mShot.clear_shots();
-
          mTriggerEvent.initialize();
-
          if (!mMain.headless_server) init_level_background(); // draw blocks on level_background
-
          mPlayer.init_player(0, 2);
          mItem.set_player_start_pos(0);
-
          mLoop.eco_draw = 0;
-
-
       }
-
-//      printf("mLevel:%d  px1: %.0f  py1:%.0f \n", last_level_loaded, mPlayer.syn[0].x, mPlayer.syn[0].y);
-
-
-
       return 1;
    }
 }
@@ -930,14 +918,35 @@ int mwLevel::load_level(const char* filename, int load_only, int fail_silently)
 
 
 
+void mwLevel::save_level(const char* filename)
+{
+   mItem.sort_item();
+   mEnemy.sort_enemy();
+   mLift.lift_setup();
+
+   // put variables in pml
+   char pml[PML_SIZE];
+   var_to_pml(pml);
+
+   // compress pml to cmp
+   char cmp[PML_SIZE];
+   uLongf destLen= sizeof(cmp);
+   compress2((Bytef*)cmp, (uLongf*)&destLen, (Bytef*)pml, sizeof(pml), -1);
+   int cmp_size = destLen;
+
+   // write cmp to file
+   FILE *fp = fopen(filename,"wb");
+   fwrite(cmp, cmp_size, 1, fp);
+   fclose(fp);
+}
+
 void mwLevel::save_level(int level_num)
 {
    char filename[255];
    sprintf(filename, "levels/level%03d.pml", level_num);
    //printf("saving: %s\n", filename);
 
-
-   if (make_backup_on_save_level && level_num != 1)
+   if (make_backup_on_save_level && level_num != PM_OVERWORLD_LEVEL)
    {
       // rename existing file as backup
 
@@ -958,31 +967,9 @@ void mwLevel::save_level(int level_num)
    last_level_loaded = level_num;
    //level_check();
 
-   mItem.sort_item();
-   mEnemy.sort_enemy();
-   mLift.lift_setup();
-
-
-   // put variables in pml
-   char pml[PML_SIZE];
-   var_to_pml(pml);
-
-   // compress pml to cmp
-   char cmp[PML_SIZE];
-   uLongf destLen= sizeof(cmp);
-   compress2((Bytef*)cmp, (uLongf*)&destLen, (Bytef*)pml, sizeof(pml), -1);
-   int cmp_size = destLen;
-
-   // write cmp to file
-   FILE *fp = fopen(filename,"wb");
-   fwrite(cmp, cmp_size, 1, fp);
-   fclose(fp);
+   save_level(filename);
 
 }
-
-
-
-
 
 int mwLevel::save_level_prompt()
 {
@@ -991,24 +978,14 @@ int mwLevel::save_level_prompt()
    char title[80];
    sprintf(title,"Save Level %d ",num);
 
-   char lf[256];
-   sprintf(lf,"levels\\level%03d.pml", num);
-   if (mMiscFnx.mw_file_select(title, lf, ".pml", 1))
+   char filename[256];
+   strcpy(filename, "levels\\");
+   if (mMiscFnx.mw_file_select(title, filename, ".pml", 1))
    {
-
-//
-
-      int len = strlen(lf);
-      char g[10];
-      g[0] = lf[len-7];
-      g[1] = lf[len-6];
-      g[2] = lf[len-5];
-      g[3] = 0;
-      num = atoi(g);
-      save_level(num);
+      save_level(filename);
       return 1;
    }
-   return 0; // user pressed cancel
+   return 0; // user canceled
 }
 
 

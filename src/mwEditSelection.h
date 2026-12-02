@@ -80,10 +80,9 @@ class mwEditSelection
    void draw_buttons(int x1, int x2, int &ya, int draw_only);
    void show_details(int x1, int x2, int &ya, int color);
 
-
    void draw_level_editor_background_overlays(int mouse_on_window);
    void process_mouse_on_background();
-
+   void process_keypress();
 };
 
 extern mwEditSelection mEditSelection;

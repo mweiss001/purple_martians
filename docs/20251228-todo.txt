@@ -4,15 +4,9 @@
 BUGS!!
 ------------------------------------------------------------------------------
 
-
-save level prompt does not work
-I will need to make save_level_filename
-
-
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
-
 
 TO DO
 ------------------------------------------------------------------------------
@@ -21,10 +15,6 @@ TO DO
 
 
 
-
-edit selection copy and paste...do something with keys and mouse buttons
-- cancel copy mode when leaving edit selection
-- cancel copy mode with right mouse click (then next right click goes back)
 
 
 do the lift thing to hold player up under the stats message

@@ -1017,7 +1017,7 @@ void mwObjectViewer::ov_check_if_valid()
    if ((obt == PM_OBJECT_TYPE_LIFT)  && (!mLevel.mLift.cur[num].active)) mLevelEditor.set_mode(1);
 }
 
-void mwObjectViewer::ov_process_keypress()
+void mwObjectViewer::process_keypress()
 {
    char msg[1024];
    int type=0, lift=0, step=0;

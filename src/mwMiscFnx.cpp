@@ -1346,7 +1346,6 @@ int mwMiscFnx::mw_file_select(const char * title, char * fn, const char * ext, i
    char wext[100];
    sprintf(wext, "*%s", ext);
 
-
    //printf("fn:%s\n", fn);
    // convert to 'ALLEGRO_FS_ENTRY' (also makes fully qualified path)
    ALLEGRO_FS_ENTRY *FS_fname = al_create_fs_entry(fn);
@@ -1365,7 +1364,7 @@ int mwMiscFnx::mw_file_select(const char * title, char * fn, const char * ext, i
          //enforce extension
          if (save)
          {
-            printf("save file name and path is:%s\n", fn);
+            //printf("save file name and path is:%s\n", fn);
             ALLEGRO_PATH *tp = al_create_path(fn);
             const char * pfn = al_get_path_filename(tp);
             if (pfn == NULL)
@@ -1374,28 +1373,15 @@ int mwMiscFnx::mw_file_select(const char * title, char * fn, const char * ext, i
                al_destroy_native_file_dialog(afc);
                return 0;
             }
-            printf("save file name is:%s\n", pfn);
-
-
             const char * pfe = al_get_path_extension(tp);
-            if (pfe == NULL)
-            {
-               printf("extension is NULL\n");
-               al_set_path_extension(tp, ext);
-            }
-
             if (strcmp(ext, pfe) != 0)
             {
-               printf("extensions do not match [%s] [%s] \n", pfe, ext);
+               //printf("extensions do not match [%s] [%s] \n", pfe, ext);
                al_set_path_extension(tp, ext);
             }
-
-            printf("extension is:%s\n", pfe);
             sprintf(fn, "%s", al_path_cstr(tp, ALLEGRO_NATIVE_PATH_SEP));
-            // printf("final path and filename is:%s\n", fn);
-
+            //printf("final path and filename is:%s\n", fn);
          }
-
          al_destroy_native_file_dialog(afc);
          return 1;
       }
