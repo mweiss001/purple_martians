@@ -985,7 +985,7 @@ int mwLevel::save_level_prompt()
       save_level(filename);
       return 1;
    }
-   return 0; // user canceled
+   return 0; // user cancelled
 }
 
 

@@ -4,6 +4,9 @@
 BUGS!!
 ------------------------------------------------------------------------------
 
+stats - why is max kills always zero
+
+
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -15,6 +18,13 @@ TO DO
 
 
 
+
+
+
+
+
+
+
 do the lift thing to hold player up under the stats message
 start with it completely invisible to players, items, etc
 when triggered go to next mode and make it solid for players
@@ -22,7 +32,8 @@ do an external trigger high enough above the lift that it will not trigger until
 do prox reset to go back to mode 0 if player leaves...
 
 
-web pages to do:
+
+
 
 
 
@@ -36,31 +47,25 @@ Check for:
 - overall aesthetics
 
 
-up to 30 done
-31 done
-
-33 done
-34 done
-36 done
-38 done
-37 done
+training levels done
 
 
-left...
+levels left to do:
 
-   data_helper(32,  9600,  "Yellow Cake");         // 4:00 demo 3:19
-   data_helper(35,  12000, "Bomb Toss");           // 5:00 demo 3:36
    data_helper(39,  9600,  "Ender");               // 4:00 demo 3:27
    data_helper(64,  12000, "Escape Rocket!");      // 5:00 demo 4:38
 
 
+probably won't spend much time on extras or dev demo
 
 
-then: 
+----------------------------------------------------------------------
+rename levels...especially:
+yellow cake
+coral cave
+brain trust
+....
 
-training is very important
-
-probably wont spend much time on extras or dev demo
 
 
 
@@ -74,6 +79,10 @@ what do I really need to do before release?
 test the netgame and server stuff
 remove all extra exits in levels
 go through the levels one more time
+
+
+
+
 
 turn off the extra printing in stats
 
@@ -99,8 +108,16 @@ then make demos for both
 
 
 
+
 ----------------------------------------------------------------------
+web pages to do:
+nothing at the moment....
+----------------------------------------------------------------------
+
+
+---------------------------------------------------------------------
 check that viewport has more sensible settings, to reduce vertigo
+might be good...
 ----------------------------------------------------------------------
 
 
