@@ -252,7 +252,7 @@ void mwEditorMain::process_mouse_on_background()
                mLevel.mItem.item[c][6] += ofx; // adjust with offsets
                mLevel.mItem.item[c][7] += ofy;
             }
-            if (type == 10) mLevel.mItem.mMessageText.set_text(c, mLevel.mItem.mMessageText.get_text(din).c_str()); // message
+            if (type == PM_ITEM_TYPE_MESSAGE) mLevel.mItem.mMessageText.set_text(c, mLevel.mItem.mMessageText.get_text(din).c_str());
             mLevel.mItem.sort_item();
          }
          break;

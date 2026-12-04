@@ -7,6 +7,19 @@ BUGS!!
 stats - why is max kills always zero
 
 
+BUG hard crash when copying message
+when drawing items to fsel...
+only always on messages...
+
+
+
+
+
+
+
+
+
+
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -30,12 +43,6 @@ start with it completely invisible to players, items, etc
 when triggered go to next mode and make it solid for players
 do an external trigger high enough above the lift that it will not trigger until players feet are above lift
 do prox reset to go back to mode 0 if player leaves...
-
-
-
-
-
-
 
 
 

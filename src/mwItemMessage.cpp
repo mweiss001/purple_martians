@@ -197,10 +197,13 @@ int mwItem::draw_pmsg(int i, int x, int y, int custom)
    if (mLoop.level_editor_running) show_scroll = 1;
    if (show_scroll) al_draw_bitmap(mBitmap.sprite[mBitmap.zz[0][36]], x, y, 0);
 
+
+
    // when to draw message
+   int draw = 0;
+
    if (custom == 0)
    {
-      int draw = 0;
 
       // draw if timer running
       int timer_count=0, timer_val=0;
@@ -208,12 +211,12 @@ int mwItem::draw_pmsg(int i, int x, int y, int custom)
       if (timer_count) draw = 1;
 
       // skip draw if always on (already drawn on level background)
-      //if (item[i][2] & PM_ITEM_PMSG_SHOW_ALWAYS) draw = 0;
-
       if (item[i][3] & PM_ITEM_MESSAGE_SHOW_ALWAYS) draw = 1;
 
-      if (draw) draw_message(i, 0);
    }
+
+   if (draw) draw_message(i, 0);
+
 
    return 1;
 }

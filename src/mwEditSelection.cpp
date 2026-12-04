@@ -299,7 +299,10 @@ void mwEditSelection::fill_ft_variables_from_selection(int save_to_disk)
             ftLevel.mItem.item[c][7] -= y1;
             if (mirror_x) ftLevel.mItem.item[c][6] = bw*20 - ftLevel.mItem.item[c][6] - ftLevel.mItem.item[c][8]+20;
          }
-         if (mLevel.mItem.item[b][0] == PM_ITEM_TYPE_MESSAGE) ftLevel.mItem.mMessageText.set_text(c, mLevel.mItem.mMessageText.get_text(b).c_str());
+         if (type == PM_ITEM_TYPE_MESSAGE) ftLevel.mItem.mMessageText.set_text(c, mLevel.mItem.mMessageText.get_text(b).c_str());
+
+         printf("test 1\n");
+
       }
    }
    // change door refs in items
@@ -426,6 +429,12 @@ void mwEditSelection::fill_ft_variables_from_selection(int save_to_disk)
          fclose(fp);
       }
    }
+
+
+   printf("test 2\n");
+
+
+
 }
 
 
@@ -965,14 +974,19 @@ void mwEditSelection::draw_fsel()
    // set all item positions before drawing
    ftLevel.mItem.set_initial_positons();
 
+   printf("test 3\n");
+
+
    // draw items
    for (int i=0; i<500; i++)
       if ((ftLevel.mItem.item[i][0]) && (mEditorMain.obj_filter[PM_OBJECT_TYPE_ITEM][ftLevel.mItem.item[i][0]][0])) ftLevel.mItem.draw_item(i, 0, 0, 0);
 
+   printf("test 4\n");
+
+
    // draw enemies
    for (int e=0; e<100; e++)
       if ((ftLevel.mEnemy.Ei[e][0]) && (mEditorMain.obj_filter[PM_OBJECT_TYPE_ENEMY][ftLevel.mEnemy.Ei[e][0]][0])) ftLevel.mEnemy.draw_enemy(e, 0, 0, 0);
-
 
 
    // draw lifts

@@ -11,8 +11,8 @@ mwColor mColor;
 mwColor::mwColor()
 {
    pc[0]  = al_map_rgb(  0,   0,   0); // black
-   pc[1]  = al_map_rgb(191, 108, 232); // alt purple 1
-   pc[2]  = al_map_rgb(136,  32, 172); // alt purple 2
+   pc[1]  = al_map_rgb(191, 108, 232); // violet
+   pc[2]  = al_map_rgb(136,  32, 172); // mauve
    pc[3]  = al_map_rgb( 60, 127, 255); // alt blue
    pc[4]  = al_map_rgb(224,  28,  72); // alt red
    pc[5]  = al_map_rgb(255,   0, 232); // pink
