@@ -1,13 +1,9 @@
 // mwColor.cpp
-
 #include "pm.h"
 #include "mwColor.h"
 #include "mwLoop.h"
 
-
-
 mwColor mColor;
-
 mwColor::mwColor()
 {
    pc[0]  = al_map_rgb(  0,   0,   0); // black
@@ -27,15 +23,12 @@ mwColor::mwColor()
    pc[14] = al_map_rgb(255, 255,   0); // yellow
    pc[15] = al_map_rgb(255, 255, 255); // white
 
-
    // fade base colors 1-15
    for (int a=1; a<16; a++)
    {
       // extract r, g, b in float format
       float r, g, b;
       al_unmap_rgb_f(pc[a], &r, &g, &b);
-
-
       for (int x=1; x<16; x++)
       {
          float nr = r * (1 - ((float)x/15));
@@ -44,7 +37,6 @@ mwColor::mwColor()
          pc[a+x*16]  = al_map_rgb_f(nr, ng, nb);
       }
    }
-
 
    // reverse fade black (color 0)
    for (int x=1; x<16; x++)
@@ -87,8 +79,6 @@ mwColor::mwColor()
    Yellow = pc[14];
    White  = pc[15];
 
-
-
    int ci = 0;
    int base_color = 10;
    flash_color_array[ci] = base_color+192; ci++;
@@ -107,7 +97,6 @@ mwColor::mwColor()
    flash_color_array[ci] = base_color+128; ci++;
    flash_color_array[ci] = base_color+160; ci++;
    flash_color_array[ci] = base_color+192; ci++;
-
 
    ci = 20;
    base_color = 14;
@@ -128,25 +117,17 @@ mwColor::mwColor()
    flash_color_array[ci] = base_color+160; ci++;
    flash_color_array[ci] = base_color+192; ci++;
 
-
    for (int i=0; i<8; i++)
    {
       flash_color_array2[i+0][0] = 10;
       flash_color_array2[i+0][1] = 15;
-
       flash_color_array2[i+8][0] = 14;
       flash_color_array2[i+8][1] = 11;
-
       flash_color_array2[i+16][0] = 15;
       flash_color_array2[i+16][1] = 10;
-
       flash_color_array2[i+24][0] = 11;
       flash_color_array2[i+24][1] = 14;
    }
-
-
-
-
 }
 
 void mwColor::show_palette()
@@ -154,7 +135,6 @@ void mwColor::show_palette()
    int x = 100;
    int y = 100;
    int sz = 10;
-
    for (int a=0; a<16; a++)
       for (int b=0; b<16; b++)
          al_draw_filled_rectangle(x+a*sz, y+b*sz, x+a*sz+sz-1, y+b*sz+sz-1, pc[a*16+b]);
@@ -174,13 +154,12 @@ bool mwColor::compareColor(ALLEGRO_COLOR c1, ALLEGRO_COLOR c2, float tolerance)
    return false;
 }
 
-
 void mwColor::map_rgb_to_hsl(ALLEGRO_COLOR c, float &h, float &s, float &l)
 {
    float r, g, b;
    al_unmap_rgb_f(c, &r, &g, &b);
 
-   // Find the maximum and minimum values of normalized R, G, B
+   // find the maximum and minimum values of normalized r, g, b
    double maxVal = std::max({r, g, b});
    double minVal = std::min({r, g, b});
    double delta = maxVal - minVal;
@@ -191,16 +170,16 @@ void mwColor::map_rgb_to_hsl(ALLEGRO_COLOR c, float &h, float &s, float &l)
 
    if (delta == 0)
    {
-      // Achromatic (grey) case
+      // achromatic (grey) case
       h = 0;
       s = 0;
    }
    else
    {
-      // Chromatic case: calculate saturation
+      // chromatic case: calculate saturation
       s = (l <= 0.5) ? (delta / (maxVal + minVal)) : (delta / (2.0 - maxVal - minVal));
 
-      // Calculate hue based on which channel is maximum
+      // calculate hue based on which channel is maximum
       if (maxVal == r)
       {
          h = (g-b) / delta + (g < b ? 6.0 : 0.0);
@@ -213,12 +192,9 @@ void mwColor::map_rgb_to_hsl(ALLEGRO_COLOR c, float &h, float &s, float &l)
       {
          h = 4.0 + (r-g) / delta;
       }
-      h *= 60.0; // Convert to degrees
+      h *= 60.0; // convert to degrees
    }
 }
-
-
-
 
 ALLEGRO_COLOR mwColor::modify_hsl(ALLEGRO_COLOR color, float h_adj, float s_adj, float l_adj, bool clamp)
 {
@@ -289,7 +265,6 @@ used by:
 void mwItem::bomb_block_crosshairs(int e, int f)
 int mwItem::draw_lit_bomb(int i)
 void mwItem::draw_rocket_lines(int i)
-
 */
 
 int mwColor::seq_color2()
@@ -309,5 +284,4 @@ int mwColor::seq_color3()
    int mod = mLoop.frame_num % 20;
    return flash_color_array[mod];
 }
-
 

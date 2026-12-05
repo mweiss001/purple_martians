@@ -7,11 +7,9 @@ class mwColor
 
    void show_palette();
 
-
    ALLEGRO_COLOR pc[256];
 
    char color_name[16][20];
-
 
    void process_flash_color();
    int flash_color = 0;
@@ -19,8 +17,6 @@ class mwColor
    int flash_counter = 0;
    int flash_color_array[40];
    int flash_color_array2[32][2];
-
-
 
    ALLEGRO_COLOR Black;
    ALLEGRO_COLOR Violet;
@@ -39,7 +35,6 @@ class mwColor
    ALLEGRO_COLOR Yellow;
    ALLEGRO_COLOR White;
 
-
    void map_rgb_to_hsl(ALLEGRO_COLOR, float &h, float &s, float &l);
    bool compareColor(ALLEGRO_COLOR c1, ALLEGRO_COLOR c2, float tolerance);
    void modify_hsl(ALLEGRO_BITMAP *bmp, int x, int y, float h_adj, float s_adj, float l_adj, bool clamp = false);
@@ -48,10 +43,6 @@ class mwColor
 
    int seq_color2();
    int seq_color3();
-
-
-
-
 
 };
 extern mwColor mColor;

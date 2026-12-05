@@ -61070,6 +61070,61 @@ then I only have 64 escape rocket left
 on to 64!!
 
 
+2026-12-05 07:56:20
+
+64 done..
+
+all levels have been gone through (except dev), pass 1
+
+have another quick look...
+
+
+21 has issues...
+- lava at bottom is pointless, player can never touch it
+- can't do multiplayer??
+- can die on mine and get permanently stuck...
+- if player misses purple coin, never get second chance
+
+what if I made the lift reset?
+
+sideways lift also, but later
+
+main lift to slowly lower into lava  
+I might need a second one for that
+
+that one slowly lowers independant of main one
+
+main one is hidden in lava until triggered
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
