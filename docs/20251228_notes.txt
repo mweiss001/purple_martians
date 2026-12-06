@@ -61077,6 +61077,7 @@ on to 64!!
 all levels have been gone through (except dev), pass 1
 
 have another quick look...
+I have been through them all a 2nd time...
 
 
 21 has issues...
@@ -61095,6 +61096,326 @@ I might need a second one for that
 that one slowly lowers independant of main one
 
 main one is hidden in lava until triggered
+
+
+making the main one use reset mode has presented some difficulties....
+I don't want it to start until triggered, but it also won't start until player is standing on it....
+
+
+could I add another mode?
+
+start reset mode (with specified time)
+cancel reset mode
+
+is this what I really want?
+
+while I am at it, how about player control mode?
+move direction player is facing, or up, down
+
+also comes with reset timeout when player leaves
+
+
+I don't want to add new features this late in the release cycle...
+
+figue out another way to do it...
+
+Use your words....
+
+I want the long lift to be resetable.
+Maybe I could have it blocked by something, then grow.
+
+shoot trigger
+blocks temporarily unlock
+get on 20x20 lift which has has prox reset
+lift immediateley grows and take you somewhere
+
+BUG - lift reset timer....fixed
+
+implement this:
+
+blocks
+shoot trigger blocks gone while timer runs
+when timer done blocks back
+
+can I trust toggle? yes
+
+I am trying to send event to lift but I can't when I am not riding lift
+
+work around...
+have trigger erase item and have that trigger lift...
+
+Or I could make default behaviour to listen for events even if player is not on lift...
+That would not solve the problem I am facing....
+
+
+
+2026-12-06 05:53:52
+
+new lift block draw mode: area from level
+x and y
+use w and h from lift size
+
+I think I need w and h also
+
+this is what I have:
+   int16_t draw_mode_val1;
+   int16_t draw_mode_val2;
+   int16_t draw_mode_val3;
+
+2 and 3 are never used
+I want to add 4 so I can implement this
+
+then I can copy x, y, w, h from level and chop it into quarters to draw lift
+do it fool!!
+
+added it in all the places that 2 and 3 are refered to..
+
+duplicate lift to lift2 with extra variable...
+
+load all levels and save with new struct...
+
+
+old PML_SIZE
+
+
+Variables used to save levels in pml format
+
+mLevel.l       : 40000
+mItem.item     : 32000
+mEnemy.Ef      :  6400
+mEnemy.Ei      : 12800
+mLift.cur      :  3680
+mLift.stp      : 25600
+mMessageTextA  :  5000
+---------------:------
+total          :125480
+
+
+
+Variables used to save levels in pml format
+
+mLevel.l       : 40000
+mItem.item     : 32000
+mEnemy.Ef      :  6400
+mEnemy.Ei      : 12800
+mLift.cur      :  3840
+mLift.stp      : 25600
+mMessageTextA  :  5000
+---------------:------
+total          :125640
+
+
+#define PML_SIZE 125480
+#define PML_SIZE2 125640
+
+- load level
+- copy lift to lift2
+
+   // copy to lift2
+   for (int ll=0; ll<40; ll++)
+      {
+         mLift.stp2[ll][s].type = mLift.stp[ll][s].type;
+         mLift.stp2[ll][s].x    = mLift.stp[ll][s].x;
+         mLift.stp2[ll][s].y    = mLift.stp[ll][s].y;
+         mLift.stp2[ll][s].w    = mLift.stp[ll][s].w;
+         mLift.stp2[ll][s].h    = mLift.stp[ll][s].h;
+         mLift.stp2[ll][s].val  = mLift.stp[ll][s].val;
+      }
+
+save:
+
+
+   // copy to lift2
+/*
+   for (int ll=0; ll<40; ll++)
+   {
+      mLift.cur2[ll].x = mLift.cur[ll].x;
+      mLift.cur2[ll].y = mLift.cur[ll].y;
+      mLift.cur2[ll].xinc = mLift.cur[ll].xinc;
+      mLift.cur2[ll].yinc = mLift.cur[ll].yinc;
+      mLift.cur2[ll].w = mLift.cur[ll].w;
+      mLift.cur2[ll].h = mLift.cur[ll].h;
+      mLift.cur2[ll].winc = mLift.cur[ll].winc;
+      mLift.cur2[ll].hinc = mLift.cur[ll].hinc;
+
+      mLift.cur2[ll].active = mLift.cur[ll].active;
+      mLift.cur2[ll].mode = mLift.cur[ll].mode;
+      mLift.cur2[ll].mode_countdown_timer = mLift.cur[ll].mode_countdown_timer;
+      mLift.cur2[ll].mode_reset_value = mLift.cur[ll].mode_reset_value;
+      mLift.cur2[ll].draw_mode = mLift.cur[ll].draw_mode;
+      mLift.cur2[ll].draw_mode_val1 = mLift.cur[ll].draw_mode_val1;
+      mLift.cur2[ll].draw_mode_val2 = mLift.cur[ll].draw_mode_val2;
+      mLift.cur2[ll].draw_mode_val3 = mLift.cur[ll].draw_mode_val3;
+      mLift.cur2[ll].draw_mode_val4 = mLift.cur[ll].draw_mode_val3;
+
+
+      mLift.cur2[ll].current_step = mLift.cur[ll].current_step;
+      mLift.cur2[ll].num_steps = mLift.cur[ll].num_steps;
+      mLift.cur2[ll].limit_counter = mLift.cur[ll].limit_counter;
+      mLift.cur2[ll].limit_type = mLift.cur[ll].limit_type;
+      strcpy(mLift.cur2[ll].lift_name, mLift.cur[ll].lift_name);
+   }
+*/
+
+
+now is any different in save selection??
+
+#define SEL_SIZE 139800
+
+
+
+Variables used to save selection
+
+level header   :    80
+mLevel.l       : 40000
+mItem.item     : 32000
+mEnemy.Ef      :  6400
+mEnemy.Ei      : 12800
+mLift.cur      :  3840
+mLift.stp      : 25600
+mMessageTextA  :  5000
+---------------:------
+total          :125720
+
+it is smaller??? I must not have changed it last time...
+
+do it now...
+
+#define SEL_SIZE 125720
+
+
+now state...
+
+#define STATE_SIZE 137460
+
+Variables used for netgame state exchange
+
+mPlayer.syn                 :  2080
+mEnemy.Ei                   : 12800
+mEnemy.Ef                   :  6400
+mItem.item                  : 32000
+mItem.itemf                 :  8000
+mLift.cur                   :  3840
+mLevel.l                    : 40000
+mShot.p                     :  1200
+mShot.e                     :  1200
+mTriggerEvent.event         :  4000
+mGameState                  :    60
+mMessageTextA               :  5000
+mLevel.area_array           :  1600
+mLevel.data                 : 18400
+mLevel.overworld_area_array :  1040
+----------------------------:------
+total                       :137620
+
+#define STATE_SIZE 137620
+
+OK all seems to work levels, sel, netgame...
+
+now onto implementing this new feature: lift draw copy from level
+
+I have it implemented, but just in the most basic way.
+A direct copy of level area to the lift area 0,0 with clipping to lift size...
+
+
+how else could I do it?
+
+one case:
+if the lift area is smaller than the level area, I could just do quarters 
+
+other case:
+lift area is larger
+I would need to figure out how to tile the missing middle
+
+I implemented the first case...
+
+2026-12-06 07:49:15
+
+The lift drawn erases background...why?? convert mask to alpha...done
+
+2026-12-06 08:45:10
+
+done...
+
+making changes to level 20 with new lift draw...
+did new demo for 20
+
+
+2026-12-06 12:38:56
+
+I think I am finished with 21 - long one - first play 6:21
+6:34 2 deaths
+did one at half speed with a few restarts 3:22 0 deaths
+
+demo is in place
+
+
+2026-12-06 16:31:34
+more refining other levels
+
+
+lets do some renaming them commit
+
+2026-12-06 16:47:19
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

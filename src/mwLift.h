@@ -24,6 +24,7 @@ struct lift
    int16_t draw_mode_val1;
    int16_t draw_mode_val2;
    int16_t draw_mode_val3;
+   int16_t draw_mode_val4;
 
    int8_t current_step;
    int8_t num_steps;
@@ -46,12 +47,8 @@ struct lift_step
 };
 
 
-
-
-
 // forward declaration
 class mwLevel;
-
 
 
 class mwLift
@@ -62,16 +59,12 @@ private:
 public:
    mwLift(mwLevel& parent) : m_parent(parent) { initialize(); } // default constructor
 
-
    void initialize();
-
    struct lift      cur[NUM_LIFTS];
    struct lift_step stp[NUM_LIFTS][40];
    char lift_step_type_name[10][10];
 
    void copy_lift_from_other_instance(int l, const mwLift &other, int other_l);
-
-
 
 
    // these are used in the game

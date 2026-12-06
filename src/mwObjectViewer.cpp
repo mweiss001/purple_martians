@@ -310,8 +310,17 @@ void mwObjectViewer::ov_draw_overlays(int legend_highlight)
       int lift = num;
       int step = mLevel.mLift.cur[lift].current_step;
 
+
+      if (mLevel.mLift.cur[lift].draw_mode == 14) // draw mode: copy area from level
+         ov_draw_overlay_rectangle_and_crosshairs(mLevel.mLift.cur[lift].draw_mode_val1, mLevel.mLift.cur[lift].draw_mode_val2, mLevel.mLift.cur[lift].draw_mode_val3, mLevel.mLift.cur[lift].draw_mode_val4, 14, 1);
+
+
       for (int s=0; s<mLevel.mLift.cur[lift].num_steps; s++) // iterate steps
          mTriggerEvent.find_and_show_event_links(PM_OBJECT_TYPE_LIFT, lift, s);
+
+
+
+
 
       if (mLevel.mLift.stp[lift][step].type != 1) step = mLevel.mLift.find_previous_move_step(lift, step);
       int color = mLevel.mLift.stp[lift][step].color;
@@ -1949,11 +1958,28 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
       int mode = mLevel.mLift.cur[n].mode;
       int draw_mode = mLevel.mLift.cur[n].draw_mode;
 
-      odbp(d, xa, xb, ya, bts, 13, 500, mode); // lift mode
-      odbp(d, xa, xb, ya, bts, 13, 504, draw_mode); // draw mode
+      odbp(d, xa, xb, ya, bts, 13, 500, mode);        // lift mode
+      odbp(d, xa, xb, ya, bts, 13, 504, draw_mode);   // draw mode
 
       mLevel.mLift.cur[n].mode = mode;
       mLevel.mLift.cur[n].draw_mode = draw_mode;
+
+      if (mLevel.mLift.cur[n].draw_mode == 14) // copy area from level
+      {
+         int x = mLevel.mLift.cur[n].draw_mode_val1;
+         int y = mLevel.mLift.cur[n].draw_mode_val2;
+         int w = mLevel.mLift.cur[n].draw_mode_val3;
+         int h = mLevel.mLift.cur[n].draw_mode_val4;
+
+         if (odbb(d, xa, xb, ya, bts, 11, "Set Source Area")) mMiscFnx.get_block_range("Lift Draw Source Area", x, y, w, h, 1);
+
+         mLevel.mLift.cur[n].draw_mode_val1 = x;
+         mLevel.mLift.cur[n].draw_mode_val2 = y;
+         mLevel.mLift.cur[n].draw_mode_val3 = w;
+         mLevel.mLift.cur[n].draw_mode_val4 = h;
+
+      }
+
 
       if ((mLevel.mLift.cur[n].draw_mode == 10) || (mLevel.mLift.cur[n].draw_mode == 13)) // single block or tileset
       {
@@ -1968,8 +1994,13 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
          ya+=4;
       }
 
+
+      int mode_reset_value = mLevel.mLift.cur[n].mode_reset_value;
       if (mLevel.mLift.cur[n].mode)
-         odbi(d, xa, xb, ya, bts, 12, mLevel.mEnemy.Ei[n][8],      2000,        1,        1,        1,       10,      "Reset Timer:");
+         odbi(d, xa, xb, ya, bts, 12, mode_reset_value,      2000,        1,        1,        1,       10,      "Reset Timer:");
+      mLevel.mLift.cur[n].mode_reset_value = mode_reset_value;
+
+
 
       mWidget.mButton(0, xa, xb,   1, ya, bts-2,   0, 2, 0, 21,   13, 15, 15,  0, 0, "Lift Name:", 1);
       if (mWidget.mButton(3, xa+84, 0,   1, ya+1, 12,   1, 1, 3, 3,   0, 15, 15,  10, 0, mLevel.mLift.cur[n].lift_name, 0)) mMiscFnx.edit_string_simple(xa+84, ya+1, mLevel.mLift.cur[n].lift_name, sizeof(mLevel.mLift.cur[n].lift_name));

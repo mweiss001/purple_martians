@@ -53,6 +53,7 @@ void mwLift::clear_lift(int l)
    cur[l].draw_mode_val1 = 0;
    cur[l].draw_mode_val2 = 0;
    cur[l].draw_mode_val3 = 0;
+   cur[l].draw_mode_val4 = 0;
 
    cur[l].mode = 0;
    cur[l].mode_countdown_timer = 0;
@@ -200,9 +201,10 @@ void mwLift::show_all_lifts()
          int dm1 = cur[l].draw_mode_val1;
          int dm2 = cur[l].draw_mode_val2;
          int dm3 = cur[l].draw_mode_val3;
+         int dm4 = cur[l].draw_mode_val4;
 
-         sprintf(msg,"lift:%-2d  x:%-4d y:%-4d w:%-4d h:%-4d x2:%-4d y2:%-4d mode:%d v1:%d v2:%d col:%-2d ns:%-2d  name:%s dm:%d dm1:%d dm2:%d dm3:%d  ",
-                       l, x1, y1, w, h, x2, y2, mode, v1, v2, col, ns, cur[l].lift_name, dm, dm1, dm2, dm3 );
+         sprintf(msg,"lift:%-2d  x:%-4d y:%-4d w:%-4d h:%-4d x2:%-4d y2:%-4d mode:%d v1:%d v2:%d col:%-2d ns:%-2d  name:%s dm:%d dm1:%d dm2:%d dm3:%d dm4:%d ",
+                       l, x1, y1, w, h, x2, y2, mode, v1, v2, col, ns, cur[l].lift_name, dm, dm1, dm2, dm3, dm4 );
          al_draw_text(mFont.pr8, mColor.pc[10], 10, text_pos*8, 0, msg);
          text_pos++;
 
@@ -949,7 +951,7 @@ void mwLift::draw_lift(int l, mwRect<float> lr)
          lr.draw_filled_rectangle(mColor.pc[col], -fb);                                // solid core
          for (int a=0; a<fb; a++)
             lr.draw_rounded_rectangle(4, 4, mColor.pc[col + ((9 - a)*16)], 2, -a );    // faded outer shell
-          al_draw_text(f, mColor.pc[tc], lr.XCenter(), lr.YCenter() - 4, ALLEGRO_ALIGN_CENTRE, cur[l].lift_name);   // name
+         al_draw_text(f, mColor.pc[tc], lr.XCenter(), lr.YCenter() - 4, ALLEGRO_ALIGN_CENTRE, cur[l].lift_name);   // name
        }
 
       // plain filled rect
@@ -978,6 +980,11 @@ void mwLift::draw_lift(int l, mwRect<float> lr)
 
       // tileset
       if (draw_mode == 13) mMiscFnx.fill_rect_with_tileset(lr, cur[l].draw_mode_val1);
+
+      // copy area from level
+
+      if (draw_mode == 14) mMiscFnx.fill_rect_with_area_from_level(lr, cur[l].draw_mode_val1, cur[l].draw_mode_val2, cur[l].draw_mode_val3, cur[l].draw_mode_val4);
+
 
 
       if (mLoop.level_editor_running)
@@ -1024,10 +1031,12 @@ void mwLift::draw_lifts()
                   if (!((cur[l].x == stp[l][0].x) && (cur[l].y == stp[l][0].y))) // if not in initial position
                   {
                      float lw = cur[l].w-10;
-                     float lh = cur[l].h-10;
+                     //float lh = cur[l].h-10;
+                     float lh = 4;
                      if (cur[l].mode_reset_value == 0) cur[l].mode_reset_value = 1; // to prevent divide by zero
                      int percent = (100 * cur[l].mode_countdown_timer) / cur[l].mode_reset_value;
-                     mScreen.draw_percent_bar(lr.XCenter(), lr.y1+4, lw, lh, percent);
+                     //mScreen.draw_percent_bar(lr.XCenter(), lr.y1+4, lw, lh, percent);
+                     mScreen.draw_percent_bar(lr.XCenter(), lr.y1+2, lw, lh, percent);
                   }
 
 

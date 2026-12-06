@@ -3,7 +3,8 @@
 #include "mwLevel.h"
 #include "mwWindow.h"
 
-#define SEL_SIZE 139800
+//#define SEL_SIZE 139800
+#define SEL_SIZE 125720
 
 
 struct liftIDTranslation

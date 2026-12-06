@@ -86,6 +86,9 @@ class mwMiscFnx
    void fill_rect_with_3_tile_column(mwRect<float> r, int tile);
    void fill_rect_with_tileset(mwRect<float> r, int tile_base);
 
+   void fill_rect_with_area_from_level(mwRect<float> r, float x, float y, float w, float h);
+
+
 
 
    void draw_block_non_default_flags(int tn, int x, int y);

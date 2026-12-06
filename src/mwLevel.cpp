@@ -155,33 +155,6 @@ int mwLevel::is_block_empty(int x, int y, int test_block, int test_item, int tes
    return empty;
 }
 
-#define PML_SIZE 125480
-
-void mwLevel::pml_to_var(char * b) // for load level
-{
-   int sz = 0, offset = 0;
-   sz = sizeof(l);                               memcpy(l,                               b+offset, sz); offset += sz;
-   sz = sizeof(mItem.item);                      memcpy(mItem.item,                      b+offset, sz); offset += sz;
-   sz = sizeof(mEnemy.Ei);                       memcpy(mEnemy.Ei,                       b+offset, sz); offset += sz;
-   sz = sizeof(mEnemy.Ef);                       memcpy(mEnemy.Ef,                       b+offset, sz); offset += sz;
-   sz = sizeof(mLift.cur);                       memcpy(mLift.cur,                       b+offset, sz); offset += sz;
-   sz = sizeof(mLift.stp);                       memcpy(mLift.stp,                       b+offset, sz); offset += sz;
-   sz = sizeof(mItem.mMessageText.messageTextA); memcpy(mItem.mMessageText.messageTextA, b+offset, sz); offset += sz;
-   mItem.mMessageText.AtoV();
-}
-
-void mwLevel::var_to_pml(char * b) // for save level
-{
-   mItem.mMessageText.VtoA();
-   int sz = 0, offset = 0;
-   offset += sz; sz = sizeof(l);                               memcpy(b+offset, l,                               sz);
-   offset += sz; sz = sizeof(mItem.item);                      memcpy(b+offset, mItem.item,                      sz);
-   offset += sz; sz = sizeof(mEnemy.Ei);                       memcpy(b+offset, mEnemy.Ei,                       sz);
-   offset += sz; sz = sizeof(mEnemy.Ef);                       memcpy(b+offset, mEnemy.Ef,                       sz);
-   offset += sz; sz = sizeof(mLift.cur);                       memcpy(b+offset, mLift.cur,                       sz);
-   offset += sz; sz = sizeof(mLift.stp);                       memcpy(b+offset, mLift.stp,                       sz);
-   offset += sz; sz = sizeof(mItem.mMessageText.messageTextA); memcpy(b+offset, mItem.mMessageText.messageTextA, sz);
-}
 
 void mwLevel::init_level_background() // fill level_background with block tiles
 {
@@ -796,9 +769,33 @@ int mwLevel::load_level_l2(int level)
 }
 
 
+#define PML_SIZE 125640
 
+void mwLevel::pml_to_var(char * b) // for load level
+{
+   int sz = 0, offset = 0;
+   sz = sizeof(l);                               memcpy(l,                               b+offset, sz); offset += sz;
+   sz = sizeof(mItem.item);                      memcpy(mItem.item,                      b+offset, sz); offset += sz;
+   sz = sizeof(mEnemy.Ei);                       memcpy(mEnemy.Ei,                       b+offset, sz); offset += sz;
+   sz = sizeof(mEnemy.Ef);                       memcpy(mEnemy.Ef,                       b+offset, sz); offset += sz;
+   sz = sizeof(mLift.cur);                       memcpy(mLift.cur,                       b+offset, sz); offset += sz;
+   sz = sizeof(mLift.stp);                       memcpy(mLift.stp,                       b+offset, sz); offset += sz;
+   sz = sizeof(mItem.mMessageText.messageTextA); memcpy(mItem.mMessageText.messageTextA, b+offset, sz); offset += sz;
+   mItem.mMessageText.AtoV();
+}
 
-
+void mwLevel::var_to_pml(char * b) // for save level
+{
+   mItem.mMessageText.VtoA();
+   int sz = 0, offset = 0;
+   offset += sz; sz = sizeof(l);                               memcpy(b+offset, l,                               sz);
+   offset += sz; sz = sizeof(mItem.item);                      memcpy(b+offset, mItem.item,                      sz);
+   offset += sz; sz = sizeof(mEnemy.Ei);                       memcpy(b+offset, mEnemy.Ei,                       sz);
+   offset += sz; sz = sizeof(mEnemy.Ef);                       memcpy(b+offset, mEnemy.Ef,                       sz);
+   offset += sz; sz = sizeof(mLift.cur);                       memcpy(b+offset, mLift.cur,                       sz);
+   offset += sz; sz = sizeof(mLift.stp);                       memcpy(b+offset, mLift.stp,                       sz);
+   offset += sz; sz = sizeof(mItem.mMessageText.messageTextA); memcpy(b+offset, mItem.mMessageText.messageTextA, sz);
+}
 
 
 
@@ -807,7 +804,6 @@ int mwLevel::load_level_by_number(int level_num, int load_only, int fail_silentl
    char filename[255];
    sprintf(filename, "levels/level%03d.pml", level_num);
    // printf("mwLevel::load_level_by_number(level_num:%d, load_only:%d, fail_silently:%d) - filename:%s\n", level_num, load_only, fail_silently, filename);
-
    return load_level(filename, load_only, fail_silently);
 }
 

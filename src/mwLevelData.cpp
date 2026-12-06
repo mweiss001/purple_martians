@@ -687,7 +687,7 @@ void mwLevel::set_level_names_and_par_time()
    data_helper(4,   7200,  "Switch Puzzle");       // 3:00 demo 2:20
    data_helper(5,   6400,  "Kill Kill Kill");      // 2:40 demo 2:18
    data_helper(6,   9600,  "Breakable");           // 4:00 demo 2:58
-   data_helper(7,   2400,  "Ranger Bob");          // 1:00 demo 0:46.5
+   data_helper(7,   2400,  "Its a Trap");          // 1:00 demo 0:46.5
    data_helper(8,   8400,  "Switch Pit");          // 3:30 demo 2:52
    data_helper(9,   3200,  "Bomb Run");            // 1:20 demo 0:55.7
    data_helper(10,  9600,  "The Dead Zone");       // 4:00 demo 3:15
@@ -699,9 +699,9 @@ void mwLevel::set_level_names_and_par_time()
    data_helper(16,  14400, "Big Apple");           // 6:00 demo 4:01
    data_helper(17,  16800, "Little Rocket");       // 7:00 demo 5:08
    data_helper(18,  12000, "Incinerator");         // 5:00 demo 4:04
-   data_helper(19,  16800, "Crazy Fox");           // 7:00 demo 5.24
+   data_helper(19,  16800, "Crazy Like a Fox");    // 7:00 demo 5.24
    data_helper(20,  7200,  "Strange Things");      // 3:00 demo 2:22
-   data_helper(21,  4200,  "Long One");            // 1:45 demo 1:25
+   data_helper(21,  9600,  "Long One");            // 4:00 demo 3:22
    data_helper(22,  4800,  "Rocket Stew");         // 2:00 demo 1:28
    data_helper(23,  19200, "Amazing");             // 8:00 demo 5:58
    data_helper(24,  7200,  "Wendy");               // 3:00 demo 2:26
@@ -712,7 +712,7 @@ void mwLevel::set_level_names_and_par_time()
    data_helper(29,  13200, "Brain Trust");         // 5:30 demo 3:58
    data_helper(30,  7200,  "Coral Cave");          // 3:00 demo 2:30
    data_helper(31,  19200, "Beginnings");          // 8:00 demo 6:03
-   data_helper(32,  9600,  "Yellow Cake");         // 4:00 demo 3:19
+   data_helper(32,  9600,  "Silver Cake");         // 4:00 demo 3:19
    data_helper(33,  6000,  "Kates Gate");          // 2:30 demo 2:06
    data_helper(34,  3600,  "Crush");               // 1:30 demo 1:04
    data_helper(35,  12000, "Bomb Toss");           // 5:00 demo 3:36

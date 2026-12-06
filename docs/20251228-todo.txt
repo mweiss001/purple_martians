@@ -13,8 +13,12 @@ only always on messages...
 
 
 
+BUG why do some things not display in visual level select?
+I think I am drawing on l2 instead of level...
 
 
+BUG object viewer some items have carry flag option when not applicable
+purple coin, key...others??
 
 
 
@@ -29,13 +33,7 @@ TO DO
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
-
-
-
-
-
-
-
+make upside down version of gear stalks for alien wood and alien machine
 
 
 do the lift thing to hold player up under the stats message

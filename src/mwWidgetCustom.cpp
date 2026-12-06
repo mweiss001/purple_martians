@@ -114,6 +114,9 @@ bool mwWidget::mButtonCustom(int xType, int xa, int xb, int yType, int ya, int y
       if (mLevel.mItem.item[v1][3] & PM_ITEM_ORB_TRIG_DOWN)  sprintf(msg, "Trigger:Down");
       if (mLevel.mItem.item[v1][3] & PM_ITEM_ORB_TRIG_SHOT)  sprintf(msg, "Trigger:Shot");
 
+      // in case nothing matched
+      if (strcmp(msg, "undef") == 0) mLevel.mItem.item[v1][3] = PM_ITEM_ORB_TRIG_TOUCH;
+
    }
 
    if (type == 94) // orb rotation
@@ -859,7 +862,8 @@ bool mwWidget::mButtonPD(int xType, int xa, int xb, int yType, int ya, int yb,  
          {  10,  "Draw Mode:Single Block" },
          {  11,  "Draw Mode:3 Block Platform" },
          {  12,  "Draw Mode:3 Block Column" },
-         {  13,  "Draw Mode:Tileset" }
+         {  13,  "Draw Mode:Tileset" },
+         {  14,  "Draw Mode:Copy Level Area" }
 
       };
    }
