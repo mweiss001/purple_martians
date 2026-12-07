@@ -143,9 +143,12 @@ class mwTileSets
    void construct1x3(int i, std::string name);
    void construct3x1(int i, std::string name);
 
+   void construct2x2(int i, std::string name);
+
    void construct6(int i, std::string name);
    void construct8(int i, std::string name);
    void construct9(int i, std::string name);
+
 
    void construct16(int i, int d, std::string name);
    void construct48(int i, int d, std::string name);

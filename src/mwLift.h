@@ -86,6 +86,10 @@ public:
    void draw_lift(int l, mwRect<float> lr);
    void draw_lifts();
 
+   void fill_rect_with_area_from_level(mwRect<float> r, float x, float y, float w, float h);
+
+
+
    // this is used when loading and saving level and after run lifts in level editor, sets all lifts to step 0
    void lift_setup();
 

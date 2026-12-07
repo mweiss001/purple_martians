@@ -25,6 +25,10 @@ void mwTileSets::init()
    strcpy(type_name[3],  "1x3 Platform");
    strcpy(type_name[4],  "3x1 Column");
    strcpy(type_name[6],  "3x2 Column");
+
+   strcpy(type_name[7],  "2x2 Square");
+
+
    strcpy(type_name[8],  "Rainbow");
    strcpy(type_name[9],  "Girder Frame");
    strcpy(type_name[16], "16 Tileset");
@@ -80,6 +84,15 @@ void mwTileSets::init()
    construct3x1(576, "white blocks");
    construct3x1(35, "railing");
 
+   // 3x1 columns
+   construct3x1(256, "blue brick");
+   construct3x1(259, "grey smooth");
+   construct3x1(262, "grey brick");
+   construct3x1(265, "brown brick");
+   construct3x1(268, "blue silver");
+   construct3x1(271, "gold brick");
+
+
 
    // 1x3 single vlines (columns)
    construct1x3(544, "gold column");
@@ -99,6 +112,9 @@ void mwTileSets::init()
 
 
 
+
+
+
    // 2x3 double vlines (columns)
    construct6(  512, "gold brick");
    construct6(  518, "orange vent");
@@ -111,6 +127,19 @@ void mwTileSets::init()
    construct9(  617, "grey cross");
    construct9(  626, "grey rivet");
    construct9(  640, "red cross");
+
+   // 2x2 square
+   construct2x2(160, "elevator door");
+   construct2x2(164, "grey crate");
+   construct2x2(168, "green crate");
+   construct2x2(172, "grey grill");
+   construct2x2(176, "silver door");
+   construct2x2(180, "silver grill");
+   construct2x2(184, "green grill");
+   construct2x2(188, "silver pipe");
+   construct2x2(192, "brown crate");
+   construct2x2(196, "window");
+
 
 
    // printf("num of tilesets:%d\n", (int) tileSets.size());
@@ -472,6 +501,9 @@ void mwTileSets::construct9(int i, std::string name)
 
 
 
+
+
+
 // 1x3 vline
 void mwTileSets::construct1x3(int i, std::string name)
 {
@@ -501,6 +533,46 @@ void mwTileSets::construct3x1(int i, std::string name)
    ts.HLineR          = i + 2;
    tileSets.push_back(ts);
 }
+
+
+
+
+// 2x2 square
+void mwTileSets::construct2x2(int i, std::string name)
+{
+   constructEmptySet();
+   ts.name            = name;
+   ts.startIndex      = i;
+   ts.endIndex        = i + 3;
+   ts.displayIndex    = i;
+   ts.tileSetType     = 7;
+
+   ts.FrameCornerTL     = i+0;
+   ts.FrameCornerTR     = i+1;
+   ts.FrameCornerBL     = i+2;
+   ts.FrameCornerBR     = i+3;
+
+   ts.OuterCornerTL     = i+0;
+   ts.OuterCornerTR     = i+1;
+   ts.OuterCornerBL     = i+2;
+   ts.OuterCornerBR     = i+3;
+
+   tileSets.push_back(ts);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -855,6 +927,12 @@ void mwTileSets::drawRect(bool preview)
    {
       drawRectHelper(-1, ts.FrameEdgeT, ts.FrameEdgeB, ts.FrameEdgeL, ts.FrameEdgeR, ts.FrameCornerTL, ts.FrameCornerTR, ts.FrameCornerBL, ts.FrameCornerBR, preview, "Frame - Rainbows"); // rainbows
       return;
+   }
+
+   if (ts.tileSetType == 7) // 2x2 square
+   {
+      if (bw == 1 && bh == 1) drawRectHelper(-1, ts.FrameEdgeT, ts.FrameEdgeB, ts.FrameEdgeL, ts.FrameEdgeR, ts.FrameCornerTL, ts.FrameCornerTR, ts.FrameCornerBL, ts.FrameCornerBR, preview, "2x2 square");
+      else ts.tileSetType = 0; // not 2x2 size...clear tileset to draw only specific tile at end
    }
 
    // selection is a vertical line

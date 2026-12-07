@@ -211,9 +211,12 @@ int mwItem::draw_pmsg(int i, int x, int y, int custom)
       if (timer_count) draw = 1;
 
       // skip draw if always on (already drawn on level background)
+      // this actually does the opposite of what it says
       if (item[i][3] & PM_ITEM_MESSAGE_SHOW_ALWAYS) draw = 1;
 
    }
+
+
 
    if (draw) draw_message(i, 0);
 
@@ -225,7 +228,7 @@ void mwItem::draw_message(int i, int custom, int xpos_c, int ypos, int cursor_po
 {
    // make a copy of the string
    char pt[500];
-   strcpy(pt, mMessageText.get_text(i).c_str()); // get text from pmsg
+   strcpy(pt, mMessageText.get_text(i).c_str());
 
    int x = item[i][6];
    int y = item[i][7];
@@ -270,7 +273,6 @@ void mwItem::draw_message(int i, int custom, int xpos_c, int ypos, int cursor_po
          x = xpos_c - w/2 - 8;
          y = ypos - 10;
       }
-
 
       // where will drawing take place?
 
@@ -332,14 +334,9 @@ void mwItem::draw_message(int i, int custom, int xpos_c, int ypos, int cursor_po
       // text editor
       if (custom == 1)
       {
-
-         if (custom == 1) // get text from f
-         {
-            if (strlen(f) > 0) strcpy(pt, f);
-            else sprintf(pt, "<empty>");
-         }
-
-
+         // get text from f
+         if (strlen(f) > 0) strcpy(pt, f);
+         else sprintf(pt, "<empty>");
 
          char msg[1024];
 
@@ -417,6 +414,7 @@ void mwItem::draw_message(int i, int custom, int xpos_c, int ypos, int cursor_po
 //      al_draw_line(x1+w/2, y1,     x1+w/2, y2,     mColor.pc[fc], 1);
 //      al_draw_line(x1,     y1+h/2, x2,       y1+h/2, mColor.pc[fc], 1);
 
+
       if (draw_on_tmp_bitmap)
       {
          // set where we will draw
@@ -426,9 +424,7 @@ void mwItem::draw_message(int i, int custom, int xpos_c, int ypos, int cursor_po
          al_draw_bitmap(tmp, x, y, 0);
          al_destroy_bitmap(tmp);
       }
-
    }
-
 }
 
 

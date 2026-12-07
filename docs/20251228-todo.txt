@@ -7,24 +7,12 @@ BUGS!!
 stats - why is max kills always zero
 
 
-BUG hard crash when copying message
-when drawing items to fsel...
-only always on messages...
-
-
-
-BUG why do some things not display in visual level select?
-I think I am drawing on l2 instead of level...
-
-
-BUG object viewer some items have carry flag option when not applicable
-purple coin, key...others??
 
 
 
 
 
-------------------------------------------------------------------------------
+-----------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
@@ -33,7 +21,6 @@ TO DO
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
-make upside down version of gear stalks for alien wood and alien machine
 
 
 do the lift thing to hold player up under the stats message
@@ -42,34 +29,30 @@ when triggered go to next mode and make it solid for players
 do an external trigger high enough above the lift that it will not trigger until players feet are above lift
 do prox reset to go back to mode 0 if player leaves...
 
+I think I've got it
+
+I need a lift and a trigger...or could I use prox?
+
+The nicest solution requires a lift with 2 triggers...
+
+One trigger to make the lift solid. 10 pixels above the lift and 20 high.
+This is to make sure the player is completely past the lift before it becomes solid.
+
+One trigger to reset the lift when the player leaves.
+Flush with the top of the lift and is 140 pixels high.
+This is so the player can not leave by jumping, only moving sideways off the lift.
 
 
-This is where I am going through levels one at a time.
-------------------------------------------------------
-
-Check for:
-- extra exits and doors for dev
-- overall aesthetics
-
-
-training levels done
+The lift has 5 steps.
+0 - Move (not solid)
+1 - Wait for Event
+2 - Move (solid)
+3 - Wait for Event
+4 - Loop to Start
 
 
-levels left to do:
-
-   data_helper(39,  9600,  "Ender");               // 4:00 demo 3:27
-   data_helper(64,  12000, "Escape Rocket!");      // 5:00 demo 4:38
 
 
-probably won't spend much time on extras or dev demo
-
-
-----------------------------------------------------------------------
-rename levels...especially:
-yellow cake
-coral cave
-brain trust
-....
 
 
 
@@ -84,6 +67,16 @@ what do I really need to do before release?
 test the netgame and server stuff
 remove all extra exits in levels
 go through the levels one more time
+
+
+
+
+
+
+
+
+
+
 
 
 

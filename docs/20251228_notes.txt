@@ -61363,6 +61363,187 @@ lets do some renaming them commit
 
 
 
+fix this!!!!
+
+BUG hard crash when copying message
+when drawing items to fsel...
+only always on messages...
+
+
+
+
+      printf("test 3y\n");
+
+
+      if (draw_on_tmp_bitmap)
+      {
+         // set where we will draw
+         if (custom == 1) al_set_target_backbuffer(mDisplay.display);
+         else if (custom == 0) al_set_target_bitmap(m_parent.level_buffer);
+
+         al_draw_bitmap(tmp, x, y, 0);
+         al_destroy_bitmap(tmp);
+      }
+
+      printf("test 3z\n");
+
+
+   // draw items
+   for (int i=0; i<500; i++)
+//      if ((ftLevel.mItem.item[i][0]) && (mEditorMain.obj_filter[PM_OBJECT_TYPE_ITEM][ftLevel.mItem.item[i][0]][0])) ftLevel.mItem.draw_item(i, 0, 0, 0);
+   if ((ftLevel.mItem.item[i][0]) && (mEditorMain.obj_filter[PM_OBJECT_TYPE_ITEM][ftLevel.mItem.item[i][0]][0])) ftLevel.mItem.draw_item(i, 1, ftLevel.mItem.item[i][4], ftLevel.mItem.item[i][5]);
+
+
+this fixed the crash, but I still cant see the message
+
+
+
+2026-12-07 02:54:56
+
+BUG object viewer some items have carry flag option when not applicable
+purple coin, key...others??
+done
+
+
+BUG why do some things not display in visual level select?
+I think I am drawing on l2 instead of level...
+especially lift and damage...
+done
+
+
+2026-12-07 03:49:07
+
+I have some extra shapes in tileset that I cannot draw with:
+windows, 3 block wide colums...
+easiest and laziest way is to just add blocks to basic set...
+
+
+make new tileset
+
+
+strcpy(type_name[7],  "3x1 Column");
+
+
+// 3x1 column
+void mwTileSets::construct7(int i, std::string name)
+{
+   constructEmptySet();
+   ts.name            = name;
+   ts.startIndex      = i;
+   ts.endIndex        = i + 2;
+   ts.displayIndex    = i;
+   ts.tileSetType     = 7;
+   ts.OuterEdgeL      = i;
+   ts.SolidFill       = i+1;
+   ts.OuterEdgeR      = i+2;
+   tileSets.push_back(ts);
+}
+
+
+I just realized I could use 3x1 platform for this...do it...
+
+   // 3x1 columns
+   construct3x1(256, "blue brick");
+   construct3x1(259, "grey smooth");
+   construct3x1(262, "grey brick");
+   construct3x1(265, "brown brick");
+   construct3x1(268, "blue silver");
+   construct3x1(271, "gold brick");
+
+      set_block_set_3x1(256, x, y); // blue brick
+      set_block_set_3x1(259, x, y); // gery smooth
+      set_block_set_3x1(262, x, y); // grey brick
+      set_block_set_3x1(265, x, y); // brown brick
+      set_block_set_3x1(268, x, y); // blue silver
+      set_block_set_3x1(271, x, y); // gold brick
+
+
+all 6 of these are done
+
+2026-12-07 04:14:13
+
+next, just add the 2 block one to basic set...or platform...done
+
+next do the 4 block squares
+
+
+   strcpy(type_name[7],  "2x2 Square");
+
+
+// 2x2 square
+void mwTileSets::construct2x2(int i, std::string name)
+{
+   constructEmptySet();
+   ts.name            = name;
+   ts.startIndex      = i;
+   ts.endIndex        = i + 3;
+   ts.displayIndex    = i;
+   ts.tileSetType     = 7;
+   
+   ts.FrameCornerTL     = i+0;
+   ts.FrameCornerTR     = i+1;
+   ts.FrameCornerBL     = i+2;
+   ts.FrameCornerBR     = i+3;
+
+   ts.OuterCornerTL     = i+0;
+   ts.OuterCornerTR     = i+1;
+   ts.OuterCornerBL     = i+2;
+   ts.OuterCornerBR     = i+3;
+   
+   tileSets.push_back(ts);
+}
+
+
+
+2026-12-07 04:44:59
+
+I have them in tileset and in selection window
+now make a way to draw with them...
+
+where?
+   if (ts.tileSetType == 7) // 2x2 square
+   {
+      if (bw == 1 && bh == 1) drawRectHelper(-1, ts.FrameEdgeT, ts.FrameEdgeB, ts.FrameEdgeL, ts.FrameEdgeR, ts.FrameCornerTL, ts.FrameCornerTR, ts.FrameCornerBL, ts.FrameCornerBR, preview, "2x2 square");
+      else ts.tileSetType = 0; // not 2x2 size...clear tileset to draw only specific tile at end
+   }
+
+2026-12-07 04:59:40
+I think I am done!!!
+
+
+2026-12-07 05:19:45
+make upside down version of gear stalks for alien wood and alien machine
+done...
+
+
+2026-12-07 06:40:52
+
+BUG - lifts do not copy in edit selection
+they do, but do not translate...
+
+            for (int s=0; s<mLevel.mLift.cur[l].num_steps; s++) // iterate steps
+            {
+               if ((mLevel.mLift.stp[l][s].flags & 31) == PM_LIFT_STEP_TYPE_MOVE) // shift move steps
+               {
+                  mLevel.mLift.stp[l][s].x += x3;
+                  mLevel.mLift.stp[l][s].y += y3;
+                  if (erase_out_of_bounds_main)
+
+I think I have it fixed...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

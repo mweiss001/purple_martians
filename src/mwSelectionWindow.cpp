@@ -275,8 +275,34 @@ void mwSelectionWindow::fill_block_array()
       set_block_set_3x1(582, x, y); // second grey floater
       set_block_set_3x1(585, x, y); // brown bricks
 
+
+      // 3x1 columns
+      set_block_set_3x1(256, x, y); // blue brick
+      set_block_set_3x1(259, x, y); // gery smooth
+      set_block_set_3x1(262, x, y); // grey brick
+      set_block_set_3x1(265, x, y); // brown brick
+      set_block_set_3x1(268, x, y); // blue silver
+      set_block_set_3x1(271, x, y); // gold brick
+
+      // 2 block set platforms
+      for (int c=224; c<=243; c++) block_set_add(c, x, y);
+
+
+      // 2x2 squares
+      set_block_set_2x2(160, x, y);
+      set_block_set_2x2(164, x, y);
+      set_block_set_2x2(168, x, y);
+      set_block_set_2x2(172, x, y);
+      set_block_set_2x2(176, x, y);
+      set_block_set_2x2(180, x, y);
+      set_block_set_2x2(184, x, y);
+      set_block_set_2x2(188, x, y);
+      set_block_set_2x2(192, x, y);
+      set_block_set_2x2(196, x, y);
+
       // force new row
-      x=0; y+=1;
+      x=0; y+=2;
+
    }
    if (isTileSetGroupVisible("Columns"))
    {
@@ -532,6 +558,19 @@ void mwSelectionWindow::set_block_set_main_blocks(int &x, int &y)
 
    // new row
    x=0; y+=5;
+
+   // lx = x; ly = y;
+   // for (int c=224; c<=243; c++) block_set_add(c, lx, ly);
+   // x=0; y+=2;
+
+
+
+
+
+
+
+
+
 }
 
 
@@ -559,6 +598,11 @@ void mwSelectionWindow::set_block_set_3x3(int t, int &x, int &y)
    x+=3;
 }
 
+
+
+
+
+
 void mwSelectionWindow::set_block_set_1x4(int t, int &x, int &y)
 {
    // check at the start
@@ -571,6 +615,23 @@ void mwSelectionWindow::set_block_set_1x4(int t, int &x, int &y)
 
    x+=1;
 }
+
+void mwSelectionWindow::set_block_set_2x2(int t, int &x, int &y)
+{
+   // check at the start
+   if (x>14) { x=0; y+=2; }
+
+   block_set_set(t+0, x+0, y+0);
+   block_set_set(t+1, x+1, y+0);
+   block_set_set(t+2, x+0, y+1);
+   block_set_set(t+3, x+1, y+1);
+
+   x+=2;
+}
+
+
+
+
 
 
 // 16 tiles on 4 lines 4x4 - used for most 16 block tilesets
@@ -1151,23 +1212,23 @@ void mwSelectionWindow::draw(mwRect<int> &rect, int d, int have_focus)
                   {
                      switch (pn)
                      {
-                        case 200: mObjectViewer.create_obj(2, 1, 0);  break; // door
-                        case 201: mObjectViewer.create_obj(2, 5, 0);  break; // start
-                        case 202: mObjectViewer.create_obj(2, 3, 0);  break; // exit
-                        case 204: mObjectViewer.create_obj(3, 7, 0);  break; // vinepod
-                        case 206: mObjectViewer.create_obj(2, 10,0);  break; // msg
-                        case 207: mObjectViewer.create_obj(3, 9, 0);  break; // cloner
-                        case 208: mLevel.mLift.create_lift();  break; // lift
+                        case 200: mObjectViewer.create_obj(PM_OBJECT_TYPE_ITEM,  PM_ITEM_TYPE_DOOR,      0);  break;
+                        case 201: mObjectViewer.create_obj(PM_OBJECT_TYPE_ITEM,  PM_ITEM_TYPE_START,     0);  break;
+                        case 202: mObjectViewer.create_obj(PM_OBJECT_TYPE_ITEM,  PM_ITEM_TYPE_EXIT,      0);  break;
+                        case 204: mObjectViewer.create_obj(PM_OBJECT_TYPE_ENEMY, PM_ENEMY_TYPE_VINEPOD,  0);  break;
+                        case 206: mObjectViewer.create_obj(PM_OBJECT_TYPE_ITEM,  PM_ITEM_TYPE_MESSAGE,   0);  break;
+                        case 207: mObjectViewer.create_obj(PM_OBJECT_TYPE_ENEMY, PM_ENEMY_TYPE_CLONER,   0);  break;
 
+                        case 208: mLevel.mLift.create_lift();  break; // lift
                         case 209: mLevel.mItem.create_door(1); break; // single door item
                         case 210: mLevel.mItem.create_door(2); break; // one way linked exit door
                         case 211: mLevel.mItem.create_door(3); break; // two way door set
 
-                        case 213: mObjectViewer.create_obj(2, 9, 0);  break; // trigger
-                        case 214: mObjectViewer.create_obj(2, 16, 0); break; // block manip
-                        case 215: mObjectViewer.create_obj(2, 17, 0); break; // block damage
-                        case 217: mObjectViewer.create_obj(2, 13, 0); break; // timer
-                        case 219: mObjectViewer.create_obj(2, 19, 0); break; // hider
+                        case 213: mObjectViewer.create_obj(PM_OBJECT_TYPE_ITEM, PM_ITEM_TYPE_TRIGGER,    0);  break;
+                        case 214: mObjectViewer.create_obj(PM_OBJECT_TYPE_ITEM, PM_ITEM_TYPE_ALTERTILES, 0); break;
+                        case 215: mObjectViewer.create_obj(PM_OBJECT_TYPE_ITEM, PM_ITEM_TYPE_DAMAGEAREA, 0); break;
+                        case 217: mObjectViewer.create_obj(PM_OBJECT_TYPE_ITEM, PM_ITEM_TYPE_TIMER,      0); break;
+                        case 219: mObjectViewer.create_obj(PM_OBJECT_TYPE_ITEM, PM_ITEM_TYPE_HIDER,      0); break;
                      }
                   }
                }

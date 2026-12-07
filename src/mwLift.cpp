@@ -983,7 +983,7 @@ void mwLift::draw_lift(int l, mwRect<float> lr)
 
       // copy area from level
 
-      if (draw_mode == 14) mMiscFnx.fill_rect_with_area_from_level(lr, cur[l].draw_mode_val1, cur[l].draw_mode_val2, cur[l].draw_mode_val3, cur[l].draw_mode_val4);
+      if (draw_mode == 14) fill_rect_with_area_from_level(lr, cur[l].draw_mode_val1, cur[l].draw_mode_val2, cur[l].draw_mode_val3, cur[l].draw_mode_val4);
 
 
 
@@ -1174,7 +1174,7 @@ void mwLift::next_step(int l)
          next_step(l);
 
          // continuing on, if now in move step, do initial move
-         if (stp[l][cur[l].current_step].type == 1)
+         if (stp[l][cur[l].current_step].type == PM_LIFT_STEP_TYPE_MOVE)
          {
             cur[l].x += cur[l].xinc;
             cur[l].y += cur[l].yinc;
@@ -1208,7 +1208,7 @@ void mwLift::move_lifts(int ignore_prox)
       {
          // find and clear all events this lift might send
          for (int s=0; s<cur[l].num_steps; s++)
-            if (stp[l][s].type == 6)  // only step type 6 - send trigger event
+            if (stp[l][s].type == PM_LIFT_STEP_TYPE_SEND_EVENT)  // only step type 6 - send trigger event
                mTriggerEvent.event[stp[l][s].val] = 0;
 
          int frozen = 0;
@@ -1283,6 +1283,59 @@ void mwLift::move_lifts(int ignore_prox)
          }
       }
 }
+
+
+
+void mwLift::fill_rect_with_area_from_level(mwRect<float> r, float x, float y, float w, float h)
+{
+   // what is my plan here?
+   // it would be nice to arbitrarily change sizes and adapt the source area to the draw area
+
+   // but very simply I can just draw one on the other
+   // r.round();
+   // r.set_clipping_rectangle();
+   // al_draw_bitmap_region(mLevel.level_buffer, x, y, w, h, r.x1, r.y1, 0);
+   // al_reset_clipping_rectangle();
+
+
+   // this method only works if the lift area is not larger than the source area
+
+   // get the level source on its own bitmap and covert black to alpha
+   ALLEGRO_BITMAP * tmp = al_create_bitmap(w, h);
+   al_set_target_bitmap(tmp);
+   al_clear_to_color(al_map_rgba(0,0,0,0));
+   al_draw_bitmap_region(m_parent.level_buffer, x, y, w, h,  0, 0, 0);
+   al_convert_mask_to_alpha(tmp, al_map_rgb(0, 0, 0)) ;
+
+
+   al_set_target_bitmap(m_parent.level_buffer);
+
+   r.round();
+   mwRect<float> tlq = mwRect<float>::fromX1Y1WH(r.x1,         r.y1,         r.w/2, r.h/2); // tl quarter
+   mwRect<float> trq = mwRect<float>::fromX1Y1WH(r.XCenter(),  r.y1,         r.w/2, r.h/2); // tr quarter
+   mwRect<float> blq = mwRect<float>::fromX1Y1WH(r.x1,         r.YCenter(),  r.w/2, r.h/2); // bl quarter
+   mwRect<float> brq = mwRect<float>::fromX1Y1WH(r.XCenter(),  r.YCenter(),  r.w/2, r.h/2); // br quarter
+
+   // top left quarter
+   tlq.set_clipping_rectangle();
+   al_draw_bitmap_region(tmp, 0,          0,             w/2, h/2,    tlq.x1,           tlq.y1,         0);
+
+   // top right quarter
+   trq.set_clipping_rectangle();
+   al_draw_bitmap_region(tmp, w - trq.w,  0,             w/2, h/2,    trq.x2 - trq.w,   trq.y1,         0);
+
+   // bottom left quarter
+   blq.set_clipping_rectangle();
+   al_draw_bitmap_region(tmp, 0,          h - blq.h,     w/2, h/2,    blq.x1,           blq.y2 - blq.h,  0);
+
+   // bottom right quarter
+   brq.set_clipping_rectangle();
+   al_draw_bitmap_region(tmp, w - brq.w,  h - brq.h,     w/2, h/2,    brq.x2 - brq.w,   brq.y2 - brq.h,  0);
+
+   al_reset_clipping_rectangle();
+   al_destroy_bitmap(tmp);
+}
+
 
 
 

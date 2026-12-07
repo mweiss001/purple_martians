@@ -36,33 +36,33 @@ int mwObjectViewer::create_obj(int obt, int type, int num)
 {
    if (obt == PM_OBJECT_TYPE_ITEM) // items
    {
-      int ret = mLevel.mItem.create_item(type);
-      if (ret > 500)
+      int i = mLevel.mItem.create_item(type);
+      if (i > 500)
       {
          al_show_native_message_box(mDisplay.display,
                "Error", "No creator exists for the current item type",
                "Copy from an existing item of that type, or get one from the selection window",
                 NULL, ALLEGRO_MESSAGEBOX_ERROR);
       }
-      else num = ret;
+      else num = i;
    }
    if (obt == PM_OBJECT_TYPE_ENEMY)
    {
       if (type == PM_ENEMY_TYPE_VINEPOD)
       {
          int e = mLevel.mEnemy.create_vinepod();
-         if ((e>=0) && (e<99) && (mLevel.mEnemy.Ei[e][0] == 13))
+         if ((e>=0) && (e<99) && (mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_VINEPOD))
          {
-            object_viewer(3, e);
+            object_viewer(PM_OBJECT_TYPE_ENEMY, e);
             num = e;
          }
       }
       if (type == PM_ENEMY_TYPE_CLONER)
       {
          int e = mLevel.mEnemy.create_cloner();
-         if ((e>=0) && (e<99) && (mLevel.mEnemy.Ei[e][0] == 9))
+         if ((e>=0) && (e<99) && (mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_CLONER))
          {
-            object_viewer(3, e);
+            object_viewer(PM_OBJECT_TYPE_ENEMY, e);
             num = e;
          }
       }
@@ -116,9 +116,6 @@ void mwObjectViewer::ov_set_width(mwWindow & ww)
 
    ww.rect.setWidth(w);
 }
-
-
-
 
 
 void mwObjectViewer::ov_draw_overlay_rectangle_and_crosshairs(int x1, int y1, int w, int h, int color, int crosshairs)
@@ -270,7 +267,8 @@ void mwObjectViewer::ov_draw_overlays(int legend_highlight)
       if (legend_highlight == 1) color = mColor.flash_color;
       mMiscFnx.crosshairs_full(obj_x, obj_y, color, 1);
 
-      if ((type == PM_ENEMY_TYPE_CANNON) || (type == PM_ENEMY_TYPE_ARCHWAGON) || (type == PM_ENEMY_TYPE_FLAPPER) || (type == PM_ENEMY_TYPE_TRAKBOT)) // // draw yellow shot prox circle for cannon, archwagon, flapper, trakbot
+      // yellow shot prox circle
+      if ((type == PM_ENEMY_TYPE_CANNON) || (type == PM_ENEMY_TYPE_ARCHWAGON) || (type == PM_ENEMY_TYPE_FLAPPER) || (type == PM_ENEMY_TYPE_TRAKBOT))
       {
          (legend_highlight == 2) ? color = mColor.flash_color : color = 14;
          al_draw_circle(obj_x, obj_y, mLevel.mEnemy.Ei[num][17], mColor.pc[color], 1);
@@ -310,19 +308,13 @@ void mwObjectViewer::ov_draw_overlays(int legend_highlight)
       int lift = num;
       int step = mLevel.mLift.cur[lift].current_step;
 
-
       if (mLevel.mLift.cur[lift].draw_mode == 14) // draw mode: copy area from level
          ov_draw_overlay_rectangle_and_crosshairs(mLevel.mLift.cur[lift].draw_mode_val1, mLevel.mLift.cur[lift].draw_mode_val2, mLevel.mLift.cur[lift].draw_mode_val3, mLevel.mLift.cur[lift].draw_mode_val4, 14, 1);
-
 
       for (int s=0; s<mLevel.mLift.cur[lift].num_steps; s++) // iterate steps
          mTriggerEvent.find_and_show_event_links(PM_OBJECT_TYPE_LIFT, lift, s);
 
-
-
-
-
-      if (mLevel.mLift.stp[lift][step].type != 1) step = mLevel.mLift.find_previous_move_step(lift, step);
+      if (mLevel.mLift.stp[lift][step].type != PM_LIFT_STEP_TYPE_MOVE) step = mLevel.mLift.find_previous_move_step(lift, step);
       int color = mLevel.mLift.stp[lift][step].color;
 
       int x1 = mLevel.mLift.stp[lift][step].x-1;
@@ -612,7 +604,7 @@ void mwObjectViewer::ov_process_mouse_on_background()
          for (int x=0; x<NUM_LIFTS; x++)  // cycle lifts
             if (mLevel.mLift.cur[x].active)
                for (int y=0; y<mLevel.mLift.cur[x].num_steps; y++)  // cycle steps
-                  if (mLevel.mLift.stp[x][y].type == 1) // look for move step
+                  if (mLevel.mLift.stp[x][y].type == PM_LIFT_STEP_TYPE_MOVE) // look for move step
                   {
                      int w =  mLevel.mLift.stp[x][y].w / 2;
                      int h =  mLevel.mLift.stp[x][y].h / 2;
@@ -638,7 +630,7 @@ void mwObjectViewer::ov_process_mouse_on_background()
 
          // lock current step also, only detect mouse on current step if current step is move step
          int y = mLevel.mLift.cur[x].current_step; // check only current step
-         if (mLevel.mLift.stp[x][y].type == 1) // check only move step
+         if (mLevel.mLift.stp[x][y].type == PM_LIFT_STEP_TYPE_MOVE) // check only move step
          {
             int w =  mLevel.mLift.stp[x][y].w / 2;
             int h =  mLevel.mLift.stp[x][y].h / 2;
@@ -991,7 +983,7 @@ void mwObjectViewer::ov_move_enemy(int num, int x_offset, int y_offset)
    mLevel.mEnemy.Ef[num][1] += y_offset;
    if (mLevel.mEnemy.Ei[num][0] == PM_ENEMY_TYPE_VINEPOD) // vinepod
    {
-      // vinepod also stores this as initial position
+      // vinepod also stores initial position in 3, 4
       mLevel.mEnemy.Ei[num][3] = mLevel.mEnemy.Ef[num][0];
       mLevel.mEnemy.Ei[num][4] = mLevel.mEnemy.Ef[num][1];
 
@@ -1026,6 +1018,8 @@ void mwObjectViewer::ov_check_if_valid()
    if ((obt == PM_OBJECT_TYPE_LIFT)  && (!mLevel.mLift.cur[num].active)) mLevelEditor.set_mode(1);
 }
 
+
+// also any clicks on common menu items
 void mwObjectViewer::process_keypress()
 {
    char msg[1024];
@@ -1075,7 +1069,7 @@ void mwObjectViewer::process_keypress()
          }
       }
       break;
-      case 19:
+      case 19: // create
          num = create_obj(obt, type, num);
       break;
       case 20: // delete
@@ -1110,9 +1104,13 @@ void mwObjectViewer::process_keypress()
          if ((obt == PM_OBJECT_TYPE_ENEMY) && (--num < mLevel.mEnemy.e_first_num[type])) num++;
          if (obt == PM_OBJECT_TYPE_LIFT) num = mLevel.mLift.get_prev_lift(num);
       break;
-   } // end of switch (mb)
+   }
 }
 
+
+
+// widget helpers
+// ---------------------------
 
 // 71
 void mwObjectViewer::odbi(int d, int xa, int xb, int &ya, int bts, int col, int &var, int ul, int ll, int sl_inc, int st1_inc, int st2_inc, const char* txt)
@@ -1147,16 +1145,10 @@ void mwObjectViewer::odbt(int d, int xa, int xb, int &ya, int bts, int &var, int
    mWidget.mButtonToggleFlag(0, xa, xb,  ya, bts,    1, 2, 0, 0,    0, 0, var, bitflag,  txt0, txt1, bcol0, bcol1, tcol0, tcol1, 0, 0, d);
 }
 
-
-
-
 void mwObjectViewer::odct(int d, int xa, int xb, int &ya, int bts, int &var, int bitflag, const char* txt, int bcol, int tcol)
 {
    mWidget.mCheckBoxFlag(0, xa, xb, ya, bts,  0,  var, bitflag, txt, tcol, bcol, d);
 }
-
-
-
 
 // 42
 bool mwObjectViewer::odbb(int d, int xa, int xb, int &ya, int bts, int col, const char* txt)
@@ -1181,14 +1173,23 @@ bool mwObjectViewer::odbp(int d, int xa, int xb, int &ya, int bts, int col, int 
 void mwObjectViewer::do_stat_fall_carry(int d, int xa, int xb, int &ya, int bts, int n, bool carry)
 {
    ya -= 3;
-              odct(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_STATIONARY,         "Stationary",         15, 15);
-              odct(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_CARRYABLE,          "Carry",              15, 15);
-   if (carry) odct(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_CARRY_THROUGH_DOOR, "Carry Through Door", 15, 15);
+      odct(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_STATIONARY,         "Stationary",         15, 15);
+   if (carry)
+   {
+      odct(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_CARRYABLE,          "Carry",              15, 15);
+      odct(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_CARRY_THROUGH_DOOR, "Carry Through Door", 15, 15);
+   }
 
   // int dim=128;
-  //             odbt(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_STATIONARY,         "Stationary        :OFF", "Stationary        :ON ", 9+dim, 9, 15+dim, 15);
-  //             odbt(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_CARRYABLE,          "Carry             :OFF", "Carry             :ON ", 9+dim, 9, 15+dim, 15);
-  //  if (carry) odbt(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_CARRY_THROUGH_DOOR, "Carry Through Door:OFF", "Carry Through Door:ON ", 9+dim, 9, 15+dim, 15);
+  //    odbt(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_STATIONARY,         "Stationary        :OFF", "Stationary        :ON ", 9+dim, 9, 15+dim, 15);
+  // if (carry)
+  // {
+  //    odbt(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_CARRYABLE,          "Carry             :OFF", "Carry             :ON ", 9+dim, 9, 15+dim, 15);
+  //    odbt(d, xa, xb, ya, bts,  mLevel.mItem.item[n][2], PM_ITEM_FLAG_CARRY_THROUGH_DOOR, "Carry Through Door:OFF", "Carry Through Door:ON ", 9+dim, 9, 15+dim, 15);
+  // }
+
+
+
 }
 
 void mwObjectViewer::do_common_enemy_flags(int d, int xa, int xb, int &ya, int bts, int n)
@@ -2045,7 +2046,7 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
       // draw current lift under step list buttons
       int s = step;
       // if step is not a move step, find prev that is
-      if ((mLevel.mLift.stp[n][s].flags & 31) != PM_LIFT_STEP_TYPE_MOVE) s = mLevel.mLift.find_previous_move_step(n, s);
+      if (mLevel.mLift.stp[n][s].type != PM_LIFT_STEP_TYPE_MOVE) s = mLevel.mLift.find_previous_move_step(n, s);
       mLevel.mLift.draw_lift(n, mwRect<float>::fromX1Y1WH(xa+10, yld, mLevel.mLift.stp[n][s].w, mLevel.mLift.stp[n][s].h));
 
    }

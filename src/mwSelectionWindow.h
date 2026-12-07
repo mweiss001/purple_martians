@@ -89,6 +89,8 @@ private:
    void set_block_set_1x3(int t, int &x, int &y);
    void set_block_set_1x4(int t, int &x, int &y);
 
+   void set_block_set_2x2(int t, int &x, int &y);
+
    void set_block_set_3x3(int t, int &x, int &y);
 
    void set_block_extended(int t, int &x, int &y);

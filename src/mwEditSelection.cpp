@@ -300,9 +300,6 @@ void mwEditSelection::fill_ft_variables_from_selection(int save_to_disk)
             if (mirror_x) ftLevel.mItem.item[c][6] = bw*20 - ftLevel.mItem.item[c][6] - ftLevel.mItem.item[c][8]+20;
          }
          if (type == PM_ITEM_TYPE_MESSAGE) ftLevel.mItem.mMessageText.set_text(c, mLevel.mItem.mMessageText.get_text(b).c_str());
-
-         printf("test 1\n");
-
       }
    }
    // change door refs in items
@@ -365,7 +362,6 @@ void mwEditSelection::fill_ft_variables_from_selection(int save_to_disk)
       }
    }
 
-
    // lifts
    liftIDTranslations.clear();
    if (mEditorMain.obj_filter[PM_OBJECT_TYPE_LIFT][1][0])
@@ -380,7 +376,7 @@ void mwEditSelection::fill_ft_variables_from_selection(int save_to_disk)
 
             // shift x, y of move steps (now relative to the selection window ul corner)
             for (int s=0; s<ftLevel.mLift.cur[c].num_steps; s++)
-               if ((ftLevel.mLift.stp[c][s].flags & 31) == 1)
+               if (ftLevel.mLift.stp[c][s].type == PM_LIFT_STEP_TYPE_MOVE)
                {
                   ftLevel.mLift.stp[c][s].x -= x1;
                   ftLevel.mLift.stp[c][s].y -= y1;
@@ -404,7 +400,7 @@ void mwEditSelection::fill_ft_variables_from_selection(int save_to_disk)
    ft_level_header[4] = eib; // num_of_enemies
    ft_level_header[5] = lib; // num_of_lifts
 
-   //printf("finished copying to ft - i:%d e:%d l:%d\n", iib, eib, lib);
+   printf("finished copying to ft - i:%d e:%d l:%d\n", iib, eib, lib);
 
    if (save_to_disk)
    {
@@ -429,12 +425,6 @@ void mwEditSelection::fill_ft_variables_from_selection(int save_to_disk)
          fclose(fp);
       }
    }
-
-
-   printf("test 2\n");
-
-
-
 }
 
 
@@ -553,7 +543,7 @@ void mwEditSelection::fill_ft_variables_from_selection_l2()
 
             // shift x, y of move steps (now relative to the selection window ul corner)
             for (int s=0; s<ftLevel.mLift.cur[c].num_steps; s++)
-               if ((ftLevel.mLift.stp[c][s].flags & 31) == 1)
+               if (ftLevel.mLift.stp[c][s].type == PM_LIFT_STEP_TYPE_MOVE)
                {
                   ftLevel.mLift.stp[c][s].x -= x1;
                   ftLevel.mLift.stp[c][s].y -= y1;
@@ -575,7 +565,7 @@ void mwEditSelection::fill_ft_variables_from_selection_l2()
    ft_level_header[8] =  mLevelEditor.selection.x2-mLevelEditor.selection.x1+1; // width
    ft_level_header[9] =  mLevelEditor.selection.y2-mLevelEditor.selection.y1+1; // height
 
-   //printf("finished copying to ft - i:%d e:%d l:%d\n", iib, eib, lib);
+   printf("finished copying to ft - i:%d e:%d l:%d\n", iib, eib, lib);
 
    ftLevel.mLift.lift_setup(); // set all lifts to step 0
 
@@ -669,7 +659,7 @@ void mwEditSelection::copy_ft_variables_to_level(int qx1, int qy1)
       for (b=0; b<ft_level_header[5]; b++) // iterate lifts in ft
          for (y=0; y<ftLevel.mLift.cur[b].num_steps; y++) // iterate lift steps in ft
          {
-            int step_type = ftLevel.mLift.stp[b][y].flags & 31;
+            int step_type = ftLevel.mLift.stp[b][y].type;
             int step_val  = ftLevel.mLift.stp[b][y].val;
             if ((step_type == PM_LIFT_STEP_TYPE_WAIT_EVENT) || (step_type == PM_LIFT_STEP_TYPE_SEND_EVENT)) clt_last += mTriggerEvent.add_item_link_translation(PM_OBJECT_TYPE_LIFT, b, y, step_val, clt, clt_last);
          }
@@ -692,20 +682,26 @@ void mwEditSelection::copy_ft_variables_to_level(int qx1, int qy1)
 
             for (int s=0; s<mLevel.mLift.cur[l].num_steps; s++) // iterate steps
             {
-               if ((mLevel.mLift.stp[l][s].flags & 31) == PM_LIFT_STEP_TYPE_MOVE) // shift move steps
+               if (mLevel.mLift.stp[l][s].type == PM_LIFT_STEP_TYPE_MOVE) // shift move steps
                {
-                  mLevel.mLift.stp[l][s].x += x3;
-                  mLevel.mLift.stp[l][s].y += y3;
+                  // do this because step x and y are int_16
+                  int lx = mLevel.mLift.stp[l][s].x + x3;
+                  int ly = mLevel.mLift.stp[l][s].y + y3;
+
                   if (erase_out_of_bounds_main)
                   {
-                     if (mMiscFnx.check_limit(mLevel.mLift.stp[l][s].x, 0, 1980)) lim = 1;
-                     if (mMiscFnx.check_limit(mLevel.mLift.stp[l][s].y, 0, 1980)) lim = 1;
+                     if (mMiscFnx.check_limit(lx, 0, 1980)) lim = 1;
+                     if (mMiscFnx.check_limit(ly, 0, 1980)) lim = 1;
                   }
                   else // adjust if out of bounds
                   {
-                     mLevel.mLift.stp[l][s].x = mMiscFnx.enforce_limit(mLevel.mLift.stp[l][s].x, 0, 1980);
-                     mLevel.mLift.stp[l][s].y = mMiscFnx.enforce_limit(mLevel.mLift.stp[l][s].y, 0, 1980);
+                     lx = mMiscFnx.enforce_limit(lx, 0, 1980);
+                     ly = mMiscFnx.enforce_limit(ly, 0, 1980);
                   }
+
+                  mLevel.mLift.stp[l][s].x = lx;
+                  mLevel.mLift.stp[l][s].y = ly;
+
                }
 
                // do link translations
@@ -715,6 +711,10 @@ void mwEditSelection::copy_ft_variables_to_level(int qx1, int qy1)
                         mLevel.mLift.stp[l][s].val = clt[i][4];  // new event
 
             }
+
+//            printf("copied lift from ft to level  b:%d l:%d  lim:%d \n", b, l, lim);
+
+
             mLevel.mLift.set_lift_to_step(l, 0);
             if (lim) mLevel.mLift.erase_lift(l);
          }
@@ -970,18 +970,15 @@ void mwEditSelection::draw_fsel()
              al_draw_bitmap(mBitmap.tile[ftLevel.l[x][y]& PM_BTILE_TILENUM_MASK], x*20, y*20, 0);
    }
 
-
    // set all item positions before drawing
    ftLevel.mItem.set_initial_positons();
 
-   printf("test 3\n");
-
-
    // draw items
    for (int i=0; i<500; i++)
-      if ((ftLevel.mItem.item[i][0]) && (mEditorMain.obj_filter[PM_OBJECT_TYPE_ITEM][ftLevel.mItem.item[i][0]][0])) ftLevel.mItem.draw_item(i, 0, 0, 0);
+      if ((ftLevel.mItem.item[i][0]) && (mEditorMain.obj_filter[PM_OBJECT_TYPE_ITEM][ftLevel.mItem.item[i][0]][0])) ftLevel.mItem.draw_item(i, 1, ftLevel.mItem.item[i][4], ftLevel.mItem.item[i][5]);
 
-   printf("test 4\n");
+   // I would prefer to do it this way, but always on messages crash hard - 20261206
+   // if ((ftLevel.mItem.item[i][0]) && (mEditorMain.obj_filter[PM_OBJECT_TYPE_ITEM][ftLevel.mItem.item[i][0]][0])) ftLevel.mItem.draw_item(i, 0, 0, 0);
 
 
    // draw enemies
