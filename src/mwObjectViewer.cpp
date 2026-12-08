@@ -1530,10 +1530,6 @@ void mwObjectViewer::ov_draw_buttons(int x1, int y1, int x2, int y2, int d)
             mLevel.mItem.item[n][3] &= ~PM_ITEM_TRIGGER_COLOR;
             mLevel.mItem.item[n][3] |= (col << 17);
 
-
-
-
-
             ya+=4; // spacer
             odbt(d, xa, xb, ya, bts,  mLevel.mItem.item[n][3], PM_ITEM_TRIGGER_PLAYER, "Triggered by Players:OFF       ", "Triggered by Players:ON        ", 9+dim, 9, 15+dim, 15);
             odbt(d, xa, xb, ya, bts,  mLevel.mItem.item[n][3], PM_ITEM_TRIGGER_ENEMY,  "Triggered by Enemies:OFF       ", "Triggered by Enemies:ON        ", 9+dim, 9, 15+dim, 15) ;

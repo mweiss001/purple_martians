@@ -94,8 +94,8 @@ void mwLift::construct_lift_step(int l, int s, int type, int val)
    clear_lift_step(l, s);
 
    // default values
-   int color = 15;
    int flags = 0;
+   int color = 15;
    int x=0;
    int y=0;
    int w=20;
@@ -108,7 +108,7 @@ void mwLift::construct_lift_step(int l, int s, int type, int val)
       previous_step = find_previous_move_step(l, s);
 
       // get flags and color
-      flags = stp[l][previous_step].flags; // this is to get flags
+      flags = stp[l][previous_step].flags;
       color = stp[l][previous_step].color;
 
       // copy from previous move step
@@ -124,9 +124,8 @@ void mwLift::construct_lift_step(int l, int s, int type, int val)
       previous_step = find_previous_step(l, s);
 
       // get flags and color
+      flags = stp[l][previous_step].flags;
       color = stp[l][previous_step].color;
-      flags = stp[l][previous_step].flags; // this is to get flags
-
    }
 
    stp[l][s].type = type;
@@ -283,11 +282,6 @@ int mwLift::find_previous_step(int lift, int step)
 
 
 
-
-
-
-
-
 void mwLift::erase_lift(int lift)
 {
    for (int l=lift; l<NUM_LIFTS-1; l++)
@@ -352,9 +346,7 @@ int mwLift::create_lift()
       cur[l].draw_mode = 1;
       cur[l].draw_mode_val1 = 880;
 
-
-      // first step
-
+      // construct initial step
       stp[l][0].type = PM_LIFT_STEP_TYPE_MOVE;
       stp[l][0].flags = PM_LIFT_SOLID_PLAYER | PM_LIFT_SOLID_ENEMY | PM_LIFT_SOLID_ITEM;
       stp[l][0].color = 10;
@@ -363,30 +355,14 @@ int mwLift::create_lift()
       stp[l][0].val = 20;
       cur[l].num_steps = 1;
 
-
-
-      // construct initial step
-//      construct_lift_step(l, 0, PM_LIFT_STEP_TYPE_MOVE, 0, 0, 0, 0, 0);
-
       // next step
       cur[l].num_steps++;
-
-
-      // set lift to step 0
-//      set_lift_to_step(l, 0);
-
 
       if (mMiscFnx.getxy("Lift Initial Position", PM_OBJECT_TYPE_LIFT, l, 0) == 1)
       {
          // add END step
          construct_lift_step(l, 1, PM_LIFT_STEP_TYPE_END, 0);
          cur[l].num_steps = 2;
-
-         // next step
-//         cur[l].num_steps++;
-
-         // set lift to step 0
-//         set_lift_to_step(l, 0);
 
          // continue to add step until quit
          insert_steps_until_quit(l, 1);

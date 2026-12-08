@@ -388,8 +388,6 @@ int mwItem::draw_trigger(int i, int x, int y, int custom)
 
    if ((item[i][3] & PM_ITEM_TRIGGER_DRAW_ON) && (!custom))
    {
-      //int col = item[i][2];
-
       int col = (item[i][3] & PM_ITEM_TRIGGER_COLOR) >> 17;
 
       float x1 = item[i][6];

@@ -221,6 +221,8 @@ class mwLevel
    void create_msg_helper_trigger(int tx, int ty, int tw, int th, int tcol, int mx, int my, int mw, int mh, int mcol, int mflags, const char *msg);
    void create_msg_helper(int sx, int sy, int mx, int my, int mw, int mh, int mcol, int mfs, const char *msg);
 
+   void create_platform_helper(int x, int y, int w, int h);
+
 
    void fill_overworld_area_array();
 
@@ -244,8 +246,6 @@ class mwLevel
    void set_level_names_and_par_time();
 
 
-
-
    void clear_data();
    void load_data();
    void save_data();
@@ -256,6 +256,14 @@ class mwLevel
 
    float calc_area_percent_complete(int area);
    int count_area_levels_complete(int area);
+
+
+   bool is_area_complete(int area);
+   bool is_area_coin_complete(int area);
+
+   int find_area_from_level(int lev);
+
+
 
 
    int level_exists(int level);

@@ -11,9 +11,7 @@
 
 void mwLevel::show_level_stats_row(int i, int x1, int x2, int draw, int &max_x, int &y)
 {
-
    bool print = 1;
-
 
    char msg[80];
 
@@ -47,8 +45,6 @@ void mwLevel::show_level_stats_row(int i, int x1, int x2, int draw, int &max_x, 
       show_times_beat = 1;
       show_times_quit = 1;
    }
-
-
 
 
    int lev = 0;
@@ -229,7 +225,26 @@ void mwLevel::show_level_stats_row(int i, int x1, int x2, int draw, int &max_x, 
 
          else
          {
-            if (total) sprintf(msg, "%s", mMiscFnx.chrms(tally[0][9], msg));
+            if (total)
+            {
+               sprintf(msg, "%s", mMiscFnx.chrms(tally[0][9], msg));
+
+
+
+               // if (is_area_complete(find_area_from_level(i)))
+               // {
+               //
+               //
+               //
+               //    sprintf(msg, "%s", mMiscFnx.chrms(tally[0][9], msg));
+               //
+               // }
+               // else strcpy(msg, "n/at");
+
+            }
+
+
+
             else
             {
                if ((data[lev].time_best == 0) || (data[lev].status < 2)) strcpy(msg, "n/a");
@@ -253,14 +268,9 @@ void mwLevel::show_level_stats_row(int i, int x1, int x2, int draw, int &max_x, 
       {
          if (header)
          {
-//            al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Coin");
-//            al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Time");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Best Time");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "All Coins");
-//            strcpy(msg, "Best Time All Coins");
-
             strcpy(msg, "Best Time");
-
          }
          else
          {

@@ -196,6 +196,49 @@ int mwLevel::count_area_levels_complete(int area)
 }
 
 
+bool mwLevel::is_area_complete(int area)
+{
+   int total = 0;
+   int complete = 0;
+   for (int l=0; l<PM_MAX_LEVEL_NUM; l++)
+      if (data[l].area == area)
+      {
+         total++;
+         if (data[l].status > 1) complete++;
+      }
+   if (total > complete) return 0;
+   return 1;
+}
+
+
+bool mwLevel::is_area_coin_complete(int area)
+{
+   int total_coins = 0;
+   int coins = 0;
+   for (int l=0; l<PM_MAX_LEVEL_NUM; l++)
+      if (data[l].area == area)
+      {
+         total_coins += data[l].tot_coins;
+         coins += data[l].max_coins_collected;
+      }
+   if (total_coins > coins) return 0;
+   return 1;
+}
+
+
+int mwLevel::find_area_from_level(int lev)
+{
+   int area = 0;
+
+   for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
+      if (area_array[i][0] == lev) area = area_array[i][1];
+
+   printf("%d find_area_from_level(%d)\n", area, lev);
+
+   return area;
+}
+
+
 
 
 void mwLevel::check_achievements()
@@ -303,12 +346,13 @@ void mwLevel::create_msg_helper_trigger(int tx, int ty, int tw, int th, int tcol
    if (tcol)
    {
       mItem.item[i][3] |= PM_ITEM_TRIGGER_DRAW_ON;
-      //mItem.item[i][2] = tcol; color???
+      mItem.item[i][3] &= ~PM_ITEM_TRIGGER_COLOR; // clear
+      mItem.item[i][3] |= (tcol << 17); // set
+
    }
 
-
    mItem.item[i][4] = tx-20;
-   mItem.item[i][5] = ty;
+   mItem.item[i][5] = ty+40;
    mItem.item[i][6] = tx;
    mItem.item[i][7] = ty;
    mItem.item[i][8] = tw;
@@ -336,57 +380,168 @@ void mwLevel::create_msg_helper_trigger(int tx, int ty, int tw, int th, int tcol
 
 }
 
+
+void mwLevel::create_platform_helper(int x, int y, int w, int h)
+{
+
+   // create trigger 1
+   int i = mItem.get_empty_item(PM_ITEM_TYPE_TRIGGER);
+   mItem.item[i][3] |= PM_ITEM_TRIGGER_PLAYER;
+   // mItem.item[i][3] |= PM_ITEM_TRIGGER_DRAW_ON;
+   // mItem.item[i][3] &= ~PM_ITEM_TRIGGER_COLOR; // clear
+   // mItem.item[i][3] |= (10 << 17); // set
+   mItem.item[i][4] = x-45;
+   mItem.item[i][5] = y-46;
+   mItem.item[i][6] = x;
+   mItem.item[i][7] = y-46;
+   mItem.item[i][8] = w;
+   mItem.item[i][9] = 40;
+   int ev1 = mTriggerEvent.get_unused_pm_event();
+   mItem.item[i][13] = ev1; // send when switching on
+
+
+   // create trigger 2
+   i = mItem.get_empty_item(PM_ITEM_TYPE_TRIGGER);
+   mItem.item[i][3] |= PM_ITEM_TRIGGER_PLAYER;
+   // mItem.item[i][3] |= PM_ITEM_TRIGGER_DRAW_ON;
+   // mItem.item[i][3] &= ~PM_ITEM_TRIGGER_COLOR; // clear
+   // mItem.item[i][3] |= (11 << 17); // set
+   mItem.item[i][4] = x-70;
+   mItem.item[i][5] = y-30;
+   mItem.item[i][6] = x;
+   mItem.item[i][7] = y-140;
+   mItem.item[i][8] = w;
+   mItem.item[i][9] = 140;
+   int ev2 = mTriggerEvent.get_unused_pm_event();
+   mItem.item[i][12] = ev2; // send always when off
+
+
+
+   // create lift
+   int lft = mLift.get_empty_lift();
+   if (lft > -1)
+   {
+      mLift.clear_lift(lft);
+      mLift.cur[lft].active = 1;
+      mLift.cur[lft].draw_mode = 0;
+
+      int flags = PM_LIFT_HIDE_LINES | PM_LIFT_SOLID_ITEM;
+
+      int s = 0;
+      mLift.stp[lft][s].type = PM_LIFT_STEP_TYPE_MOVE;
+      mLift.stp[lft][s].flags = flags;
+      mLift.stp[lft][s].color = 12;
+      mLift.stp[lft][s].x = x;
+      mLift.stp[lft][s].y = y;
+      mLift.stp[lft][s].w = w;
+      mLift.stp[lft][s].h = h;
+      mLift.stp[lft][s].val = 1;
+
+      s++;
+      mLift.stp[lft][s].type = PM_LIFT_STEP_TYPE_WAIT_EVENT;
+      mLift.stp[lft][s].flags = flags;
+      mLift.stp[lft][s].color = 11;
+      mLift.stp[lft][s].x = x;
+      mLift.stp[lft][s].y = y;
+      mLift.stp[lft][s].w = w;
+      mLift.stp[lft][s].h = h;
+      mLift.stp[lft][s].val = ev1;
+
+      s++;
+      mLift.stp[lft][s].type = PM_LIFT_STEP_TYPE_WAIT_TIMER;
+      mLift.stp[lft][s].flags = flags;
+      mLift.stp[lft][s].color = 11;
+      mLift.stp[lft][s].x = x;
+      mLift.stp[lft][s].y = y;
+      mLift.stp[lft][s].w = w;
+      mLift.stp[lft][s].h = h;
+      mLift.stp[lft][s].val = 2;
+
+      s++;
+      mLift.stp[lft][s].type = PM_LIFT_STEP_TYPE_MOVE;
+      mLift.stp[lft][s].flags = flags | PM_LIFT_SOLID_PLAYER;
+      mLift.stp[lft][s].color = 10;
+      mLift.stp[lft][s].x = x;
+      mLift.stp[lft][s].y = y;
+      mLift.stp[lft][s].w = w;
+      mLift.stp[lft][s].h = h;
+      mLift.stp[lft][s].val = 1;
+
+      s++;
+      mLift.stp[lft][s].type = PM_LIFT_STEP_TYPE_WAIT_EVENT;
+      mLift.stp[lft][s].flags = flags | PM_LIFT_SOLID_PLAYER;
+      mLift.stp[lft][s].color = 10;
+      mLift.stp[lft][s].x = x;
+      mLift.stp[lft][s].y = y;
+      mLift.stp[lft][s].w = w;
+      mLift.stp[lft][s].h = h;
+      mLift.stp[lft][s].val = ev2;
+      
+      s++;
+      mLift.stp[lft][s].type = PM_LIFT_STEP_TYPE_END;
+      mLift.stp[lft][s].flags = flags | PM_LIFT_SOLID_PLAYER;
+      mLift.stp[lft][s].color = 10;
+      mLift.stp[lft][s].x = x;
+      mLift.stp[lft][s].y = y;
+      mLift.stp[lft][s].w = w;
+      mLift.stp[lft][s].h = h;
+      mLift.stp[lft][s].val = 0;
+
+
+      s++;
+      mLift.cur[lft].num_steps = s;
+
+
+   }
+}
+
 void mwLevel::create_area_msg(int area)
 {
-   // don't draw for escape room if it is still locked
-   if (area == 6 && overworld_area_array[area].locked) return;
+   // don't draw for escape area if still locked
+   if (area == 6 && overworld_area_array[6].locked) return;
 
 
    int col = overworld_area_array[area].color;
 
+   // get dimensions of area
    float ax1 = overworld_area_array[area].x;
-   float aw = overworld_area_array[area].w;
-   // float ax2 = ax1 + aw;
-   float axc = ax1 + aw/2;
+   float axc = ax1 + (float)overworld_area_array[area].w/2;
 
    float ay1 = overworld_area_array[area].y;
-   float ah = overworld_area_array[area].h;
-   float ay2 = ay1 + ah;
-   // float ayc = ay1 + ah/2;
+   float ay2 = ay1 + overworld_area_array[area].h;
 
-
-   // create always on message with area name
-   // ----------------------------------------------
-
-   // by default the y position is the top block y position of the area
-   int by = ay1;
-
-   // area 1 is a bit lower to avoid the title message
-   if (area == 1) by += 3;
 
    // message size and position
    int mw = 95;
    int mh =  23;
    int mx = axc*20 - mw/2;
-   int my = by*20;
+   int my = ay1*20;
 
+
+   // area 1 is a bit lower to avoid the title message
+   if (area == 1) my += 60;
+
+   // areas 2-6 are 10 pixels up from top of area
    if (area > 1 && area < 7) my -=10;
 
 
-
-   // create the area name message
+   // create always on message with area name
    create_msg_helper(mx-20, my, mx, my, mw, mh, col, PM_ITEM_MESSAGE_FRAME4 + PM_ITEM_MESSAGE_SHOW_ALWAYS, overworld_area_array[area].name);
 
 
-   // put a row of invisible semi-solid blocks beneath to stand on
-   int ss_flags = PM_BTILE_SOLID_PLAYER | PM_BTILE_SOLID_ENEMY | PM_BTILE_SOLID_ITEM | PM_BTILE_SEMISOLID_PLAYER | PM_BTILE_SEMISOLID_ENEMY | PM_BTILE_SEMISOLID_ITEM;
-   for (int x = axc-2; x<axc+2; x++) mLevel.l[x][by+1] = ss_flags;
-
-
-   // create a trigger then same size as always on message to display area stats message directly below
+   // create level stats area message and trigger to display it
    char msg[80];
    sprintf(msg, "Level Statistics Area:%d", area);
-   create_msg_helper_trigger(mx, my, mw, mh, 0, axc*20, my+mh+1, 0, 0, col, PM_ITEM_MESSAGE_FRAME4, msg );
+   create_msg_helper_trigger(mx, my-66, mw, 60, 0, axc*20, my+mh+1, 0, 0, col, PM_ITEM_MESSAGE_FRAME4, msg );
+
+
+   // create a platform to stand on to trigger the area stats message
+   // it is a lift that is initially transparent to player, but becomes solid when triggered
+   create_platform_helper(axc*20-40, my, 80, 20);
+
+
+
+
 
 
    // create trigger and message for what needs to be completed to unlock next area

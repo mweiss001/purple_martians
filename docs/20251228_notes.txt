@@ -61534,6 +61534,155 @@ I think I have it fixed...
 
 
 
+2026-12-08 04:04:45
+
+do the lift thing to hold player up under the stats message
+start with it completely invisible to players, items, etc
+when triggered go to next mode and make it solid for players
+do an external trigger high enough above the lift that it will not trigger until players feet are above lift
+do prox reset to go back to mode 0 if player leaves...
+
+I think I've got it
+
+I need a lift and a trigger...or could I use prox?
+
+The nicest solution requires a lift with 2 triggers...
+
+One trigger to make the lift solid. 10 pixels above the lift and 20 high.
+This is to make sure the player is completely past the lift before it becomes solid.
+
+One trigger to reset the lift when the player leaves.
+Flush with the top of the lift and is 140 pixels high.
+This is so the player can not leave by jumping, only moving sideways off the lift.
+
+
+The lift has 5 steps.
+0 - Move (not solid)
+1 - Wait for Event
+2 - Move (solid)
+3 - Wait for Event
+4 - Loop to Start
+
+
+I think I want the player to stand on the area message to trigger
+
+
+2026-12-08 05:07:56
+
+everything looks good except for area 1
+
+still trying to figure out how to fit in all stats message...
+
+
+I think I want to lose the purple martians title sign....
+
+2026-12-08 05:52:55
+
+I think I am happy with overworld!!
+
+level stats all, best time all coins is blank?
+only on totals
+
+I think both total best times should be n/a until all are completed in area
+
+
+do I have area stat?
+
+if area stat = complete, all level in the area have been completed and I can show best time overall
+if area stat all coins collected I can show best time all coins
+
+
+
+
+   int max_coins_collected;
+   int tot_coins;
+
+
+   bool is_area_complete(int area);
+   bool is_area_coin_complete(int area);
+
+bool mwLevel::is_area_complete(int area)
+{
+   int total = 0;
+   int complete = 0;
+   for (int l=0; l<PM_MAX_LEVEL_NUM; l++)
+      if (data[l].area == area)
+      {
+         total++;
+         if (data[l].status > 1) complete++;
+      }
+   if (total > complete) return 0;
+   return 1;
+}
+
+
+bool mwLevel::is_area_coin_complete(int area)
+{
+   int total_coins = 0;
+   int coins = 0;
+   for (int l=0; l<PM_MAX_LEVEL_NUM; l++)
+      if (data[l].area == area)
+      {
+         total_coins += data[l].tot_coins;
+         coins += data[l].max_coins_collected;
+      }
+   if (total_coins > coins) return 0;
+   return 1;
+}
+
+
+
+now...how do I know what area I am in???
+
+
+I have level...
+
+find area from level....
+
+int mwLevel::find_area_from_level(int lev)
+{
+   for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
+      if (area_array[i][0] == lev) return area_array[i][1];
+
+   return 0;
+}
+
+
+I do not have level
+
+when I am in the function:
+
+void mwLevel::show_level_stats_row(int i, int x1, int x2, int draw, int &max_x, int &y)
+I do not know what area I am in...
+
+level is i, but now when doing a total row...
+
+
+2026-12-08 07:11:02
+bottom line, the level stats function is complicated, convoluted, and in dire need of a rewrite....
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+ 
+
+
 
 
 

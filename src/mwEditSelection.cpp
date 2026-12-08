@@ -565,7 +565,7 @@ void mwEditSelection::fill_ft_variables_from_selection_l2()
    ft_level_header[8] =  mLevelEditor.selection.x2-mLevelEditor.selection.x1+1; // width
    ft_level_header[9] =  mLevelEditor.selection.y2-mLevelEditor.selection.y1+1; // height
 
-   printf("finished copying to ft - i:%d e:%d l:%d\n", iib, eib, lib);
+   //printf("finished copying to ft - i:%d e:%d l:%d\n", iib, eib, lib);
 
    ftLevel.mLift.lift_setup(); // set all lifts to step 0
 
@@ -593,7 +593,7 @@ void mwEditSelection::copy_ft_variables_to_level(int qx1, int qy1)
             set_block_with_flag_filters(qx1+x, qy1+y, ftLevel.l[x][y]);
 
 
-   // this section is to make any copied pm_event links have new unique pm_events and still linked properly
+   // this section is to make any copied pm_event links have new unique pm_events and still link properly
    int clt[100][5] = { 0 };
    int clt_last = 0; // index
    if (copy_mode != 2) // do not do link translation for move, only copy
