@@ -197,20 +197,22 @@ class mwLevel
    void show_level_stats_grand_total(   int x1, int x2, int &y, int draw, int bco, int &gy, int &ty, int &max_x);
 
    void show_level_stats_outline_with_thicker_lines(int x1, int x2, int  gy, int   y, int c);
-   void show_level_stats_title_and_header(          int x1, int x2, int& gy, int& ty, int& max_x, int& y, int draw, int col, const char* title);
-   void show_level_stats_totals(                    int x1, int x2, int  gy, int  ty, int& max_x, int& y, int draw, int col);
-   void show_level_stats_row(                int i, int x1, int x2, int draw, int &max_x, int &y);
+
+
+   void show_level_stats_title_and_header(          int x1, int x2, int& gy, int& ty, int& max_x, int& y, int draw, int area, int col, const char* title);
+   void show_level_stats_totals(                    int x1, int x2, int  gy, int  ty, int& max_x, int& y, int draw, int area, int col);
+
+
+   void show_level_stats_row(    int area,          int i, int x1, int x2, int draw, int &max_x, int &y);
 
 
    int get_total_purple_coins(int level);
 
    void make_level_name_web_includes();
 
-
    void zero_level_data();
    int show_level_data(int x_pos, int y_pos, int type);
    void level_check();
-
 
 
    void overworld_area_array_add(int area, const char* name, int color, int visible, int locked, int x, int y, int w, int h);

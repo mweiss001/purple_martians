@@ -519,7 +519,7 @@ void mwLevel::create_area_msg(int area)
 
 
    // area 1 is a bit lower to avoid the title message
-   if (area == 1) my += 60;
+   if (area == 1) my += 59;
 
    // areas 2-6 are 10 pixels up from top of area
    if (area > 1 && area < 7) my -=10;
@@ -688,7 +688,6 @@ void mwLevel::set_overworld_barriers()
 
             for (int y=52; y<62; y++)
                for (int x=58; x<64; x++) mLevel.l[x][y] = 0;
-
 
             // top y position of escape area
             int y = overworld_area_array[6].y;

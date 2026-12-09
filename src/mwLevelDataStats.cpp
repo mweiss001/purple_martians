@@ -9,7 +9,7 @@
 #include "mwDisplay.h"
 #include "mwLoop.h"
 
-void mwLevel::show_level_stats_row(int i, int x1, int x2, int draw, int &max_x, int &y)
+void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, int &max_x, int &y)
 {
    bool print = 1;
 
@@ -80,7 +80,6 @@ void mwLevel::show_level_stats_row(int i, int x1, int x2, int draw, int &max_x, 
    // WTF???
 
    if ((i > -1) && (i < 200)) lev = i;
-
 
 
    // level name
@@ -216,48 +215,32 @@ void mwLevel::show_level_stats_row(int i, int x1, int x2, int draw, int &max_x, 
       {
          if (header)
          {
-//            al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Best");
-//            al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Time");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Best Time");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Overall");
             strcpy(msg, "Best Time Overall");
          }
-
+         else if (total)
+         {
+            if ((area > 0) && (is_area_complete(area))) sprintf(msg, "%s", mMiscFnx.chrms(tally[0][9], msg));
+            else strcpy(msg, "n/at");
+         }
          else
          {
-            if (total)
-            {
-               sprintf(msg, "%s", mMiscFnx.chrms(tally[0][9], msg));
-
-
-
-               // if (is_area_complete(find_area_from_level(i)))
-               // {
-               //
-               //
-               //
-               //    sprintf(msg, "%s", mMiscFnx.chrms(tally[0][9], msg));
-               //
-               // }
-               // else strcpy(msg, "n/at");
-
-            }
-
-
-
-            else
-            {
-               if ((data[lev].time_best == 0) || (data[lev].status < 2)) strcpy(msg, "n/a");
-               else sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_best, msg));
-            }
-            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
+            if ((data[lev].time_best == 0) || (data[lev].status < 2)) strcpy(msg, "n/a");
+            else sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_best, msg));
          }
-         //if (print) printf("%-*s", print_width, msg);
 
+         al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
+         //if (print) printf("%-*s", print_width, msg);
       }
+
+
+
       x += width + 8;
       vline[vli++] = x-4;
    }
+
+
 
    if (show_coin_time)
    {
@@ -274,9 +257,25 @@ void mwLevel::show_level_stats_row(int i, int x1, int x2, int draw, int &max_x, 
          }
          else
          {
-            if (total) sprintf(msg, "%s", mMiscFnx.chrms(tally[0][13], msg));
+            if (total)
+            {
+               if ((area > 0) && (is_area_coin_complete(area))) sprintf(msg, "%s", mMiscFnx.chrms(tally[0][13], msg));
+               else strcpy(msg, "n/at");
+
+//               sprintf(msg, "%s", mMiscFnx.chrms(tally[0][13], msg));
+
+
+            }
+
+
+
             else
             {
+
+
+
+
+
                if ((data[lev].time_best_all_coins == 0) || (data[lev].status < 2)) strcpy(msg, "n/a");
                else
                {
@@ -547,7 +546,7 @@ void mwLevel::show_level_stats_row(int i, int x1, int x2, int draw, int &max_x, 
    if (i == -1) y+=8; // extra line for column header
 }
 
-void mwLevel::show_level_stats_title_and_header(int x1, int x2, int& gy, int& ty, int& max_x, int& y, int draw, int col, const char* title)
+void mwLevel::show_level_stats_title_and_header(int x1, int x2, int& gy, int& ty, int& max_x, int& y, int draw, int area, int col, const char* title)
 {
    int ys = 16;
    ty = y + (ys-8) / 2; // save text y pos so we can add more text here later
@@ -566,14 +565,14 @@ void mwLevel::show_level_stats_title_and_header(int x1, int x2, int& gy, int& ty
    // column header
    if (draw) al_draw_line(x1, y, x2, y, mColor.pc[col], 1);
    y+=2;
-   show_level_stats_row(-1, x1, x2, draw, max_x, y);
+   show_level_stats_row(area, -1, x1, x2, draw, max_x, y);
    y+=2;
 }
 
 
-void mwLevel::show_level_stats_totals(int x1, int x2, int gy, int ty, int& max_x, int& y, int draw, int col)
+void mwLevel::show_level_stats_totals(int x1, int x2, int gy, int ty, int& max_x, int& y, int draw, int area, int col)
 {
-   show_level_stats_row(200, x1, x2, draw, max_x, y);
+   show_level_stats_row(area, 200, x1, x2, draw, max_x, y);
    y+=4;
    if (draw) al_draw_line(x1, y, x2, y, mColor.pc[col], 1);
 
@@ -614,10 +613,10 @@ void mwLevel::show_level_stats_grand_total(int x1, int x2, int &y, int draw, int
    for (int i=0; i<16; i++) tally[0][i] = tally[1][i]; // copy totals to group so I can show them
    int ac = 3; // area color
    if (draw) al_draw_filled_rectangle(x1, y, x2, y+50, mColor.pc[ac+bco]); // background color
-   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, ac, "Grand Totals");
+   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, -1, ac, "Grand Totals");
    if (draw) al_draw_line(x1, y, x2, y, mColor.pc[ac], 1);
    y +=4;
-   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, ac);
+   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, -1, ac);
    if (draw) show_level_stats_outline_with_thicker_lines(x1, x2, gy, y, ac);
 }
 
@@ -645,7 +644,7 @@ void mwLevel::show_level_stats_main_area(int x1, int x2, int &y, int draw, int b
 
 
    // draw title and column header
-   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, ac, "Main Game");
+   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, -1, ac, "Main Game");
 
    // line before levels
    if (draw) al_draw_line(x1, y, x2, y, mColor.pc[ac], 1);
@@ -659,7 +658,7 @@ void mwLevel::show_level_stats_main_area(int x1, int x2, int &y, int draw, int b
 
          for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
             if (area_array[i][1] == area)
-               show_level_stats_row(area_array[i][0], x1, x2, draw, max_x, y);
+               show_level_stats_row(area, area_array[i][0], x1, x2, draw, max_x, y);
 
          // draw line separating areas
          if (draw) al_draw_line(x1, y+2, x2, y+2, mColor.pc[ac], 1);
@@ -669,7 +668,7 @@ void mwLevel::show_level_stats_main_area(int x1, int x2, int &y, int draw, int b
    y+=2;
 
    // draw totals
-   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, ac);
+   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, -1, ac);
 
    // draw thicker outline
    if (draw) show_level_stats_outline_with_thicker_lines(x1, x2, gy, y, ac);
@@ -697,7 +696,7 @@ void mwLevel::show_level_stats_area(int area, int x1, int x2, int &y, int draw, 
    if (draw) al_draw_filled_rectangle(x1, y, x2, y+y_size, mColor.pc[ac+bco]);
 
    // draw title and column header
-   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, ac, overworld_area_array[area].name);
+   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, area, ac, overworld_area_array[area].name);
 
    // line before levels
    if (draw) al_draw_line(x1, y, x2, y, mColor.pc[ac], 1);
@@ -706,14 +705,14 @@ void mwLevel::show_level_stats_area(int area, int x1, int x2, int &y, int draw, 
    // draw rows
    for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
       if (area_array[i][1] == area)
-         show_level_stats_row(area_array[i][0], x1, x2, draw, max_x, y);
+         show_level_stats_row(area, area_array[i][0], x1, x2, draw, max_x, y);
 
    // line after levels
    if (draw) al_draw_line(x1, y+4, x2, y+4, mColor.pc[ac], 1);
    y+=8;
 
    // draw totals
-   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, ac);
+   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, area, ac);
 
    // draw thicker outline
    if (draw) show_level_stats_outline_with_thicker_lines(x1, x2, gy, y, ac);
@@ -803,17 +802,37 @@ void mwLevel::draw_level_stats(int &w, int &h, int draw, int msg_type)
    if (msg_type == 3) // overworld all
    {
       row_type = 0;
-      if (overworld_area_array[1].visible) show_level_stats_area(1, x1, x2, y, draw, bco, gy, ty, max_x); // training
+//       if (overworld_area_array[1].visible) show_level_stats_area(1, x1, x2, y, draw, bco, gy, ty, max_x); // training
+//
+//       // only show main if any area in main is visible
+//       int show_main = 0;
+//       for (int area=2; area<7; area++)
+//          if (overworld_area_array[area].visible) show_main = 1;
+//       if (show_main) show_level_stats_main_area(x1, x2, y, draw, bco, gy, ty, max_x);
+//
+// //      if (overworld_area_array[7].visible) show_level_stats_area(7, x1, x2, y, draw, bco, gy, ty, max_x); // extra
+// //      if (overworld_area_array[8].visible) show_level_stats_area(8, x1, x2, y, draw, bco, gy, ty, max_x); // demo
+//       show_level_stats_grand_total(x1, x2, y, draw, bco, gy, ty, max_x); // grand totals
 
-      // only show main if any area in main is visible
-      int show_main = 0;
-      for (int area=2; area<7; area++)
-         if (overworld_area_array[area].visible) show_main = 1;
-      if (show_main) show_level_stats_main_area(x1, x2, y, draw, bco, gy, ty, max_x);
 
-//      if (overworld_area_array[7].visible) show_level_stats_area(7, x1, x2, y, draw, bco, gy, ty, max_x); // extra
-//      if (overworld_area_array[8].visible) show_level_stats_area(8, x1, x2, y, draw, bco, gy, ty, max_x); // demo
+
+      row_type = 0;
+      for (int area=1; area<7; area++)
+         if (overworld_area_array[area].visible)
+            show_level_stats_area(area, x1, x2, y, draw, bco, gy, ty, max_x);
+
       show_level_stats_grand_total(x1, x2, y, draw, bco, gy, ty, max_x); // grand totals
+
+
+
+
+
+
+
+
+
+
+
 
    }
 
