@@ -1028,14 +1028,10 @@ void mwLevel::level_check()
    // number of purple coins
    data[lev].tot_coins = 0;
 
-   // min val for exit enemy lock
-   data[lev].min_enemies_left_par = 100;
-
    for (int i=0; i<500; i++)
    {
-      if (mItem.item[i][0] == 5) number_of_starts++;
-      if ((mItem.item[i][0] == 2) && (mItem.item[i][6] == 1)) data[lev].tot_coins++;
-      if ((mItem.item[i][0] == 3) && (mItem.item[i][8] < data[lev].min_enemies_left_par)) data[lev].min_enemies_left_par = mItem.item[i][8];
+      if (mItem.item[i][0] == PM_ITEM_TYPE_START) number_of_starts++;
+      if ((mItem.item[i][0] == PM_ITEM_TYPE_BONUS) && (mItem.item[i][6] == 1)) data[lev].tot_coins++;
    }
 
    char msg[256];

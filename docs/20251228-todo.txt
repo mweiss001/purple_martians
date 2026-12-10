@@ -4,8 +4,6 @@
 BUGS!!
 ------------------------------------------------------------------------------
 
-stats - why is max kills always zero
-
 
 sometimes visual level select does not have icons loaded
 
@@ -21,7 +19,8 @@ TO DO
 ------------------------------------------------------------------------------
 
 
-
+fix level stats...give it a very thorough refactor
+turn off the extra printing in stats
 
 
 
@@ -32,10 +31,24 @@ TO DO
 
 what do I really need to do before release?
 
+figure out linux version
+- appimage?
+can linux have desktop launcher icon?
+can linux run saved files with associations like windows
+
+
+
+
+
+
+
 test the netgame and server stuff
 
 
-turn off the extra printing in stats
+
+
+
+
 
 
 
@@ -159,6 +172,8 @@ add to settings:
 - debug keyboard shortcuts (documented in docs/HOWTO/Keyboard Shortcuts.txt)
 
 
+
+
 help screens
 ----------------
 - fix references to bombable blocks, breakable, switchable...done
@@ -168,10 +183,6 @@ help screens
 - get a new pic for lift
 - redo tile helper
 - redo block selection
-
-
-
-
 
 
 -------------------------------------------
@@ -185,31 +196,14 @@ level done: many changes
 
 
 
-
-
-
-
-
-
-
-
-
 --------------------------------------------
 add muid to sessions...done
-what about players
+what about players?
 more like installations
 when the game is first run after being installed, generate a unique id for that player and system
 and also the server
 I am unsure of the benefits of this
 ----------------------------------------
-
-
-
-
-
-
-
-
 
 
 
@@ -234,17 +228,6 @@ none of this really matters...fuck it
 -----------------------------------------------------------------------------
 
 
---------------------------------------------
-add muid to sessions
-the main reason is:
-if I want to persist sessions and gms over multiple years and servers
-I cant have session id starting a 1 everytime
-what about players
-more like installations
-when the game is first run after being installed, generate a unique id for that player and system
-and also the server
-I am unsure of the benefits of this
-----------------------------------------
 
 
 ----------------------------------
@@ -259,35 +242,12 @@ at a certain frame and certain player,
 test all possible fire directions to see if any would hit an enemy that was not already hit
 -----------------------------------------
 
-
-
-
-
 What if I made servers that had leaderboards and best records?
 they would not be able to be gamed, they would have to be played live on the server to count
 
 What if I had a server that could host multiple servers? Would each need a separate IP?
 
-
-
-
-
-
-
------------------------------------------------
-
-
-
-
-
-
-
-
-
-
-
-
-
+----------------------------------------------
 
 
 

@@ -179,7 +179,11 @@ int mwGmInfo::getGmPlayerInfoIndex(int p, int frame)
 void mwGmInfo::findEnemyHits()
 {
    enemiesShot = 0;
+   enemiesKilled = 0;
+
    for (auto& gm : mGameEvent.game_events)
+   {
+      if (gm.ev == 42) enemiesKilled++;
       if (gm.ev == 43)
       {
          enemiesShot++;
@@ -193,6 +197,7 @@ void mwGmInfo::findEnemyHits()
          if (index != -1) gmPlayerInfo[index].enemyHits.push_back({f, e, sf, hc });
 
       }
+   }
 }
 
 

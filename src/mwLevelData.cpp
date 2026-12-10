@@ -108,7 +108,11 @@ void mwLevel::calc_level_stats(int lev)
             data[lev].min_enemies_left      = enemies_left;
 
             // if all coins collected, set initial all coins time record
-            if (coins_collected >= data[lev].tot_coins) data[lev].time_best_all_coins = time;
+            if (coins_collected >= data[lev].tot_coins)
+            {
+               data[lev].status = 3; // all coins
+               data[lev].time_best_all_coins = time;
+            }
          }
          else // check for new best values
          {
@@ -120,8 +124,11 @@ void mwLevel::calc_level_stats(int lev)
 
             // if all coins collected, check for new best all coins time record
             if (coins_collected >= data[lev].tot_coins)
+            {
+               data[lev].status = 3; // all coins
                if ((data[lev].time_best_all_coins == 0) || (time < data[lev].time_best_all_coins)) // no previous record or better than previous record
                   data[lev].time_best_all_coins = time;
+            }
          }
       }
       else // non-completed record
@@ -134,7 +141,7 @@ void mwLevel::calc_level_stats(int lev)
    }
 
    if (data[lev].times_beat) data[lev].time_average = time_played_completed_only / data[lev].times_beat; // average time (only count completed records)
-   if ((data[lev].time_best_all_coins > 0) && (data[lev].time_best_all_coins < data[lev].time_par)) data[lev].status = 3; // perfect
+   if ((data[lev].time_best_all_coins > 0) && (data[lev].time_best_all_coins < data[lev].time_par)) data[lev].status = 4; // perfect
 }
 
 
@@ -816,6 +823,11 @@ void mwLevel::fill_overworld_area_array()
    overworld_area_array_add(7, "Extra",        9,   0, 0,    2,  67,   39,  23);
    overworld_area_array_add(8, "Dev Demo",     8,   0, 0,    0,  90,  100,  10);
 
+
+
+
+
+
    // print all levels and areas they belong to
 //   for (int i=0; i<100; i++) printf("level:%d - area:%d\n", i, data[i].area);
 
@@ -985,7 +997,6 @@ void mwLevel::clear_data()
       data[i].max_enemies_killed = 0;
       data[i].tot_coins = 0;
       data[i].min_enemies_left = 0;
-      data[i].min_enemies_left_par = 0;
    }
 
    set_level_names_and_par_time();
@@ -1020,12 +1031,6 @@ void mwLevel::load_data()
       clear_data();
       save_data();
    }
-
-
-
-
-
-
 }
 
 void mwLevel::save_data()

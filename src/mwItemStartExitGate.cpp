@@ -362,7 +362,17 @@ void mwItem::get_gate_tile_index_and_seq(int i, int &gate_tile_index, int &seq)
 
    gate_tile_index = 0;
    int draw_mode = item[i][1];
-   if (draw_mode == 1) gate_tile_index = status;
+   if (draw_mode == 1)
+   {
+      if (status == 0) gate_tile_index = 0;
+      if (status == 1) gate_tile_index = 1;
+      if (status == 2) gate_tile_index = 2;
+      if (status == 3) gate_tile_index = 2;
+      if (status == 4) gate_tile_index = 3;
+
+   }
+
+
    if (draw_mode == 2) gate_tile_index = 4;
    if (draw_mode == 3) gate_tile_index = 5;
    if (draw_mode == 4) gate_tile_index = 6;

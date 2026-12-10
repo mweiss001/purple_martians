@@ -1,4 +1,4 @@
-// mwLevelData.cpp
+// mwLevelDataStats.cpp
 
 #include "pm.h"
 #include "mwLevel.h"
@@ -7,32 +7,213 @@
 #include "mwColor.h"
 #include "mwMiscFnx.h"
 #include "mwDisplay.h"
-#include "mwLoop.h"
+
+
+// erase tally stats for area
+void mwLevel::clear_tally_area(int area)
+{
+   overworld_area_array[area].status = 0;
+   overworld_area_array[area].num_levels_total = 0;
+   overworld_area_array[area].num_levels_complete = 0;
+   overworld_area_array[area].num_levels_coin_complete = 0;
+   overworld_area_array[area].num_levels_perfect = 0;
+   overworld_area_array[area].min_respawns = 0;
+   overworld_area_array[area].max_coins_collected = 0;
+   overworld_area_array[area].tot_coins = 0;
+   overworld_area_array[area].min_enemies_left = 0;
+   overworld_area_array[area].max_enemies_killed = 0;
+   overworld_area_array[area].times_played = 0;
+   overworld_area_array[area].times_beat = 0;
+   overworld_area_array[area].times_quit = 0;
+   overworld_area_array[area].time_par = 0;
+   overworld_area_array[area].time_best = 0;
+   overworld_area_array[area].time_best_all_coins = 0;
+   overworld_area_array[area].time_worst = 0;
+   overworld_area_array[area].time_average = 0;
+   overworld_area_array[area].time_total = 0;
+}
+
+
+// add one tally area to another (used for grand totals)
+void mwLevel::add_tally_area(int area1, int area2)
+{
+   overworld_area_array[area1].num_levels_total                += overworld_area_array[area2].num_levels_total;
+   overworld_area_array[area1].num_levels_complete             += overworld_area_array[area2].num_levels_complete;
+   overworld_area_array[area1].num_levels_coin_complete        += overworld_area_array[area2].num_levels_coin_complete;
+   overworld_area_array[area1].num_levels_perfect              += overworld_area_array[area2].num_levels_perfect;
+   overworld_area_array[area1].min_respawns                    += overworld_area_array[area2].min_respawns;
+   overworld_area_array[area1].max_coins_collected             += overworld_area_array[area2].max_coins_collected;
+   overworld_area_array[area1].tot_coins                       += overworld_area_array[area2].tot_coins;
+   overworld_area_array[area1].min_enemies_left                += overworld_area_array[area2].min_enemies_left;
+   overworld_area_array[area1].max_enemies_killed              += overworld_area_array[area2].max_enemies_killed;
+   overworld_area_array[area1].times_played                    += overworld_area_array[area2].times_played;
+   overworld_area_array[area1].times_beat                      += overworld_area_array[area2].times_beat;
+   overworld_area_array[area1].times_quit                      += overworld_area_array[area2].times_quit;
+   overworld_area_array[area1].time_par                        += overworld_area_array[area2].time_par;
+   overworld_area_array[area1].time_best                       += overworld_area_array[area2].time_best;
+   overworld_area_array[area1].time_best_all_coins             += overworld_area_array[area2].time_best_all_coins;
+   overworld_area_array[area1].time_worst                      += overworld_area_array[area2].time_worst;
+   overworld_area_array[area1].time_average                    += overworld_area_array[area2].time_average;
+   overworld_area_array[area1].time_total                      += overworld_area_array[area2].time_total;
+
+   // set status to the lower of the 2 values
+   if (overworld_area_array[area2].status < overworld_area_array[area1].status) overworld_area_array[area1].status = overworld_area_array[area2].status;
+}
+
+
+
+// iterate all level in an area and tally them
+void mwLevel::tally_area(int area)
+{
+   clear_tally_area(area);
+
+   for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
+      if (area_array[i][1] == area) tally_level(area, area_array[i][0]);
+}
+
+
+// tally a single level in an area
+void mwLevel::tally_level(int area, int lev)
+{
+   //printf("l:%d st:%d, cc:%d tc:%d\n", lev, data[i].status, data[i].max_coins_collected, data[i].tot_coins);
+
+
+   // total levels
+   overworld_area_array[area].num_levels_total++;
+
+   // complete levels
+   if (data[lev].status > 1) overworld_area_array[area].num_levels_complete++;
+
+   // coin complete levels
+   if (data[lev].status > 2) overworld_area_array[area].num_levels_coin_complete++;
+
+   // perfect levels
+   if (data[lev].status > 3) overworld_area_array[area].num_levels_perfect++;
+
+
+   // times played
+   overworld_area_array[area].times_played += data[lev].times_played;
+
+   // total coins
+   overworld_area_array[area].tot_coins += data[lev].tot_coins;
+
+   // max coins collected
+   overworld_area_array[area].max_coins_collected += data[lev].max_coins_collected;
+
+   // min respawns
+   overworld_area_array[area].min_respawns += data[lev].min_respawns;
+
+   // max_enemies_killed
+   overworld_area_array[area].max_enemies_killed += data[lev].max_enemies_killed;
+
+   // time_par
+   overworld_area_array[area].time_par += data[lev].time_par;
+
+   // time_best
+   overworld_area_array[area].time_best += data[lev].time_best;
+
+   // time_total
+   overworld_area_array[area].time_total += data[lev].time_total;
+
+   // times_beat
+   overworld_area_array[area].times_beat += data[lev].times_beat;
+
+   // times_quit
+   overworld_area_array[area].times_quit += data[lev].times_quit;
+
+   // time_best_all_coins
+   overworld_area_array[area].time_best_all_coins += data[lev].time_best_all_coins;
+
+   // min_enemies_left
+   overworld_area_array[area].min_enemies_left += data[lev].min_enemies_left;
+
+
+   // set status --  0-locked, 1-ready, 2-complete, 3-coin complete, 4-perfect
+
+   // default status: ready
+   overworld_area_array[area].status = 1;
+
+   int num_levels = overworld_area_array[area].num_levels_total;
+
+   // complete
+   if (overworld_area_array[area].num_levels_complete >= num_levels) overworld_area_array[area].status = 2;
+
+   // coin complete
+   if (overworld_area_array[area].num_levels_coin_complete >= num_levels) overworld_area_array[area].status = 3;
+
+   // perfect
+   if (overworld_area_array[area].num_levels_perfect >= num_levels) overworld_area_array[area].status = 4;
+
+//   printf("nl:%d nc:%d, np:%d ncc:%d\n", num_levels, overworld_area_array[area].num_levels_complete, overworld_area_array[area].num_levels_perfect, overworld_area_array[area].num_levels_coin_complete);
+
+}
+
+
+
 
 void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, int &max_x, int &y)
 {
-   bool print = 1;
-
    char msg[80];
 
+   // running x position
    int x = x1;
+
+   // vertical_line_index
    vli = 0;
 
-   int show_purple_coins = 1;
-   int show_best_time = 1;
-   int show_coin_time = 1;
-   int show_par_time = 1;
-   int show_min_deaths = 0;
-   int show_max_kills = 0;
-   int show_times_played = 0;
-   int show_time_played = 0;
-   int show_worst_time = 0;
-   int show_average_time = 0;
-   int show_times_beat = 0;
-   int show_times_quit = 0;
+   // print to console
+   bool print = 1;
+   bool print_level_name = 0;
+   bool print_level_status = 0;
+   bool print_purple_coins = 0;
+   bool print_best_time = 0;
+   bool print_coin_time = 0;
+   bool print_enemies_left = 0;
+   bool print_par_time = 0;
+   bool print_min_deaths = 0;
+   bool print_max_kills = 0;
+   bool print_times_played = 0;
+   bool print_time_played = 0;
+   bool print_worst_time = 0;
+   bool print_average_time = 0;
+   bool print_times_beat = 0;
+   bool print_times_quit = 0;
+   bool print_time_played_frames = 0;
 
-   int show_enemies_left = 0;
+   
+   print_level_name = 1;
+   print_level_status = 1;
+   print_purple_coins = 1;
+   print_best_time = 0;
+   print_coin_time = 1;
+   print_enemies_left = 0;
+   print_par_time = 0;
+   print_min_deaths = 0;
+   print_max_kills = 0;
+   print_times_played = 0;
+   print_time_played = 0;
+   print_worst_time = 0;
+   print_average_time = 0;
+   print_times_beat = 0;
+   print_times_quit = 0;
+   print_time_played_frames = 1;
 
+
+   bool show_level_name = 1;
+   bool show_level_status = 1;
+   bool show_purple_coins = 1;
+   bool show_best_time = 1;
+   bool show_coin_time = 1;
+   bool show_par_time = 1;
+   bool show_min_deaths = 0;
+   bool show_max_kills = 0;
+   bool show_times_played = 0;
+   bool show_time_played = 0;
+   bool show_worst_time = 0;
+   bool show_average_time = 0;
+   bool show_times_beat = 0;
+   bool show_times_quit = 0;
+   bool show_enemies_left = 1;
 
    if (row_type == 1) // all columns
    {
@@ -49,124 +230,95 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
 
    int lev = 0;
    int header = 0;
-
-
    int total = 0;
 
-   if (i == -1) // header
+
+   // line type: header
+   // -----------------------
+   if (i == -1)
    {
       header = 1;
       lev = -1;
    }
 
-   int y_offset = 0;
-   if (header) y_offset = 4;
-
-
-   if (i == 200) // totals
+   // line type: total
+   // -----------------------
+   if (i == 200)
    {
       total = 1;
       lev = -1;
    }
 
-   vline[vli++] = x; // first vline
-   x += 8; // first text spacer
-
-
-   // // set level and area
-   // if ((i > -1) && (i < 100))
-   //    if (area_array[i][1]) lev = area_array[i][0];
-
-   // WTF???
-
+   // line type: level
+   // -----------------------
    if ((i > -1) && (i < 200)) lev = i;
 
 
-   // level name
-   int width = 20*8;
+   int y_offset = 0;
+   if (header) y_offset = 4;
 
-   int print_width = 24;
+   vline[vli++] = x; // first vline
+   x += 8; // first text spacer
 
-   if (draw)
+   int col = 0;
+   int width = 0;
+   int print_width = 0;
+
+
+
+
+
+   if (show_level_name)
    {
-
-      if (header && print) printf("-------------------------------------------------------------\n");
-
-
-      if (header) strcpy(msg, "Level");
-      else if (total) strcpy(msg, "Totals");
-      else if (lev > 0)
+      width = 20*8;
+      print_width = 24;
+      if (draw)
       {
-         if (level_stats_show_level_number) sprintf(msg, "%2d %s", lev, data[lev].level_name); // prepend level number
-         else                               sprintf(msg, "%s",          data[lev].level_name); // just level name
+         if (header)
+         {
+            if (print) printf("-------------------------------------------------------------\n");
+            strcpy(msg, "Level");
+         }
+
+         else if (total) strcpy(msg, "Totals");
+         else if (lev > 0)
+         {
+            if (level_stats_show_level_number) sprintf(msg, "%2d %s", lev, data[lev].level_name); // prepend level number
+            else                               sprintf(msg, "%s",          data[lev].level_name); // just level name
+         }
+         al_draw_text( mFont.pr8, mColor.pc[15], x, y+y_offset,   0, msg);
+         if (print_level_name) printf("%-*s", print_width, msg);
       }
-      al_draw_text( mFont.pr8, mColor.pc[15], x, y+y_offset,   0, msg);
-
-      if (print) printf("%-*s", print_width, msg);
-
-   }
-   x += width + 8;
-   vline[vli++] = x-4;
-
-
-   int status = data[lev].status;
-   int col = level_status_color[status];
-
-   if (lev != -1)
-   {
-      tally[0][0]++; // num levels
-
-      if ((status == 2) || (status == 3)) tally[0][1]++; // complete
-      if (status == 3) tally[0][2]++; // perfect
-
-      tally[0][3]  += data[lev].times_played;
-      tally[0][11] += data[lev].times_beat;
-      tally[0][12] += data[lev].times_quit;
-      tally[0][6]  += data[lev].min_respawns;
-      tally[0][7]  += data[lev].max_enemies_killed;
-      tally[0][4]  += data[lev].tot_coins;
-      tally[0][5]  += data[lev].max_coins_collected;
-      tally[0][8]  += data[lev].time_par;
-      tally[0][9]  += data[lev].time_best;
-      tally[0][13] += data[lev].time_best_all_coins;
-      tally[0][10] += data[lev].time_total;
-
-//      tally[0][14] += data[lev].min_enemies_left;
-
-
-
-
+      x += width + 8;
+      vline[vli++] = x-4;
    }
 
 
-   // level status
-   width = 9*8;
-   print_width = 9;
-
-   if (draw)
+   if (show_level_status)
    {
-      col = 15;
-      if (header) strcpy(msg, "Status");
-      else if (total)
+      width = 9*8;
+      print_width = 9;
+
+      if (draw)
       {
-         strcpy(msg, "-");
-         if (tally[0][1] == tally[0][0]) { sprintf(msg, "Complete"); col = 12; }
-         if (tally[0][2] == tally[0][0]) { sprintf(msg, "Perfect"); col = 8; }
+         col = 15;
+         if (header) strcpy(msg, "Status");
+         else if (total)
+         {
+            strcpy(msg, level_status_text[overworld_area_array[area].status]);
+            col = level_status_color[overworld_area_array[area].status];
+         }
+         else
+         {
+            strcpy(msg, level_status_text[data[lev].status]);
+            col = level_status_color[data[lev].status];
+         }
+         al_draw_text( mFont.pr8, mColor.pc[col], x+width/2, y+y_offset, ALLEGRO_ALIGN_CENTER, msg);
+         if (print_level_status) printf("%-*s", print_width, msg);
       }
-      else
-      {
-         strcpy(msg, mLevel.level_status_text[mLevel.data[lev].status]);
-         if (status == 3) col = 8;
-      }
-
-      al_draw_text( mFont.pr8, mColor.pc[col], x+width/2, y+y_offset, ALLEGRO_ALIGN_CENTER, msg);
-
-//      if (print) printf("%-*s", print_width, msg);
-
-
+      x += width + 8;
+      vline[vli++] = x-4;
    }
-   x += width + 8;
-   vline[vli++] = x-4;
 
 
 
@@ -186,19 +338,13 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
          }
          else
          {
-            if (total)
-            {
-               sprintf(msg, "%d/%d", tally[0][5], tally[0][4]);
-               if (tally[0][5] == tally[0][4]) col = 8;
-            }
-            else
-            {
-               sprintf(msg, "%d/%d", data[lev].max_coins_collected, data[lev].tot_coins);
-               if (status == 3) col = 8;
-            }
+            if (total) sprintf(msg, "%d/%d", overworld_area_array[area].max_coins_collected, overworld_area_array[area].tot_coins);
+            else       sprintf(msg, "%d/%d",                  data[lev].max_coins_collected,                  data[lev].tot_coins);
+
+            if (overworld_area_array[area].status > 2) col = 8;
             al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y+y_offset*2, ALLEGRO_ALIGN_CENTER, msg);
          }
-//         if (print) printf("%-*s", print_width, msg);
+         if (print_purple_coins) printf("%-*s", print_width, msg);
       }
       x += width + 8;
       vline[vli++] = x-4;
@@ -219,23 +365,23 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Overall");
             strcpy(msg, "Best Time Overall");
          }
-         else if (total)
-         {
-            if ((area > 0) && (is_area_complete(area))) sprintf(msg, "%s", mMiscFnx.chrms(tally[0][9], msg));
-            else strcpy(msg, "n/at");
-         }
          else
          {
-            if ((data[lev].time_best == 0) || (data[lev].status < 2)) strcpy(msg, "n/a");
-            else sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_best, msg));
+            if (total)
+            {
+               // in order for 'best time overall' to have meaning, all levels in the area must be completed
+               if (overworld_area_array[area].status > 1) sprintf(msg, "%s", mMiscFnx.chrms(overworld_area_array[area].time_best, msg));
+               else strcpy(msg, "n/a");
+            }
+            else
+            {
+               if ((data[lev].time_best == 0) || (data[lev].status < 2)) strcpy(msg, "n/a");
+               else sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_best, msg));
+            }
+            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
          }
-
-         al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
-         //if (print) printf("%-*s", print_width, msg);
+         if (print_best_time) printf("%-*s", print_width, msg);
       }
-
-
-
       x += width + 8;
       vline[vli++] = x-4;
    }
@@ -245,7 +391,7 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
    if (show_coin_time)
    {
       width = 10 * 8;
-      print_width = 10;
+      print_width = 20;
       col = 15;
       if (draw)
       {
@@ -253,45 +399,32 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
          {
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Best Time");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "All Coins");
-            strcpy(msg, "Best Time");
+            strcpy(msg, "Best Time All Coins");
          }
          else
          {
             if (total)
             {
-               if ((area > 0) && (is_area_coin_complete(area))) sprintf(msg, "%s", mMiscFnx.chrms(tally[0][13], msg));
-               else strcpy(msg, "n/at");
-
-//               sprintf(msg, "%s", mMiscFnx.chrms(tally[0][13], msg));
-
-
+               // in order for 'best time all coins' to have any meaning, all coins in the area must be collected
+               if (overworld_area_array[area].status > 2) sprintf(msg, "%s", mMiscFnx.chrms(overworld_area_array[area].time_best_all_coins, msg));
+               else strcpy(msg, "n/a");
             }
-
-
-
             else
             {
-
-
-
-
-
                if ((data[lev].time_best_all_coins == 0) || (data[lev].status < 2)) strcpy(msg, "n/a");
                else
                {
                   if (data[lev].time_best_all_coins < data[lev].time_par) col = 8;
-
                   sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_best_all_coins, msg));
                }
-               al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
             }
+            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
          }
-//         if (print) printf("%-*s", print_width, msg);
+         if (print_coin_time) printf("%-*s", print_width, msg);
       }
       x += width + 8;
       vline[vli++] = x-4;
    }
-
 
 
    if (show_enemies_left)
@@ -309,118 +442,121 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
          }
          else
          {
-            if (total) sprintf(msg, "%d", tally[0][14]);
+            if (total) sprintf(msg, "%d", overworld_area_array[area].min_enemies_left);
             else       sprintf(msg, "%d", data[lev].min_enemies_left);
             al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
          }
-         if (print) printf("%-*s", print_width, msg);
+         if (print_enemies_left) printf("%-*s", print_width, msg);
       }
       x += width + 8;
       vline[vli++] = x-4;
    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    if (show_par_time)
    {
       width = 7 * 8;
+      print_width = 9;
       if (draw)
       {
          if (header)
          {
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Par");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Time");
+            strcpy(msg, "Par Time");
          }
-         else if (total) al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y, ALLEGRO_ALIGN_CENTER, mMiscFnx.chrms(tally[0][8], msg));
-         else            al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y, ALLEGRO_ALIGN_CENTER, mMiscFnx.chrms(data[lev].time_par, msg));
+         else
+         {
+            if (total) sprintf(msg, "%s", mMiscFnx.chrms(overworld_area_array[area].time_par, msg));
+            else       sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_par, msg));
+            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
+         }
+         if (print_par_time) printf("%-*s", print_width, msg);
       }
       x += width + 8;
       vline[vli++] = x-4;
    }
 
+
+
    if (show_min_deaths)
    {
       width = 6 * 8;
+      print_width = 11;
       if (draw)
       {
          if (header)
          {
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Min");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Deaths");
+            strcpy(msg, "Min Deaths");
          }
-         else if (total) al_draw_textf(mFont.pr8, mColor.pc[15], x+width/2, y, ALLEGRO_ALIGN_CENTER, "%d", tally[0][6]);
-         else            al_draw_textf(mFont.pr8, mColor.pc[15], x+width/2, y, ALLEGRO_ALIGN_CENTER, "%d", data[lev].min_respawns);
+         else
+         {
+            if (total) sprintf(msg, "%d", overworld_area_array[area].min_respawns);
+            else       sprintf(msg, "%d", data[lev].min_respawns);
+            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
+         }
+         if (print_min_deaths) printf("%-*s", print_width, msg);
       }
       x += width + 8;
       vline[vli++] = x-4;
    }
 
 
+
    if (show_max_kills)
    {
       width = 7 * 8;
+      print_width = 10;
       if (draw)
       {
          if (header)
          {
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Max");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Kills");
+            strcpy(msg, "Max Kills");
          }
-         else if (total) al_draw_textf(mFont.pr8, mColor.pc[15], x+width/2, y, ALLEGRO_ALIGN_CENTER, "%d", tally[0][7]);
-         else            al_draw_textf(mFont.pr8, mColor.pc[15], x+width/2, y, ALLEGRO_ALIGN_CENTER, "%d", data[lev].max_enemies_killed);
+         else
+         {
+            if (total) sprintf(msg, "%d", overworld_area_array[area].max_enemies_killed);
+            else       sprintf(msg, "%d", data[lev].max_enemies_killed);
+            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
+         }
+         if (print_max_kills) printf("%-*s", print_width, msg);
       }
       x += width+8;
       vline[vli++] = x-4;
    }
 
+
+
+
+
+
+
+
+
+
    if (show_times_played)
    {
       width = 5 * 8;
+      print_width = 12;
       if (draw)
       {
          if (header)
          {
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Total");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Plays");
+            strcpy(msg, "Total Plays");
          }
-         else if (total) al_draw_textf(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "%d", tally[0][3]);
-         else            al_draw_textf(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "%d", data[lev].times_played);
+         else
+         {
+            if (total) sprintf(msg, "%d", overworld_area_array[area].times_played);
+            else       sprintf(msg, "%d", data[lev].times_played);
+            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
+         }
+         if (print_times_played) printf("%-*s", print_width, msg);
       }
       x += width+8;
       vline[vli++] = x-4;
@@ -431,15 +567,22 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
    if (show_times_beat)
    {
       width = 5 * 8;
+      print_width = 11;
       if (draw)
       {
          if (header)
          {
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Total");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Beat");
+            strcpy(msg, "Total Beat");
          }
-         else if (total) al_draw_textf(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "%d", tally[0][11]);
-         else            al_draw_textf(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "%d", data[lev].times_beat);
+         else
+         {
+            if (total) sprintf(msg, "%d", overworld_area_array[area].times_beat);
+            else       sprintf(msg, "%d", data[lev].times_beat);
+            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
+         }
+         if (print_times_beat) printf("%-*s", print_width, msg);
       }
       x += width+8;
       vline[vli++] = x-4;
@@ -448,15 +591,22 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
    if (show_times_quit)
    {
       width = 5 * 8;
+      print_width = 11;
       if (draw)
       {
          if (header)
          {
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Total");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Quit");
+            strcpy(msg, "Total Quit");
          }
-         else if (total) al_draw_textf(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "%d", tally[0][12]);
-         else            al_draw_textf(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "%d", data[lev].times_quit);
+         else
+         {
+            if (total) sprintf(msg, "%d", overworld_area_array[area].times_quit);
+            else       sprintf(msg, "%d", data[lev].times_quit);
+            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
+         }
+         if (print_times_quit) printf("%-*s", print_width, msg);
       }
       x += width+8;
       vline[vli++] = x-4;
@@ -478,23 +628,14 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
          }
          else
          {
-            if (total) sprintf(msg, "%s", mMiscFnx.chrms(tally[0][10], msg));
+            if (total) sprintf(msg, "%s", mMiscFnx.chrms(overworld_area_array[area].time_total, msg));
             else sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_total, msg));
             al_draw_text( mFont.pr8, mColor.pc[col], x+width/2, y+y_offset, ALLEGRO_ALIGN_CENTER, msg);
-
-
          }
-         if (print) printf("%-*s", print_width, msg);
+         if (print_time_played) printf("%-*s", print_width, msg);
 
-
-         // show frames
-         // if (total) printf(" %d", tally[0][10]);
-         // else printf(" %d", data[lev].time_total);
-
-         if (total) printf("Total Time:%d\n", tally[0][10]);
-
-
-
+         // print total frames for testing
+         if (total && print_time_played_frames) printf("Total Time:%d", overworld_area_array[area].time_total);
 
       }
 
@@ -506,14 +647,22 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
    if (show_worst_time)
    {
       width = 6 * 8;
+      print_width = 11;
       if (draw)
       {
          if (header)
          {
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Worst");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Time");
+            strcpy(msg, "Worst Time");
          }
-         else if (!total) al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y, ALLEGRO_ALIGN_CENTER, mMiscFnx.chrms(data[lev].time_worst, msg));
+         else
+         {
+            if (total) strcpy(msg, "n/a");
+            else sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_worst, msg));
+            al_draw_text( mFont.pr8, mColor.pc[col], x+width/2, y+y_offset, ALLEGRO_ALIGN_CENTER, msg);
+         }
+         if (print_worst_time) printf("%-*s", print_width, msg);
       }
       x += width+8;
       vline[vli++] = x-4;
@@ -522,22 +671,27 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
    if (show_average_time)
    {
       width = 7 * 8;
+      print_width = 13;
       if (draw)
       {
          if (header)
          {
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Average");
             al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "Time");
+            strcpy(msg, "Average Time");
          }
-         else if (!total) al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y, ALLEGRO_ALIGN_CENTER, mMiscFnx.chrms(data[lev].time_average, msg));
+         else
+         {
+            if (total) strcpy(msg, "n/a");
+            else sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_average, msg));
+            al_draw_text( mFont.pr8, mColor.pc[col], x+width/2, y+y_offset, ALLEGRO_ALIGN_CENTER, msg);
+         }
+         if (print_average_time) printf("%-*s", print_width, msg);
       }
       x += width+8;
       vline[vli++] = x-4;
    }
-
    if (draw && print) printf("\n");
-
-
 
 
    if (x > max_x) max_x = x; // max line length
@@ -578,8 +732,8 @@ void mwLevel::show_level_stats_totals(int x1, int x2, int gy, int ty, int& max_x
 
    if (draw)
    {
-      float lc = 100*(float)tally[0][1]/(float)tally[0][0];
-      float lp = 100*(float)tally[0][2]/(float)tally[0][0];
+      float lc = 100*(float)overworld_area_array[area].num_levels_complete / (float)overworld_area_array[area].num_levels_total;
+      float lp = 100*(float)overworld_area_array[area].num_levels_perfect / (float)overworld_area_array[area].num_levels_total;
       al_draw_textf(mFont.pr8, mColor.pc[15], x1+180, ty,   0, "Complete:%2.1f%%", lc);
       al_draw_textf(mFont.pr8, mColor.pc[15], x1+324, ty,   0, "Perfect:%2.1f%%", lp);
    }
@@ -589,14 +743,7 @@ void mwLevel::show_level_stats_totals(int x1, int x2, int gy, int ty, int& max_x
       for (int i=0; i<20; i++)
          if (vline[i]) al_draw_line(vline[i], gy, vline[i], y, mColor.pc[col], 1);
 
-
    y+=8;
-
-   for (int i=0; i<16; i++)
-   {
-      tally[1][i] += tally[0][i];
-      tally[0][i] = 0;
-   }
 }
 
 void mwLevel::show_level_stats_outline_with_thicker_lines(int x1, int x2, int gy, int y, int c)
@@ -610,13 +757,12 @@ void mwLevel::show_level_stats_outline_with_thicker_lines(int x1, int x2, int gy
 
 void mwLevel::show_level_stats_grand_total(int x1, int x2, int &y, int draw, int bco, int &gy, int &ty, int &max_x)
 {
-   for (int i=0; i<16; i++) tally[0][i] = tally[1][i]; // copy totals to group so I can show them
    int ac = 3; // area color
    if (draw) al_draw_filled_rectangle(x1, y, x2, y+50, mColor.pc[ac+bco]); // background color
-   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, -1, ac, "Grand Totals");
+   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, 0, ac, "Grand Totals");
    if (draw) al_draw_line(x1, y, x2, y, mColor.pc[ac], 1);
    y +=4;
-   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, -1, ac);
+   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, 0, ac);
    if (draw) show_level_stats_outline_with_thicker_lines(x1, x2, gy, y, ac);
 }
 
@@ -642,9 +788,11 @@ void mwLevel::show_level_stats_main_area(int x1, int x2, int &y, int draw, int b
    // fill with background color
    if (draw) al_draw_filled_rectangle(x1, y, x2, y+y_size, mColor.pc[ac+bco]); // background
 
+   // use 10 as an area sub-total for all main game areas
+   clear_tally_area(10);
 
    // draw title and column header
-   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, -1, ac, "Main Game");
+   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, 10, ac, "Main Game");
 
    // line before levels
    if (draw) al_draw_line(x1, y, x2, y, mColor.pc[ac], 1);
@@ -654,12 +802,13 @@ void mwLevel::show_level_stats_main_area(int x1, int x2, int &y, int draw, int b
    for (int area=2; area<7; area++)
       if (overworld_area_array[area].visible)
       {
-         //int c = overworld_area_array[area].color;
-
          for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
             if (area_array[i][1] == area)
-               show_level_stats_row(area, area_array[i][0], x1, x2, draw, max_x, y);
-
+            {
+               int lev = area_array[i][0];
+               tally_level(10, lev);
+               show_level_stats_row(area, lev, x1, x2, draw, max_x, y);
+            }
          // draw line separating areas
          if (draw) al_draw_line(x1, y+2, x2, y+2, mColor.pc[ac], 1);
          y+=4;
@@ -668,7 +817,10 @@ void mwLevel::show_level_stats_main_area(int x1, int x2, int &y, int draw, int b
    y+=2;
 
    // draw totals
-   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, -1, ac);
+   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, 10, ac);
+
+   // add sub-total to grand totals
+   add_tally_area(0, 10);
 
    // draw thicker outline
    if (draw) show_level_stats_outline_with_thicker_lines(x1, x2, gy, y, ac);
@@ -676,9 +828,6 @@ void mwLevel::show_level_stats_main_area(int x1, int x2, int &y, int draw, int b
    // adjust y for next section
    y-=5;
 }
-
-
-
 
 void mwLevel::show_level_stats_area(int area, int x1, int x2, int &y, int draw, int bco, int &gy, int &ty, int &max_x)
 {
@@ -702,6 +851,8 @@ void mwLevel::show_level_stats_area(int area, int x1, int x2, int &y, int draw, 
    if (draw) al_draw_line(x1, y, x2, y, mColor.pc[ac], 1);
    y+=4;
 
+   tally_area(area);
+
    // draw rows
    for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
       if (area_array[i][1] == area)
@@ -722,6 +873,60 @@ void mwLevel::show_level_stats_area(int area, int x1, int x2, int &y, int draw, 
 }
 
 
+void mwLevel::show_level_stats_all_levels(int x1, int x2, int &y, int draw, int bco, int &gy, int &ty, int &max_x)
+{
+   // base y size
+   int y_size = 58;
+
+   // add 8 for every level
+   for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
+      if (data[i].area) y_size+=8;
+
+   // area color
+   int ac = 1;
+
+   // fill with background color
+   if (draw) al_draw_filled_rectangle(x1, y, x2, y+y_size, mColor.pc[ac+bco]);
+
+   clear_tally_area(10);
+
+   // draw title and column header
+   show_level_stats_title_and_header(x1, x2, gy, ty, max_x, y, draw, 10, ac, "All Levels");
+
+   // line before levels
+   if (draw) al_draw_line(x1, y, x2, y, mColor.pc[ac], 1);
+   y+=4;
+
+   // iterate levels in numerical order and draw rows
+   // for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
+   //    if (data[i].area)
+   //    {
+   //       int lev = i;
+   //       tally_level(10, lev);
+   //       show_level_stats_row(10, lev, x1, x2, draw, max_x, y);
+   //    }
+
+   // iterate levels in area order and draw rows
+   for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
+      if (area_array[i][1])
+      {
+         int lev = area_array[i][0];
+         tally_level(10, lev);
+         show_level_stats_row(10, lev, x1, x2, draw, max_x, y);
+      }
+
+   // line after levels
+   if (draw) al_draw_line(x1, y+4, x2, y+4, mColor.pc[ac], 1);
+   y+=8;
+
+   // draw totals
+   show_level_stats_totals(x1, x2, gy, ty, max_x, y, draw, 10, ac);
+
+   // draw thicker outline
+   if (draw) show_level_stats_outline_with_thicker_lines(x1, x2, gy, y, ac);
+}
+
+
 void mwLevel::show_level_stats(int xc, int y1, int msg_type)
 {
     //printf("show_level_stats\n");
@@ -731,13 +936,11 @@ void mwLevel::show_level_stats(int xc, int y1, int msg_type)
       // run draw to get w and h
       draw_level_stats(level_stats_bmp_w, level_stats_bmp_h, 0, msg_type);
 
-
       // recreate bitmap
       al_destroy_bitmap(level_stats_bitmap);
       level_stats_bitmap = al_create_bitmap(level_stats_bmp_w, level_stats_bmp_h);
       al_set_target_bitmap(level_stats_bitmap);
       al_clear_to_color(mColor.pc[0]);
-
 
       // draw
       draw_level_stats(level_stats_bmp_w, level_stats_bmp_h, 1, msg_type);
@@ -760,15 +963,6 @@ void mwLevel::draw_level_stats(int &w, int &h, int draw, int msg_type)
 {
    //printf("draw_level_stats draw:%d  type:%d\n", draw, msg_type);
 
-
-// // debug show all levels in order
-//    int jnk;
-//    int jnk1;
-//    for (int lev=2; lev<100; lev++)
-//       show_level_stats_row(lev, 0, 0, 1, jnk, jnk1);
-
-
-
    int x1 = 2;   // these are based on a frame width of 2
    int x2 = w-2;
    int y = 2;
@@ -782,60 +976,94 @@ void mwLevel::draw_level_stats(int &w, int &h, int draw, int msg_type)
    for (int i=0; i<20; i++)
       vline[i] = 0;
 
-   for (int i=0; i<16; i++)
-      for (int j=0; j<2; j++)
-         tally[j][i] = 0;
-
-
    int bco = 224;  // -16; // + 16 * mLoop.pct_y; // background color offset
 
-   if (msg_type == 1) // all
+   // all (called from settings)
+   if (msg_type == 1)
    {
       row_type = 1;
-      show_level_stats_area(1, x1, x2, y, draw, bco, gy, ty, max_x); // training
-      show_level_stats_main_area(x1, x2, y, draw, bco, gy, ty, max_x); // main
-      show_level_stats_area(7, x1, x2, y, draw, bco, gy, ty, max_x); // extra
-      show_level_stats_area(8, x1, x2, y, draw, bco, gy, ty, max_x); // demo
+
+//      show_level_stats_all_levels(x1, x2, y, draw, bco, gy, ty, max_x);
+
+
+      // clear grand totals
+      clear_tally_area(0);
+
+      // by default start with perfect status and go down from there to the lowest status of any area
+      overworld_area_array[0].status = 4;
+
+      // always show training
+      if (overworld_area_array[1].visible) show_level_stats_area(1, x1, x2, y, draw, bco, gy, ty, max_x);
+      add_tally_area(0, 1);
+
+
+      // only show main if any area in main is visible
+      int show_main = 0;
+      for (int area=2; area<7; area++)
+      {
+         //clear_tally_area(area);
+         if (overworld_area_array[area].visible) show_main = 1;
+      }
+      if (show_main) show_level_stats_main_area(x1, x2, y, draw, bco, gy, ty, max_x);
+
+
+      if (overworld_area_array[7].visible)
+      {
+         show_level_stats_area(7, x1, x2, y, draw, bco, gy, ty, max_x); // extra
+         add_tally_area(0, 7);
+      }
+
+      if (overworld_area_array[8].visible)
+      {
+         show_level_stats_area(8, x1, x2, y, draw, bco, gy, ty, max_x); // demo
+         add_tally_area(0, 8);
+      }
+
       show_level_stats_grand_total(x1, x2, y, draw, bco, gy, ty, max_x); // grand totals
+
+
+      // clear_tally_area(0);
+      //
+      // for (int area=1; area<7; area++)
+      //    if (overworld_area_array[area].visible)
+      //    {
+      //       show_level_stats_area(area, x1, x2, y, draw, bco, gy, ty, max_x);
+      //       add_tally_area(0, area);
+      //    }
+      // show_level_stats_grand_total(x1, x2, y, draw, bco, gy, ty, max_x); // grand totals
+
+
+      // show_level_stats_area(1, x1, x2, y, draw, bco, gy, ty, max_x); // training
+      // show_level_stats_main_area(x1, x2, y, draw, bco, gy, ty, max_x); // main
+      // show_level_stats_area(7, x1, x2, y, draw, bco, gy, ty, max_x); // extra
+      // show_level_stats_area(8, x1, x2, y, draw, bco, gy, ty, max_x); // demo
+      // show_level_stats_grand_total(x1, x2, y, draw, bco, gy, ty, max_x); // grand totals
+
    }
 
-   if (msg_type == 3) // overworld all
+
+   // overworld all areas
+   if (msg_type == 3)
    {
       row_type = 0;
-//       if (overworld_area_array[1].visible) show_level_stats_area(1, x1, x2, y, draw, bco, gy, ty, max_x); // training
-//
-//       // only show main if any area in main is visible
-//       int show_main = 0;
-//       for (int area=2; area<7; area++)
-//          if (overworld_area_array[area].visible) show_main = 1;
-//       if (show_main) show_level_stats_main_area(x1, x2, y, draw, bco, gy, ty, max_x);
-//
-// //      if (overworld_area_array[7].visible) show_level_stats_area(7, x1, x2, y, draw, bco, gy, ty, max_x); // extra
-// //      if (overworld_area_array[8].visible) show_level_stats_area(8, x1, x2, y, draw, bco, gy, ty, max_x); // demo
-//       show_level_stats_grand_total(x1, x2, y, draw, bco, gy, ty, max_x); // grand totals
 
+      // clear grand totals
+      clear_tally_area(0);
 
+      // by default start with perfect status and go down from there to the lowest status of any area
+      overworld_area_array[0].status = 4;
 
       row_type = 0;
       for (int area=1; area<7; area++)
          if (overworld_area_array[area].visible)
+         {
             show_level_stats_area(area, x1, x2, y, draw, bco, gy, ty, max_x);
-
+            add_tally_area(0, area);
+         }
       show_level_stats_grand_total(x1, x2, y, draw, bco, gy, ty, max_x); // grand totals
-
-
-
-
-
-
-
-
-
-
-
-
    }
 
+   // overworld single area
    if (msg_type > 20) // show single area
    {
       row_type = 0;

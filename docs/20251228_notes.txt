@@ -61662,9 +61662,6 @@ level is i, but now when doing a total row...
 bottom line, the level stats function is complicated, convoluted, and in dire need of a rewrite....
 
 
-
-
-
 simply...add area to parameters for 
 
 
@@ -61697,20 +61694,388 @@ added helpful messages to 21
 2026-12-09 07:09:49 commit
 
 
+I am wondering if I should separate the tallying for each area from the drawing....
+
+I would make the drawing easier and less complex...
 
 
 
+      if ((status == 2) || (status == 3)) tally[0][1]++; // complete
+      if (status == 3) tally[0][2]++; // perfect
+
+      tally[0][3]  += data[lev].times_played;
+      tally[0][11] += data[lev].times_beat;
+      tally[0][12] += data[lev].times_quit;
+      tally[0][6]  += data[lev].min_respawns;
+      tally[0][7]  += data[lev].max_enemies_killed;
+      tally[0][4]  += data[lev].tot_coins;
+      tally[0][5]  += data[lev].max_coins_collected;
+      tally[0][8]  += data[lev].time_par;
+      tally[0][9]  += data[lev].time_best;
+      tally[0][13] += data[lev].time_best_all_coins;
+      tally[0][10] += data[lev].time_total;
 
 
 
-
-
-
+I already sync these in netgame:
  
  
+struct level_data
+{
+   char level_name[24];
+
+   int area;
+   int status;
+
+   int min_respawns;
+   int max_coins_collected;
+   int tot_coins;
+   int min_enemies_left;
+   int min_enemies_left_par;
+   int max_enemies_killed;
+
+   int times_played;
+   int times_beat;
+   int times_quit;
+
+   int time_par;
+   int time_best;
+   int time_best_all_coins;
+   int time_worst;
+   int time_average;
+   int time_total;
+};
+
+
+struct overworld_area
+{
+   char name[24];
+   int color;
+   int visible;
+
+   int locked;
+
+   int x;
+   int y;
+   int w;
+   int h;
+};
+
+I don't think I want to sync even more
+
+I could add these to area:
+
+   int status;
+
+   int min_respawns;
+   int max_coins_collected;
+   int tot_coins;
+   int min_enemies_left;
+   int min_enemies_left_par;
+   int max_enemies_killed;
+
+   int times_played;
+   int times_beat;
+   int times_quit;
+
+   int time_par;
+   int time_best;
+   int time_best_all_coins;
+   int time_worst;
+   int time_average;
+   int time_total;
+
+
+did not do this...
+
+
+went through the entire function
+
+void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, int &max_x, int &y)
+
+2026-12-10 01:42:12
+
+stats - why is max kills always zero?
+error in gm info...fixed
+void mwGmInfo::findEnemyHits()
+{
+   enemiesShot = 0;
+   enemiesKilled = 0;
+
+   for (auto& gm : mGameEvent.game_events)
+   {
+      if (gm.ev == 42) enemiesKilled++;
+      if (gm.ev == 43)
+      {
+         enemiesShot++;
+         int f  = gm.frame;
 
 
 
+2026-12-10 01:56:36
+
+there are a few things that I think might never be used....
+
+never used, could remove....
+int min_enemies_left_par;
+
+
+this is used, I should make the totals show actual totals...
+   int min_enemies_left;
+
+done
+
+
+totals are not right (grand totals)
+
+
+
+
+what I am attempting to reproduce with tally is what I would have if I added
+
+   int status;
+
+   int min_respawns;
+   int max_coins_collected;
+   int tot_coins;
+   int min_enemies_left;
+   int min_enemies_left_par;
+   int max_enemies_killed;
+
+   int times_played;
+   int times_beat;
+   int times_quit;
+
+   int time_par;
+   int time_best;
+   int time_best_all_coins;
+   int time_worst;
+   int time_average;
+   int time_total;
+
+to area...
+
+I think it would be useful...
+I find I am needing to do grand totals...
+
+what if I do not sync it?
+
+what if I do?
+
+14 var x 8 areas x 4 bytes per value = 448
+
+
+mLevel.area_array           :  1600
+mLevel.data                 : 18400
+mLevel.overworld_area_array :  1040
+----------------------------:------
+total                       :137620
+
+
+fuck it, I think it should be done...
+
+
+add these to overworld_area_array:
+
+   int status; (complete, perfect or other)
+   
+   int num_levels_total;
+   int num_levels_complete;
+   int num_levels_coin_complete;
+   int num_levels_perfect;
+
+   int min_respawns;
+   int max_coins_collected;
+   int tot_coins;
+   int min_enemies_left;
+   int max_enemies_killed;
+
+   int times_played;
+   int times_beat;
+   int times_quit;
+
+   int time_par;
+   int time_best;
+   int time_best_all_coins;
+   int time_worst;
+   int time_average;
+   int time_total;
+
+
+
+
+      tally[0][0]++; // num levels
+
+      if ((status == 2) || (status == 3)) tally[0][1]++; // complete
+      if (status == 3) tally[0][2]++; // perfect
+
+      tally[0][3]  += data[lev].times_played;
+      tally[0][4]  += data[lev].tot_coins;
+      tally[0][5]  += data[lev].max_coins_collected;
+      tally[0][6]  += data[lev].min_respawns;
+      tally[0][7]  += data[lev].max_enemies_killed;
+      tally[0][8]  += data[lev].time_par;
+      tally[0][9]  += data[lev].time_best;
+      tally[0][10] += data[lev].time_total;
+      tally[0][11] += data[lev].times_beat;
+      tally[0][12] += data[lev].times_quit;
+      tally[0][13] += data[lev].time_best_all_coins;
+      tally[0][14] += data[lev].min_enemies_left;
+
+
+
+
+
+new:
+
+struct overworld_area
+{
+   char name[24];
+   int color;
+   int visible;
+
+   int locked;
+
+   int x;
+   int y;
+   int w;
+   int h;
+   
+   
+   int status; // complete, perfect or other
+   
+   int num_levels_total;
+   int num_levels_complete;
+   int num_levels_coin_complete;
+   int num_levels_perfect;
+
+   int min_respawns;
+   int max_coins_collected;
+   int tot_coins;
+   int min_enemies_left;
+   int max_enemies_killed;
+
+   int times_played;
+   int times_beat;
+   int times_quit;
+
+   int time_par;
+   int time_best;
+   int time_best_all_coins;
+   int time_worst;
+   int time_average;
+   int time_total;
+};
+
+
+
+
+
+
+Variables used for netgame state exchange
+
+mPlayer.syn                 :  2080
+mEnemy.Ei                   : 12800
+mEnemy.Ef                   :  6400
+mItem.item                  : 32000
+mItem.itemf                 :  8000
+mLift.cur                   :  3840
+mLevel.l                    : 40000
+mShot.p                     :  1200
+mShot.e                     :  1200
+mTriggerEvent.event         :  4000
+mGameState                  :    60
+mMessageTextA               :  5000
+mLevel.area_array           :  1600
+mLevel.data                 : 18400
+mLevel.overworld_area_array :  1040
+----------------------------:------
+total                       :137620
+
+
+Variables used for netgame state exchange
+
+mPlayer.syn                 :  2080
+mEnemy.Ei                   : 12800
+mEnemy.Ef                   :  6400
+mItem.item                  : 32000
+mItem.itemf                 :  8000
+mLift.cur                   :  3840
+mLevel.l                    : 40000
+mShot.p                     :  1200
+mShot.e                     :  1200
+mTriggerEvent.event         :  4000
+mGameState                  :    60
+mMessageTextA               :  5000
+mLevel.area_array           :  1600
+mLevel.data                 : 17600
+mLevel.overworld_area_array :  2560
+----------------------------:------
+total                       :138340
+
+Variables used to send info to remote
+
+//#define STATE_SIZE 137620
+#define STATE_SIZE 138340
+
+test netgame...good
+
+now, how to use...
+
+reserve area 0 for grand totals
+
+make a function to do stats for an area
+
+
+erase tally stats for area
+iterate all levels
+test if level in area
+add to tallies
+
+
+
+
+
+
+
+
+should I add another status: all coins?
+I kind of have already
+
+make it official and renumber it
+
+
+done...
+
+where else do I use that, set that??
+
+
+I think I am getting somewhere...I have implemented the 4 status states:
+
+   const char* level_status_text[5]  = { "Locked", "Ready", "Complete", "All Coins", "Perfect" };
+   int         level_status_color[5] = {       10,      13,         12,        11,          8, };
+
+
+use 10 for main area
+
+
+actually when I show all levels in stats I could do them in order....
+
+what if I make a dummy area that contains all levels in order? no
+
+I have them all shown on stats page...no area
+
+2026-12-10 06:54:44
+
+it is looking good
+
+can I get the main section to work? yes...
+
+can I lose the totals on escape? maybe...
+
+2026-12-10 07:36:34
+
+commit and go
 
 
 

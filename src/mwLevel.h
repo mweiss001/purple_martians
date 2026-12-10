@@ -20,7 +20,6 @@ struct level_data
    int max_coins_collected;
    int tot_coins;
    int min_enemies_left;
-   int min_enemies_left_par;
    int max_enemies_killed;
 
    int times_played;
@@ -48,6 +47,43 @@ struct overworld_area
    int y;
    int w;
    int h;
+
+
+   int status; // complete, perfect or other
+
+   int num_levels_total;
+   int num_levels_complete;
+   int num_levels_coin_complete;
+   int num_levels_perfect;
+
+   int min_respawns;
+   int max_coins_collected;
+   int tot_coins;
+   int min_enemies_left;
+   int max_enemies_killed;
+
+   int times_played;
+   int times_beat;
+   int times_quit;
+
+   int time_par;
+   int time_best;
+   int time_best_all_coins;
+   int time_worst;
+   int time_average;
+   int time_total;
+
+
+
+
+
+
+
+
+
+
+
+
 };
 
 
@@ -184,7 +220,8 @@ class mwLevel
 
    int vline[20] = { 0 };
    int vli = 0;
-   int tally[2][16] = { 0 };
+
+//   int tally[2][16] = { 0 };
 
    int row_type = 0;
 
@@ -203,7 +240,20 @@ class mwLevel
    void show_level_stats_totals(                    int x1, int x2, int  gy, int  ty, int& max_x, int& y, int draw, int area, int col);
 
 
+   void show_level_stats_all_levels(int x1, int x2, int &y, int draw, int bco, int &gy, int &ty, int &max_x);
+
+
+
    void show_level_stats_row(    int area,          int i, int x1, int x2, int draw, int &max_x, int &y);
+
+
+   void clear_tally_area(int area);
+   void tally_area(int area);
+   void add_tally_area(int area1, int area2);
+
+
+   void tally_level(int area, int level);
+
 
 
    int get_total_purple_coins(int level);
@@ -233,8 +283,8 @@ class mwLevel
    struct level_data data[PM_MAX_LEVEL_NUM];
    struct overworld_area overworld_area_array[20];
 
-   const char* level_status_text[4]  = { "Locked", "Ready", "Complete", "Perfect" };
-   int         level_status_color[4] = {       10,      13,         12,        8  };
+   const char* level_status_text[5]  = { "Locked", "Ready", "Complete", "All Coins", "Perfect" };
+   int         level_status_color[5] = {       10,      13,         12,        11,          8, };
 
 
    void reset_level_data();
