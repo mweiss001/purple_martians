@@ -62083,6 +62083,30 @@ a few more minor refinents
 
 
 
+fix level stats...give it a very thorough refactor
+
+what is left in level stats?
+what to show...done
+
+make the width of the name field change with adding level numbers or not...done
+
+add checkbox for print to console..done
+
+no purple for par column..done
+
+purple for best time all coins total..done
+
+change unlock all levels to unlock all areas..done
+
+move play all and gdt to debug...done
+
+
+2026-12-11 16:20:34
+
+level stats is done....
+
+
+
 
 
 

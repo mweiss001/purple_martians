@@ -1426,25 +1426,20 @@ void mwSettings::page_stats()
    int bts = 16;
 
 
-   mWidget.mButton(0, xa+4, xa+104,   1, ya, bts-2,    1, 2, 0, 1,   12, 0, 15, 0, 0, "Level Order",   0);
-
-   mWidget.mButton(0, xb-104, xb-4,   1, ya, bts-2,    1, 2, 0, 1,   12, 0, 15, 0, 0, "Area Order",   0);
-
+   // hover buttons
+   mWidget.mButton(0, xa+4, xa+104,     1, ya, bts-2,    1, 2, 0, 1,   12, 0, 15, 0, 0, "Level Order",   0);
+   mWidget.mButton(0, xb-104, xb-4,     1, ya, bts-2,    1, 2, 0, 1,   12, 0, 15, 0, 0, "Area Order",   0);
    mWidget.mButton(0, xa+120, xb-120,   1, ya, bts-2,    1, 2, 0, 1,   12, 0, 15, 0, 0, "Show All Stats",   0);
-
    if ((mInput.mouse_x > xa+4) && (mInput.mouse_x < xa+104) && (mInput.mouse_y > ya) && (mInput.mouse_y < ya + bts))
    {
       ya+=line_spacing+8;
       mLevel.show_level_stats(cfp_txc, ya, 3);
    }
-
    else if ((mInput.mouse_x > xb-104) && (mInput.mouse_x < xb-4) && (mInput.mouse_y > ya) && (mInput.mouse_y < ya + bts))
    {
       ya+=line_spacing+8;
       mLevel.show_level_stats(cfp_txc, ya, 2);
    }
-
-
    else if ((mInput.mouse_x > xa+120) && (mInput.mouse_x < xb-120) && (mInput.mouse_y > ya) && (mInput.mouse_y < ya + bts))
    {
       ya+=line_spacing+8;
@@ -1454,28 +1449,24 @@ void mwSettings::page_stats()
    {
       ya+=bts+4;
       if (mWidget.mCheckBox(5, xc, 10, 1, ya, bts, 0, mLevel.level_stats_show_level_number, "Show level numbers with names", 15, 15, 0)) mLevel.level_stats_bmp_msg_type = 0;
+      ya +=12;
+
+
+      mWidget.mCheckBox(5, xc, 10, 1, ya, bts, 0, mLevel.level_stats_print_to_console, "Print level stats to console ", 15, 15, 0);
       ya +=8;
+
       ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
 
       if (show_advanced)
       {
          al_set_target_backbuffer(mDisplay.display);
 
-         if (mWidget.mButton(5, cfp_txc, 80,   ya, bts,    1, 2, 0, 1,   8, 0, 15, 0, 0, "Unlock all levels",   0)) mLevel.unlock_all_levels_and_areas();
+         if (mWidget.mButton(5, cfp_txc, 80,   ya, bts,    1, 2, 0, 1,   8, 0, 15, 0, 0, "Unlock all areas",   0)) mLevel.unlock_all_levels_and_areas();
          ya +=8;
-         al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "All areas and levels will be unlocked."); ya +=8;
+         al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "All areas will be unlocked."); ya +=8;
          ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
 
 
-         if (mWidget.mButton(5, cfp_txc, 80,   ya, bts,    1, 2, 0, 1,   fc, 0, 15, 0, 0, "Play all",   0)) mDemoMode.play_all_demos_and_save_stats(cfp_txc, ya);
-         ya +=8;
-         al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "Play all demo levels and set stats."); ya +=8;
-         ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
-
-
-         if (mWidget.mButton(5, cfp_txc, 80,   ya, bts,    1, 2, 0, 1,   fc, 0, tc, 0, 0, "GDT",   0)) mDemoRecord.gdt();
-         ya +=8;
-         ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
 
          if (mWidget.mButton(5, cfp_txc, 80,   ya, bts,    1, 2, 0, 1,   10, 0, 15, 0, 0, "Reset all level data",   0)) mLevel.reset_level_data();
          ya +=8;
@@ -1483,6 +1474,25 @@ void mwSettings::page_stats()
          al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "All achievements will be reset.");      ya +=16;
          al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "All areas and levels will be locked."); ya +=8;
          ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
+
+         if (show_debug)
+         {
+            if (mWidget.mButton(5, cfp_txc, 80,   ya, bts,    1, 2, 0, 1,   11, 0, 15, 0, 0, "Play all",   0)) mDemoMode.play_all_demos_and_save_stats(cfp_txc, ya);
+            ya +=8;
+            al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "Play all demo levels and set stats."); ya +=16;
+            al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "This is used as a set of tests to see if"); ya +=16;
+            al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "changes broke the existing set of demos."); ya +=16;
+            al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "Only used for debugging."); ya +=8;
+            ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
+
+            if (mWidget.mButton(5, cfp_txc, 80,   ya, bts,    1, 2, 0, 1,   fc, 0, tc, 0, 0, "Global Demo Tool",   0)) mDemoRecord.gdt();
+            ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
+
+
+         }
+
+
+
       }
    }
 }

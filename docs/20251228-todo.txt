@@ -4,7 +4,6 @@
 BUGS!!
 ------------------------------------------------------------------------------
 
-
 sometimes visual level select does not have icons loaded
 
 
@@ -19,13 +18,10 @@ TO DO
 ------------------------------------------------------------------------------
 
 
-fix level stats...give it a very thorough refactor
-turn off the extra printing in stats
 
+now that I have another status (all coins) and a new color for that, the gate does not have a corresponding color
 
-
-
-
+show status in gate pages
 
 
 
@@ -37,12 +33,17 @@ can linux have desktop launcher icon?
 can linux run saved files with associations like windows
 
 
-
-
-
-
-
 test the netgame and server stuff
+
+renable the limits for unlocking areas
+
+
+do something about enable server send demo to client
+disable or something...really not needed anymore...or is it?
+test it and look into it...
+
+
+
 
 
 
@@ -59,15 +60,17 @@ Now I can have a stationary object that can be moved, but as soon as I let go of
 This could be the start of a cool level idea where I need to keep lifting doors!!
 
 
-
 work on level 61 multiplayer bomb toss
 tested with zaiden...
 notes...
 make mines tossable
-
 also level 60 bomb toss
-
 then make demos for both
+
+take these out of extra area, make them stand alone levels
+does not work, If they are not in an area they will not show in overworld
+
+
 
 
 

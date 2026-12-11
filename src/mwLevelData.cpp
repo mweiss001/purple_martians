@@ -28,12 +28,12 @@ void mwLevel::add_play_data_record(int lev, int type)
    //printf("void mwLevel::add_play_data_record(lev:%d, type:%d))\n", lev, type);
 
    if (mNetgame.ima_client) return; // clients do not save locally
+   if (lev == 1) return;            // never save for overworld
 
    int save_flag = 1;
    if (mPlayer.syn[mPlayer.active_local_player].control_method == PM_PLAYER_CONTROL_METHOD_DEMO_MODE) save_flag = 0; // if running demo mode, don't save data
    if (mLevel.skc_trigger_demo_cheat) save_flag = 1;                        // in cheat mode save data
    if (mDemoMode.demo_debug_running_demo_saves_level_data) save_flag = 1;   // or if this is option is set
-   if (lev == 1) save_flag = 0;                                             // never save data for overworld
    if (save_flag)
    {
       mLevel.skc_trigger_demo_cheat = 0;
@@ -44,17 +44,17 @@ void mwLevel::add_play_data_record(int lev, int type)
          int coins = 0;
          int time = data[lev].time_par;
 
-         if (type == 2)
+         if (type == 2) // complete
          {
             time += 1200;
             coins = 0;
          }
-         if (type == 3)
+         if (type == 3) // coin complete
          {
             time += 1200;
             coins = data[lev].tot_coins;
          }
-         if (type == 4)
+         if (type == 4) // perfect
          {
             time = data[lev].time_par - 1;
             coins = data[lev].tot_coins;
@@ -63,15 +63,14 @@ void mwLevel::add_play_data_record(int lev, int type)
 
          //printf("sql:%s \n", sql);
          mSql.execute_sql(sql, mSql.db_play_data);
-         mLevel.calc_level_stats(lev);
       }
       else
       {
          mGmInfo.calc();
          mGmInfo.add();
-         mLevel.calc_level_stats(mLevel.play_level);
       }
 
+      mLevel.calc_level_stats(lev);
       check_achievements();
       save_data();
       level_stats_bmp_msg_type = 0;
@@ -341,10 +340,7 @@ void mwLevel::create_msg_helper(int sx, int sy, int mx, int my, int mw, int mh, 
    mItem.item[i][9] = mh;
    mItem.item[i][12] = 2; // display time
    mMiscFnx.set_int_3216(mItem.item[i][13], 15, mcol); // set text and frame colors
-//   strcpy(mItem.pmsgtext[i], msg);
-
    mItem.mMessageText.set_text(i, msg);
-
 }
 
 
@@ -400,11 +396,7 @@ void mwLevel::create_msg_helper_trigger(int tx, int ty, int tw, int th, int tcol
 
    mItem.item[i][12] = 2; // display time
    mMiscFnx.set_int_3216(mItem.item[i][13], 15, mcol); // set text and frame colors
-
-//   strcpy(mItem.pmsgtext[i], msg);
-
    mItem.mMessageText.set_text(i, msg);
-
 }
 
 
@@ -834,13 +826,13 @@ void mwLevel::fill_overworld_area_array()
    // load base overworld level
    load_level_by_number(PM_OVERWORLD_BASE_LEVEL, 1, 0);
 
-   overworld_area_array_add(1, "Surface",     11,   1, 0,    0,  0,   100,  12);
+   overworld_area_array_add(1, "Surface",     9,    1, 0,    0,  0,   100,  12);
    overworld_area_array_add(2, "Outskirts",   13,   0, 0,    0,  12,  100,  10);
    overworld_area_array_add(3, "Suburbs",      6,   0, 0,    0,  22,  100,  10);
    overworld_area_array_add(4, "Downtown",     7,   0, 0,    0,  32,  100,  10);
    overworld_area_array_add(5, "Dungeon",      8,   0, 0,    0,  42,  100,  10);
    overworld_area_array_add(6, "Escape",      10,   0, 1,   34,  52,   32,  12);
-   overworld_area_array_add(7, "Extra",        9,   0, 0,    2,  67,   39,  23);
+   overworld_area_array_add(7, "Extra",       11,   0, 0,    2,  67,   39,  23);
    overworld_area_array_add(8, "Dev Demo",     8,   0, 0,    0,  90,  100,  10);
 
 
@@ -866,100 +858,100 @@ void mwLevel::data_helper(int i, int time_par, const char *name)
 
 void mwLevel::set_level_names_and_par_time()
 {
-   data_helper(1,   0,     "Overworld Map");
+   data_helper(  1,      0,   "Overworld Map");
+   data_helper(  2,   4800,   "Switch Nest");         // 2:00 demo 1:35
+   data_helper(  3,   1400,   "Blue Key Fall");       // 0:35 demo 0:27.9
+   data_helper(  4,   7200,   "Switch Puzzle");       // 3:00 demo 2:20
+   data_helper(  5,   6400,   "Kill Kill Kill");      // 2:40 demo 2:18
+   data_helper(  6,   9600,   "Breakable");           // 4:00 demo 2:58
+   data_helper(  7,   2400,   "Its a Trap");          // 1:00 demo 0:46.5
+   data_helper(  8,   8400,   "Switch Pit");          // 3:30 demo 2:52
+   data_helper(  9,   3200,   "Bomb Run");            // 1:20 demo 0:55.7
+   data_helper( 10,   9600,   "The Dead Zone");       // 4:00 demo 3:15
+   data_helper( 11,  14400,   "Good and Evil");       // 6:00 demo 4:45
+   data_helper( 12,  16800,   "Bucket of Bad");       // 7:00 demo 6:10
+   data_helper( 13,  14400,   "Falling Arrows");      // 6:00 demo 4:41
+   data_helper( 14,    600,   "Block Puzzle");        // 0:15 demo 0:08.8
+   data_helper( 15,   1800,   "Smash");               // 0:45 demo 0:34.1
+   data_helper( 16,  14400,   "Big Apple");           // 6:00 demo 4:01
+   data_helper( 17,  16800,   "Little Rocket");       // 7:00 demo 5:08
+   data_helper( 18,  12000,   "Incinerator");         // 5:00 demo 4:04
+   data_helper( 19,  16800,   "Crazy Like a Fox");    // 7:00 demo 5.24
+   data_helper( 20,   7200,   "Strange Things");      // 3:00 demo 2:22
+   data_helper( 21,   9600,   "Long One");            // 4:00 demo 3:22
+   data_helper( 22,   4800,   "Rocket Stew");         // 2:00 demo 1:28
+   data_helper( 23,  19200,   "Amazing");             // 8:00 demo 5:58
+   data_helper( 24,   7200,   "Wendy");               // 3:00 demo 2:26
+   data_helper( 25,  10400,   "Psycho Killer");       // 4:20 demo 4:00
+   data_helper( 26,   4800,   "Long Fall");           // 2:00 demo 1:06
+   data_helper( 27,   9600,   "Too Many Lifts");      // 4:00 demo 2:59
+   data_helper( 28,   3600,   "Nowhere to Stand");    // 1:30 demo 0:49.2
+   data_helper( 29,  13200,   "Brain Trust");         // 5:30 demo 3:58
+   data_helper( 30,   7200,   "Coral Cave");          // 3:00 demo 2:30
+   data_helper( 31,  19200,   "Beginnings");          // 8:00 demo 6:03
+   data_helper( 32,   9600,   "Silver Cake");         // 4:00 demo 3:19
+   data_helper( 33,   6000,   "Kates Gate");          // 2:30 demo 2:06
+   data_helper( 34,   3600,   "Crush");               // 1:30 demo 1:04
+   data_helper( 35,  12000,   "Bomb Toss");           // 5:00 demo 3:36
+   data_helper( 37,   6000,   "Cannon Bees");         // 2:30 demo 2:21
+   data_helper( 36,   4800,   "Spike Cave");          // 2:00 demo 1:38
+   data_helper( 38,   3200,   "Come Over");           // 1:20 demo 1:06
+   data_helper( 39,   9600,   "Ender");               // 4:00 demo 3:27
+   data_helper( 64,  12000,   "Escape Rocket!");      // 5:00 demo 4:38
 
-   data_helper(2,   4800,  "Switch Nest");         // 2:00 demo 1:35
-   data_helper(3,   1400,  "Blue Key Fall");       // 0:35 demo 0:27.9
-   data_helper(4,   7200,  "Switch Puzzle");       // 3:00 demo 2:20
-   data_helper(5,   6400,  "Kill Kill Kill");      // 2:40 demo 2:18
-   data_helper(6,   9600,  "Breakable");           // 4:00 demo 2:58
-   data_helper(7,   2400,  "Its a Trap");          // 1:00 demo 0:46.5
-   data_helper(8,   8400,  "Switch Pit");          // 3:30 demo 2:52
-   data_helper(9,   3200,  "Bomb Run");            // 1:20 demo 0:55.7
-   data_helper(10,  9600,  "The Dead Zone");       // 4:00 demo 3:15
-   data_helper(11,  14400, "Good and Evil");       // 6:00 demo 4:45
-   data_helper(12,  16800, "Bucket of Bad");       // 7:00 demo 6:10
-   data_helper(13,  14400, "Falling Arrows");      // 6:00 demo 4:41
-   data_helper(14,  600,   "Block Puzzle");        // 0:15 demo 0:08.8
-   data_helper(15,  1800,  "Smash");               // 0:45 demo 0:34.1
-   data_helper(16,  14400, "Big Apple");           // 6:00 demo 4:01
-   data_helper(17,  16800, "Little Rocket");       // 7:00 demo 5:08
-   data_helper(18,  12000, "Incinerator");         // 5:00 demo 4:04
-   data_helper(19,  16800, "Crazy Like a Fox");    // 7:00 demo 5.24
-   data_helper(20,  7200,  "Strange Things");      // 3:00 demo 2:22
-   data_helper(21,  9600,  "Long One");            // 4:00 demo 3:22
-   data_helper(22,  4800,  "Rocket Stew");         // 2:00 demo 1:28
-   data_helper(23,  19200, "Amazing");             // 8:00 demo 5:58
-   data_helper(24,  7200,  "Wendy");               // 3:00 demo 2:26
-   data_helper(25,  10400, "Psycho Killer");       // 4:20 demo 4:00
-   data_helper(26,  4800,  "Long Fall");           // 2:00 demo 1:06
-   data_helper(27,  9600,  "Too Many Lifts");      // 4:00 demo 2:59
-   data_helper(28,  3600,  "Nowhere to Stand");    // 1:30 demo 0:49.2
-   data_helper(29,  13200, "Brain Trust");         // 5:30 demo 3:58
-   data_helper(30,  7200,  "Coral Cave");          // 3:00 demo 2:30
-   data_helper(31,  19200, "Beginnings");          // 8:00 demo 6:03
-   data_helper(32,  9600,  "Silver Cake");         // 4:00 demo 3:19
-   data_helper(33,  6000,  "Kates Gate");          // 2:30 demo 2:06
-   data_helper(34,  3600,  "Crush");               // 1:30 demo 1:04
-   data_helper(35,  12000, "Bomb Toss");           // 5:00 demo 3:36
-   data_helper(37,  6000,  "Cannon Bees");         // 2:30 demo 2:21
-   data_helper(36,  4800,  "Spike Cave");          // 2:00 demo 1:38
-   data_helper(38,  3200,  "Come Over");           // 1:20 demo 1:06
-   data_helper(39,  9600,  "Ender");               // 4:00 demo 3:27
 
+   // ---------------------------------------
+   // Extra Levels
+   // ---------------------------------------
+   data_helper( 70,   4000,   "Gauntlet");            // 1:40 demo 1:38
+   data_helper( 71,   4200,   "Edward");              // 1:45 demo 1:05
+   data_helper( 72,  16800,   "Cloner Chain");        // 7:00 demo 6:14
+   data_helper( 73,   4800,   "Cathedral");           // 2:00 demo 1:45
+   data_helper( 74,   1800,   "Chimney of Death");    // 0:45 demo 0:28.6
+   data_helper( 75,   2400,   "Bucket List");         // 1:00 demo 0:38.8
+   data_helper( 76,   2400,   "Begin Again");         // 1:00 demo 0:27.1
+   data_helper( 77,   2400,   "Mayhem");              // 1:00 demo 0:41.8
+   data_helper( 78,   9600,   "Rocket Square");       // 4:00 demo 2:37
+   data_helper( 79,   1600,   "Welcome");             // 0:40 demo 0:30.2
+   data_helper( 80,   3600,   "Boules");              // 1:30 demo 1:07
+   data_helper( 81,   8400,   "Lifts With Names");    // 3:30 demo 2:59
+   data_helper( 82,   2400,   "Old Training");        // 1:00 demo 0:31.9
+   data_helper( 83,   7200,   "Ancient Ruins");       // 3:00 demo 1:59
+   data_helper( 84,   9600,   "Zaiden");              // 4:00 demo 2:44
+   data_helper( 85,   7200,   "Valentine");           // 3:00 demo 2:43
 
-
-   data_helper(64,  12000, "Escape Rocket!");      // 5:00 demo 4:38
-
-   data_helper(70,  4000,  "Gauntlet");            // 1:40 demo 1:38
-   data_helper(71,  4200,  "Edward");              // 1:45 demo 1:05
-   data_helper(72,  16800, "Cloner Chain");        // 7:00 demo 6:14
-   data_helper(73,  4800,  "Cathedral");           // 2:00 demo 1:45
-   data_helper(74,  1800,  "Chimney of Death");    // 0:45 demo 0:28.6
-   data_helper(75,  2400,  "Bucket List");         // 1:00 demo 0:38.8
-   data_helper(76,  2400,  "Begin Again");         // 1:00 demo 0:27.1
-   data_helper(77,  2400,  "Mayhem");              // 1:00 demo 0:41.8
-   data_helper(78,  9600,  "Rocket Square");       // 4:00 demo 2:37
-   data_helper(79,  1600,  "Welcome");             // 0:40 demo 0:30.2
-   data_helper(80,  3600,  "Boules");              // 1:30 demo 1:07
-   data_helper(81,  8400,  "Lifts With Names");    // 3:30 demo 2:59
-   data_helper(82,  2400,  "Old Training Level");  // 1:00 demo 0:31.9
-   data_helper(83,  7200,  "Ancient Ruins");       // 3:00 demo 1:59
-   data_helper(84,  9600,  "Zaiden");              // 4:00 demo 2:44
-   data_helper(85,  7200,  "Valentine");           // 3:00 demo 2:43
-
-   data_helper(95,  2400,  "Bomb Toss");           // 2:00 demo not done
-   data_helper(96,  2400,  "Bomb Toss 2");         // 2:00 demo not done
+   data_helper( 95,   2400,   "Bomb Toss");           // 2:00 demo not done
+   data_helper( 96,   2400,   "Bomb Toss 2");         // 2:00 demo not done
 
    // ---------------------------------------
    // Training Levels
    // ---------------------------------------
-   data_helper(101,  1200,  "Training Level 1");    // 0:30 demo 0:21.2
-   data_helper(102,  4800,  "Training Level 2");    // 2:00 demo 0:53.4
-   data_helper(103,  8400,  "Training Level 3");    // 3:30 demo 2:12
-   data_helper(104,  6000,  "Training Level 4");    // 2:30 demo 1:14
-   data_helper(105,  3600,  "Training Level 5");    // 1:30 demo 0:52.8
-   data_helper(106,  6000,  "Bomb Intro");          // 2:30 demo 1:35
-   data_helper(107,  800,   "Sacrifice");           // 0:20 demo 0:13.3
-   data_helper(108,  1000,  "One Cannon");          // 0:25 demo 0:21.9
+   data_helper(101,   1200,   "Training 1");          // 0:30 demo 0:21.2
+   data_helper(102,   4800,   "Training 2");          // 2:00 demo 0:53.4
+   data_helper(103,   8400,   "Training 3");          // 3:30 demo 2:12
+   data_helper(104,   6000,   "Training 4");          // 2:30 demo 1:14
+   data_helper(105,   3600,   "Training 5");          // 1:30 demo 0:52.8
+   data_helper(106,   6000,   "Bomb Intro");          // 2:30 demo 1:35
+   data_helper(107,    800,   "Sacrifice");           // 0:20 demo 0:13.3
+   data_helper(108,   1000,   "One Cannon");          // 0:25 demo 0:21.9
 
    // ---------------------------------------
    // Dev Demo Levels
    // ---------------------------------------
-   data_helper(120,  4800,  "Doors");                // 2:00 demo 1:48
-   data_helper(121,  3600,  "Triggers and Timers");  // 1:30 demo 1:26
-   data_helper(122,  2400,  "Alter Tiles");          // 1:00 demo 0:28.4
-   data_helper(123,  3600,  "Damage Area");          // 1:30 demo 1:24
-   data_helper(124,  2400,  "Orbs");                 // 1:00 demo 0:51.8
-   data_helper(125,  4800,  "Archwagons");           // 2:00 demo 1:51
-   data_helper(126,  800,   "Trakbots");             // 0:20 demo 0:18.9
-   data_helper(127,  3600,  "Bouncers and Cannons"); // 1:30 demo 1:11
-   data_helper(128,  1800,  "Cloners");              // 0:45 demo 0:35.8
-   data_helper(129,  1800,  "Vinepods");             // 0:45 demo 0:37.7
-   data_helper(130,  3600,  "Blokwalks");            // 1:30 demo 0:36.4
-   data_helper(131,  600,   "Flappers");             // 0:15 demo 0:03.9
-   data_helper(132,  3600,  "Jumpworms");            // 1:30 demo 1:18
-   data_helper(133,  3600,  "Lifts");                // 1:30 demo 1:11
+   data_helper(120,   4800,   "Doors");                // 2:00 demo 1:48
+   data_helper(121,   3600,   "Triggers Timers");      // 1:30 demo 1:26
+   data_helper(122,   2400,   "Alter Tiles");          // 1:00 demo 0:28.4
+   data_helper(123,   3600,   "Damage Area");          // 1:30 demo 1:24
+   data_helper(124,   2400,   "Orbs");                 // 1:00 demo 0:51.8
+   data_helper(125,   4800,   "Archwagons");           // 2:00 demo 1:51
+   data_helper(126,    800,   "Trakbots");             // 0:20 demo 0:18.9
+   data_helper(127,   3600,   "Bouncers Cannons");     // 1:30 demo 1:11
+   data_helper(128,   1800,   "Cloners");              // 0:45 demo 0:35.8
+   data_helper(129,   1800,   "Vinepods");             // 0:45 demo 0:37.7
+   data_helper(130,   3600,   "Blokwalks");            // 1:30 demo 0:36.4
+   data_helper(131,    600,   "Flappers");             // 0:15 demo 0:03.9
+   data_helper(132,   3600,   "Jumpworms");            // 1:30 demo 1:18
+   data_helper(133,   3600,   "Lifts");                // 1:30 demo 1:11
 }
 
 
@@ -1077,9 +1069,9 @@ int mwLevel::get_total_purple_coins(int level)
 
 void mwLevel::unlock_all_levels_and_areas()
 {
-   // only change levels that were locked to start with
-   for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
-      if (data[i].status < 1) data[i].status = 1;
+   // // only change levels that were locked to start with
+   // for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
+   //    if (data[i].status < 1) data[i].status = 1;
 
    // make all areas visible and unlocked
    for (int i=1; i<9; i++)

@@ -217,14 +217,14 @@ class mwLevel
    int level_stats_bmp_h;
    int level_stats_show_level_number = 0;
 
+   int level_stats_print_to_console = 0;
+
+
 
    int vline[20] = { 0 };
    int vli = 0;
 
-//   int tally[2][16] = { 0 };
-
    int row_type = 0;
-
 
    void show_level_stats(int x1, int y1, int msg_type);
    void draw_level_stats(int &w, int &h, int draw, int msg_type);
@@ -284,7 +284,7 @@ class mwLevel
    struct overworld_area overworld_area_array[20];
 
    const char* level_status_text[5]  = { "Locked", "Ready", "Complete", "All Coins", "Perfect" };
-   int         level_status_color[5] = {       10,      13,         12,        11,          8, };
+   int         level_status_color[5] = {       10,      13,         12,           1,         8 };
 
 
    void reset_level_data();

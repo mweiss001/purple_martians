@@ -128,7 +128,11 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
    vli = 0;
 
    // print to console
-   bool print = 0;
+   // bool print = 0;
+   //
+   // int level_stats_print_to_console = 0;
+
+
    bool print_level_name = 0;
    bool print_level_status = 0;
    bool print_purple_coins = 0;
@@ -146,7 +150,7 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
    bool print_times_quit = 0;
    bool print_time_played_frames = 0;
 
-   if (print)
+   if (level_stats_print_to_console)
    {
       print_level_name = 1;
       print_level_status = 1;
@@ -166,9 +170,6 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
       print_time_played_frames = 1;
    }
 
-
-
-
    bool show_level_name = 1;
    bool show_level_status = 1;
    bool show_purple_coins = 1;
@@ -183,10 +184,16 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
    bool show_average_time = 0;
    bool show_times_beat = 0;
    bool show_times_quit = 0;
-   bool show_enemies_left = 1;
+   bool show_enemies_left = 0;
 
    if (row_type == 1) // all columns
    {
+      show_level_name = 1;
+      show_level_status = 1;
+      show_purple_coins = 1;
+      show_best_time = 1;
+      show_coin_time = 1;
+      show_par_time = 1;
       show_min_deaths = 1;
       show_max_kills = 1;
       show_times_played = 1;
@@ -195,6 +202,7 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
       show_average_time = 1;
       show_times_beat = 1;
       show_times_quit = 1;
+      show_enemies_left = 1;
    }
 
 
@@ -237,20 +245,29 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
 
    if (show_level_name)
    {
-      width = 20*8;
-      print_width = 24;
+      width = 16*8;
+      print_width = 20;
+
+      if (level_stats_show_level_number)
+      {
+         width += 4*8;
+         print_width += 4;
+      }
+
+
+
       if (draw)
       {
          if (header)
          {
-            if (print) printf("-------------------------------------------------------------\n");
+            if (level_stats_print_to_console) printf("-------------------------------------------------------------\n");
             strcpy(msg, "Level");
          }
 
          else if (total) strcpy(msg, "Totals");
          else if (lev > 0)
          {
-            if (level_stats_show_level_number) sprintf(msg, "%2d %s", lev, data[lev].level_name); // prepend level number
+            if (level_stats_show_level_number) sprintf(msg, "%3d %s", lev, data[lev].level_name); // prepend level number
             else                               sprintf(msg, "%s",          data[lev].level_name); // just level name
          }
          al_draw_text( mFont.pr8, mColor.pc[15], x, y+y_offset,   0, msg);
@@ -372,6 +389,7 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
          {
             if (total)
             {
+               if (overworld_area_array[area].time_best_all_coins < overworld_area_array[area].time_par) col = 8;
                // in order for 'best time all coins' to have any meaning, all coins in the area must be collected
                if (overworld_area_array[area].status > 2) sprintf(msg, "%s", mMiscFnx.chrms(overworld_area_array[area].time_best_all_coins, msg));
                else strcpy(msg, "n/a");
@@ -424,6 +442,7 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
    {
       width = 7 * 8;
       print_width = 9;
+      col = 15;
       if (draw)
       {
          if (header)
@@ -658,7 +677,7 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
       x += width+8;
       vline[vli++] = x-4;
    }
-   if (draw && print) printf("\n");
+   if (draw && level_stats_print_to_console) printf("\n");
 
 
    if (x > max_x) max_x = x; // max line length
