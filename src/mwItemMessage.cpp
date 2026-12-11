@@ -239,7 +239,7 @@ void mwItem::draw_message(int i, int custom, int xpos_c, int ypos, int cursor_po
    int show_stats_msg = 0;
    if (!custom)
    {
-      if (!strncmp(pt, "Level Statistics Overworld All",   30)) show_stats_msg = 3;
+      if (!strncmp(pt, "Level Statistics Overworld All",   30)) show_stats_msg = 10;
       if (!strncmp(pt, "Level Statistics Area:1",          23)) show_stats_msg = 21;
       if (!strncmp(pt, "Level Statistics Area:2",          23)) show_stats_msg = 22;
       if (!strncmp(pt, "Level Statistics Area:3",          23)) show_stats_msg = 23;

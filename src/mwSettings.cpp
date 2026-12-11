@@ -1425,8 +1425,27 @@ void mwSettings::page_stats()
    int ya = cfp_y1 + 10;
    int bts = 16;
 
-   mWidget.mButton(0, xa+100, xb-100,   1, ya, bts-2,    1, 2, 0, 1,   12, 0, 15, 0, 0, "Show All Stats",   0);
-   if ((mInput.mouse_x > xa+100) && (mInput.mouse_x < xb-100) && (mInput.mouse_y > ya) && (mInput.mouse_y < ya + bts))
+
+   mWidget.mButton(0, xa+4, xa+104,   1, ya, bts-2,    1, 2, 0, 1,   12, 0, 15, 0, 0, "Level Order",   0);
+
+   mWidget.mButton(0, xb-104, xb-4,   1, ya, bts-2,    1, 2, 0, 1,   12, 0, 15, 0, 0, "Area Order",   0);
+
+   mWidget.mButton(0, xa+120, xb-120,   1, ya, bts-2,    1, 2, 0, 1,   12, 0, 15, 0, 0, "Show All Stats",   0);
+
+   if ((mInput.mouse_x > xa+4) && (mInput.mouse_x < xa+104) && (mInput.mouse_y > ya) && (mInput.mouse_y < ya + bts))
+   {
+      ya+=line_spacing+8;
+      mLevel.show_level_stats(cfp_txc, ya, 3);
+   }
+
+   else if ((mInput.mouse_x > xb-104) && (mInput.mouse_x < xb-4) && (mInput.mouse_y > ya) && (mInput.mouse_y < ya + bts))
+   {
+      ya+=line_spacing+8;
+      mLevel.show_level_stats(cfp_txc, ya, 2);
+   }
+
+
+   else if ((mInput.mouse_x > xa+120) && (mInput.mouse_x < xb-120) && (mInput.mouse_y > ya) && (mInput.mouse_y < ya + bts))
    {
       ya+=line_spacing+8;
       mLevel.show_level_stats(cfp_txc, ya, 1);

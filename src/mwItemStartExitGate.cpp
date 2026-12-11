@@ -12,6 +12,7 @@
 #include "mwDemoMode.h"
 #include "mwScreen.h"
 #include "mwGameState.h"
+#include "mwInput.h"
 #include "mwLevelIcons.h"
 #include "mwNetgame.h"
 #include "mwTriggerEvent.h"
@@ -269,13 +270,26 @@ void mwItem::proc_gate_collision(int p, int i)
       if (p == 0) mConfig.save_config(PM_CFG_SAVE_OVERWORLD_GATE_LAST_TOUCHED); // clients do not save to config
    }
 
-    // debug set level complete
-   if ((mDemoMode.demo_debug_complete_level_on_gate_with_fire) && (m_parent.mPlayer.syn[p].fire) && (mLevel.data[lev].status < 2))
+   if ((mDemoMode.demo_debug_complete_level_on_gate_with_fire) && (m_parent.mPlayer.syn[p].fire))
    {
-      printf("debug set level complete \n");
-      mLevel.add_play_data_record(lev, 2);
+      if (mInput.SHFT())
+      {
+         printf("debug set level coin complete \n");
+         mLevel.add_play_data_record(lev, 3);
+      }
+      else if (mInput.CTRL())
+      {
+         printf("debug set level perfect \n");
+         mLevel.add_play_data_record(lev, 4);
+      }
+      else
+      {
+         printf("debug set level complete \n");
+         mLevel.add_play_data_record(lev, 2);
+      }
       mLevel.load_level_by_number(1, 0, 0);
    }
+
 
    // if local player is hovering gate, load l2
    if (p == mLevel.mPlayer.active_local_player) l2.load_level_l2(lev);

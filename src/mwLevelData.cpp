@@ -37,10 +37,30 @@ void mwLevel::add_play_data_record(int lev, int type)
    if (save_flag)
    {
       mLevel.skc_trigger_demo_cheat = 0;
-      if (type == 2)  // debug - mark level complete with FIRE on gate
+      if (type > 1)  // debug - mark level complete with FIRE on gate
       {
          char sql[2000];
-         sprintf(sql, "INSERT INTO play_data (level, time, completed, num_players, player_respawns, enemies_killed, enemies_left, coins_collected) VALUES(%d, %d, %d, %d, %d, %d, %d, %d);", lev, data[lev].time_par + 1200,  1, 0, 0,0,0,0);
+
+         int coins = 0;
+         int time = data[lev].time_par;
+
+         if (type == 2)
+         {
+            time += 1200;
+            coins = 0;
+         }
+         if (type == 3)
+         {
+            time += 1200;
+            coins = data[lev].tot_coins;
+         }
+         if (type == 4)
+         {
+            time = data[lev].time_par - 1;
+            coins = data[lev].tot_coins;
+         }
+         sprintf(sql, "INSERT INTO play_data (level, time, completed, num_players, player_respawns, enemies_killed, enemies_left, coins_collected) VALUES(%d, %d, %d, %d, %d, %d, %d, %d);", lev, time,  1, 0, 0,0,0,coins);
+
          //printf("sql:%s \n", sql);
          mSql.execute_sql(sql, mSql.db_play_data);
          mLevel.calc_level_stats(lev);

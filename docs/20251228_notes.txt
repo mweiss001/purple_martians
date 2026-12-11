@@ -62078,8 +62078,8 @@ can I lose the totals on escape? maybe...
 commit and go
 
 
-
-
+2026-12-11 07:37:51
+a few more minor refinents
 
 
 

@@ -240,7 +240,7 @@ class mwLevel
    void show_level_stats_totals(                    int x1, int x2, int  gy, int  ty, int& max_x, int& y, int draw, int area, int col);
 
 
-   void show_level_stats_all_levels(int x1, int x2, int &y, int draw, int bco, int &gy, int &ty, int &max_x);
+   void show_level_stats_all_levels(int x1, int x2, int &y, int draw, int bco, int &gy, int &ty, int &max_x, int order);
 
 
 
