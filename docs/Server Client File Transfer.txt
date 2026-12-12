@@ -1,11 +1,10 @@
 Server Client File Transfer
 
-
 A method to transfer a file between server and client with an established connection.
 
 Why?
 
-I was thinking of using this also to send logs, but that has not yet been implemented.
+I was thinking of using this to send logs, but never implemented that.
 
 
 --------------------------------------------------------
@@ -18,40 +17,220 @@ It only has game moves from the local client.
 The game moves array on the server can be saved to a gm file and sent to the client.
 
 
-Where and how does this happen:
--------------------------------
-void mwGameMoves::save_gm_make_fn(const char* description)
-calls the function:
-void mwGameMoves::save_gm(const char *fname)
-that has this code:
-
-         if (mNetgame.ima_server) // if server, send to all active clients
-         {
-            for (int p=1; p<NUM_PLAYERS; p++)
-               if ((mPlayer.syn[p].active) && (mPlayer.syn[p].control_method == PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE))
-                  mNetgame.server_add_file_to_send(fname, mPlayer.loc[p].who);
-         }
-
-So it can only happen on the server, and only when this function is called.
 
 
-When is this function called?
-----------------------------------
 
-- in mLoop at 'level_done' or 'level_quit'
-- in function key check force save
-- when server receives crfl packet 
 
-When does client send crfl?
----------------------------
--  if ((mNetgame.ima_client) && (serial_key_test("sendfile"))) mNetgame.client_send_crfl();
+packets used:
 
--  if (state[1] == PM_PROGRAM_STATE_CLIENT_PREEXIT1)
+-------------------------------------------
+crfl (client request file) 
+-------------------------------------------
+no payload 
+
+-------------------------------------------
+srff (server response)
+-------------------------------------------
+int return
+
+char * mwGameMoves::get_save_txt(int num, char *txt)
+{
+   if (num == 0) sprintf(txt, "File will be saved");
+   if (num == 1) sprintf(txt, "No game moves to save");
+   if (num == 2) sprintf(txt, "Never save demo for overworld");
+   if (num == 3) sprintf(txt, "Never save demo in demo mode");
+   if (num == 4) sprintf(txt, "Never save demo locally for client");
+   if (num == 5) sprintf(txt, "Server file transfer disabled");
+   return txt;
+}
+
+-------------------------------------------
+sfil (compressed pieces of file)
+-------------------------------------------
+
+
+-------------------------------------------
+sfak (client acknowledges getting file)
+-------------------------------------------
+int p
+int id
+
+
+
+There is a pair of files:
+mwNetgameServerFileTransfer.cpp
+mwNetgameClientFileTransfer.cpp
+
+
+
+When the client sends a crfl packet
+-----------------------------------
+
+3 places:
+
+1 - Manually from serial key check:
+-----------------------------------
+if ((mNetgame.ima_client) && (serial_key_test("sendfile"))) mNetgame.client_send_crfl();
+
+
+
+2 - When client quits and 'mGameMoves.autosave_game_on_level_quit' is set
+-------------------------------------------------------------------------
+
+//-----------------------------------------------------------------
+// PM_PROGRAM_STATE_CLIENT_PREEXIT1
+//-----------------------------------------------------------------
+   if (state[1] == PM_PROGRAM_STATE_CLIENT_PREEXIT1)
    {
-      if (mGameMoves.autosave_game_on_level_quit)
+      if ((mGameMoves.autosave_game_on_level_quit) && (mLevel.play_level != 1)) // not overworld
       {
          // when client quits with escape, send a file request to the server to get the gm file
          mNetgame.client_send_crfl();
+         state[0] = PM_PROGRAM_STATE_CLIENT_PREEXIT2;
+      }
+      else state[0] = PM_PROGRAM_STATE_CLIENT_EXIT;
+   }
+
+
+3 - Next level transition, and client, and mGameMoves.autosave_game_on_level_done
+---------------------------------------------------------------------------------
+
+   // -----------------------------------
+   // setup for players seek exit
+   // -----------------------------------
+   if (mGameState.level_done_mode == 12)
+   {
+      mLog.add(LOG_OTH_LEVEL_DONE, mGameState.level_done_mode, -1, 0,0,0,0,0,0,0,0,0,0, "Pause players and setup seek exit");
+      mScreen.add_player_text_overlay(mGameState.level_done_player, 2);
+
+      mLevel.add_play_data_record(mLevel.play_level, 0);
+
+      if ((mGameMoves.autosave_game_on_level_done) && (mNetgame.ima_client) && (!mLoop.ff_state)) mNetgame.client_send_crfl();
+
+
+
+
+When the server receives a crfl packet from the client.
+-------------------------------------------------------
+
+void mwNetgame::server_proc_crfl_packet(int i)
+{
+   int p = mPacketBuffer.rx_buf[i].p;
+   mLog.add(LOG_NET_FILE_TRANSFER, 7, p, 0,0,0,0,0,0,0,0,0,0, "rx clrf - client requested file");
+   mGameMoves.save_gm_make_fn("server save on rx crfl packet", p);
+}
+
+void mwGameMoves::save_gm_make_fn(const char* description, int sendto)
+{
+   char filename[120];
+   const std::string ts = mMiscFnx.timestamp("%Y%m%d-%H%M%S");
+   sprintf(filename, "savegame/%s-[%02d]-%s.gm", ts.c_str(), mLevel.play_level, description);
+   save_gm(filename, sendto);
+}
+
+
+int mwGameMoves::save_gm(const char *fname, int sendto)
+{
+   char msg[256];
+   int ret = 0; // good return by default
+   if (entry_pos == 0)              ret = 1; // No game moves to save
+   if (mLevel.play_level == 1)      ret = 2; // Never save demo for overworld
+   if (mDemoMode.play_mode_active)  ret = 3; // Never save demo when in demo mode
+   if (mNetgame.ima_client)         ret = 4; // Never save demo locally for client
+
+   if ((sendto) && (!server_send_files_to_clients)) ret = 5; // trying to send to client and file transfer disabled
+
+   // only log here if file will not be saved
+   if (ret) mLog.add(LOG_NET_FILE_TRANSFER, 1, sendto, 0,0,0,0,0,0,0,0,0,0, get_save_txt(ret, msg));
+   if (sendto) mNetgame.server_send_srrf_packet(sendto, ret);
+   
+   // actually do the save
+   if (!ret)
+   {
+      save_gm(fname);
+
+      mLog.add(LOG_NET_FILE_TRANSFER, 2, sendto, 0,0,0,0,0,0,0,0,0,0, fname);
+
+      if (sendto) mNetgame.server_add_file_to_send(fname, sendto);
+   }
+   return ret;
+}
+
+void mwNetgame::server_send_srrf_packet(int p, int val)
+{
+   // printf("sending srrf packet with val:%d\n", val);
+   char data[PACKET_BUFFER_SIZE] = {}; int pos;
+   mPacketBuffer.PacketName(data, pos, "srrf");
+   mPacketBuffer.PacketPutInt32(data, pos, val);
+   serverSendTo(data, pos, p);
+}
+
+void mwNetgame::server_add_file_to_send(const char * filename, int p)
+{
+   // does the file exist?
+   ALLEGRO_FS_ENTRY *FS_fname = al_create_fs_entry(filename);
+   if (!al_fs_entry_exists(FS_fname))
+   {
+      mLog.add(LOG_NET_FILE_TRANSFER, 10, p, 0,0,0,0,0,0,0,0,0,0, filename);
+      printf("file:%s does not exist\n", filename);
+      return;
+   }
+
+   // the file exists, get size and test
+   int fsize = al_get_fs_entry_size(FS_fname);
+   if (fsize > 200000)
+   {
+      mLog.add(LOG_NET_FILE_TRANSFER, 11, p,fsize,0,0,0,0,0,0,0,0,0, filename);
+      printf("file:%s too large %d > 200,000\n", filename, fsize);
+      return;
+   }
+
+   for (int i=0; i<20; i++)
+      if (!files_to_send[i].active)
+      {
+         files_to_send[i].id = rand(); // random id
+         files_to_send[i].active = 1;
+         files_to_send[i].attempts = 0;
+         files_to_send[i].p = p;
+         sprintf(files_to_send[i].name, "%s", filename);
+         return;
+      }
+}
+
+in  
+
+void mwNetgame::server_control() 
+{
+   server_proc_files_to_send();
+
+server sends 'sfil' packet pieces
+retries
+successful or moves on
+
+
+
+
+--------------------------------------------------------
+How to enable or disable
+--------------------------------------------------------
+Client will only send crfl packet requesting file in the following circumstances:
+
+Manually serial key check 'sendfile'
+When client quits and                      'mGameMoves.autosave_game_on_level_quit' is set
+When client does next level transition and 'mGameMoves.autosave_game_on_level_done' is set
+
+Server will only send the file if 'mGameMoves.server_send_files_to_clients' is set
+
+
+It is off on headless server by default. The web version can be used there.
+
+
+
+
+
+
+
+
 
 
 

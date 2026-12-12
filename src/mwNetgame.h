@@ -20,6 +20,7 @@
 
 
 
+
 struct mwChannel
 {
    int channel_active;
@@ -63,11 +64,7 @@ class mwNetgame
    int ima_client = 0;
 
 
-
-
    bool active();
-
-
 
 
    char server_address[256] = "purplemartians.org";
@@ -213,9 +210,7 @@ class mwNetgame
    void session_update_at_level_done();
    void session_flush_active_at_server_exit();
    void session_check_active_in_db();
-
    bool does_player_have_valid_session_muid(int p);
-
 
 
    // --------------------------------------------------------------------
@@ -226,9 +221,7 @@ class mwNetgame
    void server_add_file_to_send(const char * filename, int p);
    void server_proc_crfl_packet(int i);
    void server_proc_sfak_packet(int i);
-
    void server_send_srrf_packet(int p, int val);
-
 
 
 };

@@ -7,8 +7,6 @@ BUGS!!
 ------------------------------------------------------------------------------
 
 
-
-
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -34,31 +32,6 @@ test the netgame and server stuff
 renable the limits for unlocking areas
 
 max level for visual level select....
-
-
-
-
-do something about enable server send demo to client
-disable or something...really not needed anymore...or is it?
-test it and look into it...
-It works perfectly
-should figure out and document how
-
-mGameMoves.server_send_files_to_clients
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

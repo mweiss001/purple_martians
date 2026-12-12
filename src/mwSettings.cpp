@@ -993,8 +993,6 @@ int mwSettings::page_demo(int disable_input)
    {
       if (mWidget.mButton(5, cfp_txc, 20,   ya, bts,    1, 2, 0, 1,   10, 0, tc, 0, 0, "Run Demo Recording System",   disable_input))
       {
-         printf("test11\n");
-
          mLoop.state[0] = PM_PROGRAM_STATE_DEMO_RECORD;
          return 1;
       }

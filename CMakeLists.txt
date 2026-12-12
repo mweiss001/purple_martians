@@ -216,6 +216,7 @@ add_executable(pm
         src/mwTransitions.cpp
         src/mwTransitions.h
         src/mwProfile.h
+        src/mwNetgameClientFileTransfer.cpp
 )
 
 

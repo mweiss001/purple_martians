@@ -951,8 +951,6 @@ void mwGameMoves::check_gma(int x)
 }
 
 
-
-
 int mwGameMoves::save_gm(const char *fname, int sendto)
 {
    char msg[256];
@@ -967,7 +965,6 @@ int mwGameMoves::save_gm(const char *fname, int sendto)
    // only log here if file will not be saved
    if (ret) mLog.add(LOG_NET_FILE_TRANSFER, 1, sendto, 0,0,0,0,0,0,0,0,0,0, get_save_txt(ret, msg));
    if (sendto) mNetgame.server_send_srrf_packet(sendto, ret);
-
 
    // actually do the save
    if (!ret)

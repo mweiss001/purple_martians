@@ -62259,12 +62259,20 @@ nothing seems to trigger it...
 consider it closed unless it happens again
 
 
-commit
+2026-12-12 13:43:57 commit
 new area for multiplayer bomb toss 'PVP Bomb'
 changes to gate info pages
 gate status colors for new status 'All Coin'
 function to easily change gold gate colors
 lift steps is now synced in netgame
+
+
+documented Server File Transfer
+
+
+
+
+
 
 
 
