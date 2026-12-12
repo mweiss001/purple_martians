@@ -637,19 +637,6 @@ void mwDisplay::show_var_sizes()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
    printf("\nVariables used for netgame state exchange\n\n");
 
    printf("mPlayer.syn                 :%6d\n", (int)sizeof(mLevel.mPlayer.syn)          );
@@ -658,6 +645,7 @@ void mwDisplay::show_var_sizes()
    printf("mItem.item                  :%6d\n", (int)sizeof(mLevel.mItem.item)           );
    printf("mItem.itemf                 :%6d\n", (int)sizeof(mLevel.mItem.itemf)          );
    printf("mLift.cur                   :%6d\n", (int)sizeof(mLevel.mLift.cur)            );
+   printf("mLift.stp                   :%6d\n",  (int)sizeof(mLevel.mLift.stp)           );
    printf("mLevel.l                    :%6d\n", (int)sizeof(mLevel.l)                    );
    printf("mShot.p                     :%6d\n", (int)sizeof(mLevel.mShot.p)              );
    printf("mShot.e                     :%6d\n", (int)sizeof(mLevel.mShot.e)              );
@@ -675,6 +663,7 @@ void mwDisplay::show_var_sizes()
    sz+= sizeof(mLevel.mItem.item);
    sz+= sizeof(mLevel.mItem.itemf);
    sz+= sizeof(mLevel.mLift.cur);
+   sz+= sizeof(mLevel.mLift.stp);
    sz+= sizeof(mLevel.l);
    sz+= sizeof(mLevel.mShot.p);
    sz+= sizeof(mLevel.mShot.e);

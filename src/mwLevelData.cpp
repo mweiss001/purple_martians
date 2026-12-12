@@ -443,7 +443,6 @@ void mwLevel::create_platform_helper(int x, int y, int w, int h)
       mLift.clear_lift(lft);
       mLift.cur[lft].active = 1;
       mLift.cur[lft].draw_mode = 0;
-
       int flags = PM_LIFT_HIDE_LINES | PM_LIFT_SOLID_ITEM;
 
       int s = 0;
@@ -560,9 +559,6 @@ void mwLevel::create_area_msg(int area)
 
 
 
-
-
-
    // create trigger and message for what needs to be completed to unlock next area
    // -----------------------------------------------------------------------------
 
@@ -646,7 +642,7 @@ void mwLevel::set_overworld_barriers()
    zero_level_data();
 
    // copy visible areas from PM_OVERWORLD_BASE_LEVEL
-   for (int i=1; i<9; i++)
+   for (int i=1; i<10; i++)
       if (overworld_area_array[i].visible)
          mEditSelection.copy_area_from_l2(PM_OVERWORLD_BASE_LEVEL, overworld_area_array[i].x, overworld_area_array[i].y, overworld_area_array[i].w, overworld_area_array[i].h);
 
@@ -656,7 +652,7 @@ void mwLevel::set_overworld_barriers()
 
 
    // modify visible areas
-   for (int i=1; i<9; i++)
+   for (int i=1; i<10; i++)
       if (overworld_area_array[i].visible)
       {
          // create msg
@@ -686,7 +682,6 @@ void mwLevel::set_overworld_barriers()
             create_door_helper(98, y-2, 98, y+2, 2, 15);
          }
 
-
          // if escape area is unlocked,
          // remove blocks from bottom of area above
          if (i == 6 && !overworld_area_array[6].locked) // escape
@@ -697,30 +692,43 @@ void mwLevel::set_overworld_barriers()
             // remove blocks from bottom of area above
             for (int x=46; x<54; x++) mLevel.l[x][y-1] = 0;
          }
-
-
-         if (i == 7) // this means escape is complete
-         {
-            // remove blocks from escape area
-            for (int y=52; y<62; y++)
-               for (int x=36; x<42; x++) mLevel.l[x][y] = 0;
-
-            for (int y=52; y<62; y++)
-               for (int x=58; x<64; x++) mLevel.l[x][y] = 0;
-
-            // top y position of escape area
-            int y = overworld_area_array[6].y;
-
-            // add doors from dungeon down to open area below
-            create_door_helper(1,  y-2, 1,  y+2, 2, 15);
-            create_door_helper(98, y-2, 98, y+2, 2, 15);
-         }
       }
+
+
+
+   // escape is complete
+   if (overworld_area_array[7].visible)
+   {
+
+      // remove blocks from escape area
+      for (int y=52; y<62; y++)
+         for (int x=36; x<42; x++) mLevel.l[x][y] = 0;
+
+      for (int y=52; y<62; y++)
+         for (int x=58; x<64; x++) mLevel.l[x][y] = 0;
+
+      // top y position of escape area
+      int y = overworld_area_array[6].y;
+
+      // add doors from dungeon down to open area below
+      create_door_helper(1,  y-2, 1,  y+2, 2, 15);
+      create_door_helper(98, y-2, 98, y+2, 2, 15);
+
+      // side to side doors above dev demo
+      y = overworld_area_array[8].y - 1;
+      create_door_helper(0,  y,  97, y, 0, 11);
+      create_door_helper(99, y,   2, y, 0, 12);
+
+      // side to side doors for dev demo
+      y = overworld_area_array[8].y + overworld_area_array[8].h - 2;
+      create_door_helper(0,  y,  97, y, 0, 11);
+      create_door_helper(99, y,   2, y, 0, 12);
+   }
 
    // save overworld level
    save_level(PM_OVERWORLD_LEVEL);
 
-   // update overworld level icon ...  only local player and server (but not headless server)
+   // update overworld level icon ... only local player and server (but not headless server)
    if (!mMain.headless_server && !mNetgame.ima_client) mLevelIcons.update_level_icon(PM_OVERWORLD_LEVEL);
 
 }
@@ -728,12 +736,12 @@ void mwLevel::set_overworld_barriers()
 
 
 // fills the area array (used only to control the order of levels in each area for stat listings)
-// another possible uses could be to unlock levels in a certain order (but I don't do that)
+// another possible use could be to unlock levels in a certain order (but I don't do that anymore)
 // also with this approach I could have the same level in more than one area
-// but that would break returning to a specific gate based on level
+// but that would break returning to a specific gate based on level and probably would not play nice with stats
 void mwLevel::fill_area_array(int area, int xasc, int &aai)
 {
-   int results_array[50][3] = { 0 };
+   int results_array[100][3] = { 0 };
    int results_array_index = 0;
 
    int x1 = overworld_area_array[area].x * 20;
@@ -762,9 +770,9 @@ void mwLevel::fill_area_array(int area, int xasc, int &aai)
             swap_flag = 1;
             for (int k=0; k<3; k++)
             {
-               results_array[49 ][k]  = results_array[i  ][k];  // use 49 for temp swap
+               results_array[99 ][k]  = results_array[i  ][k];  // use 99 for temp swap
                results_array[i  ][k]  = results_array[i+1][k];
-               results_array[i+1][k]  = results_array[49 ][k];
+               results_array[i+1][k]  = results_array[99 ][k];
             }
          }
    }
@@ -781,9 +789,9 @@ void mwLevel::fill_area_array(int area, int xasc, int &aai)
             swap_flag = 1;
             for (int k=0; k<3; k++)
             {
-               results_array[49 ][k]  = results_array[i  ][k];  // use 49 for temp swap
+               results_array[99 ][k]  = results_array[i  ][k];  // use 99 for temp swap
                results_array[i  ][k]  = results_array[i+1][k];
-               results_array[i+1][k]  = results_array[49 ][k];
+               results_array[i+1][k]  = results_array[99 ][k];
             }
          }
    }
@@ -809,13 +817,15 @@ void mwLevel::overworld_area_array_add(int area, const char* name, int color, in
    overworld_area_array[area].w = w;
    overworld_area_array[area].h = h;
 
-   // find all gates in the area
+   int x1 = x*20;
+   int x2 = (x+w)*20;
+   int y1 = y*20;
+   int y2 = (y+h)*20;
+
+   // find all gates in the area and set data[lev].area
    for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
-      if ((mItem.item[i][0] == PM_ITEM_TYPE_GATE) && (mItem.item[i][4] >= x*20) && (mItem.item[i][4] < (x+w)*20) && (mItem.item[i][5] >= y*20) && (mItem.item[i][5] <= (y+h)*20))
-      {
-         int lev = mItem.item[i][6];
-         data[lev].area = area;
-      }
+      if ((mItem.item[i][0] == PM_ITEM_TYPE_GATE) && (mItem.item[i][4] >= x1) && (mItem.item[i][4] <= x2) && (mItem.item[i][5] >= y1) && (mItem.item[i][5] <= y2))
+         data[mItem.item[i][6]].area = area;
 }
 
 
@@ -834,18 +844,14 @@ void mwLevel::fill_overworld_area_array()
    overworld_area_array_add(6, "Escape",      10,   0, 1,   34,  52,   32,  12);
    overworld_area_array_add(7, "Extra",       11,   0, 0,    2,  67,   39,  23);
    overworld_area_array_add(8, "Dev Demo",     8,   0, 0,    0,  90,  100,  10);
-
-
-
-
-
+   overworld_area_array_add(9, "PVP Bomb",    14,   0, 0,    77, 77,   18,  14);
 
    // print all levels and areas they belong to
 //   for (int i=0; i<100; i++) printf("level:%d - area:%d\n", i, data[i].area);
 
    // fills the area array (used only to control the order of levels in each area for stat listings)
    int aai = 0;
-   for (int area=1; area<9; area++) fill_area_array(area, 1, aai);
+   for (int area=1; area<10; area++) fill_area_array(area, 1, aai);
 }
 
 
@@ -959,8 +965,6 @@ void mwLevel::set_level_names_and_par_time()
 void mwLevel::reset_level_data()
 {
    clear_data();
-   save_data();
-   level_stats_bmp_msg_type = 0;                  // to force recreation
    load_level_by_number(mLevel.play_level, 0, 0); // reload play level
 }
 
@@ -1017,10 +1021,8 @@ void mwLevel::clear_data()
    // load all levels to get purple coin counts
    for (int lv=1; lv<PM_MAX_LEVEL_NUM; lv++)
       if (mLevel.load_level_by_number(lv, 1, 1))
-      {
          for (int i=0; i<500; i++)
-            if ((mItem.item[i][0] == 2) && (mItem.item[i][6] == 1)) data[lv].tot_coins++;
-      }
+            if ((mItem.item[i][0] == PM_ITEM_TYPE_BONUS) && (mItem.item[i][6] == 1)) data[lv].tot_coins++;
 
    load_level_by_number(1, 1, 0); // load overworld level to force initial setup
    save_data();
@@ -1041,7 +1043,6 @@ void mwLevel::load_data()
    {
       printf("Error loading data/level_data.pm, recreating....\n");
       clear_data();
-      save_data();
    }
 }
 
@@ -1059,22 +1060,15 @@ void mwLevel::save_data()
    mInput.m_err("Error saving level_data.pm");
 }
 
-
-int mwLevel::get_total_purple_coins(int level)
-{
-   if (level > 1 && level < PM_MAX_LEVEL_NUM) return data[mLevel.play_level].tot_coins;
-   return 0;
-}
-
-
 void mwLevel::unlock_all_levels_and_areas()
 {
-   // // only change levels that were locked to start with
-   // for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
-   //    if (data[i].status < 1) data[i].status = 1;
+   // only change levels that were locked to start with
+   // this does nothing as of 20261212, I do not use levels locked
+   //for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
+     // if (data[i].status < 1) data[i].status = 1;
 
    // make all areas visible and unlocked
-   for (int i=1; i<9; i++)
+   for (int i=1; i<10; i++)
    {
       overworld_area_array[i].visible = 1;
       overworld_area_array[i].locked = 0;

@@ -62107,12 +62107,164 @@ level stats is done....
 
 
 
+2026-12-12 08:55:32
+
+
+best time all coins n/a is purple...make it white...done
+switch places of best time overall and best time all coins...done
+sometime purple coins do not show purple..done
+
+make another area for multiplayer bomb toss levels, so I can exclude them from stats
+but still have them on overworld
+
+make door and spring thing for top of demo
+
+I now have overworld looking great with new area PVP Bomb
 
 
 
 
 
 
+
+players on lift (especially the ones on overworld)
+bounce when they should be stationary
+sometimes they fall through then are corrected
+why?
+do the lifts actually move??
+make them visible and see...
+
+Its not doing it now, but players look like they are always falling on client...
+why?
+Lift steps are not synced to clients.
+
+server creates the lift platforms, but they never get to clients
+how to fix?
+- make them permanent parts of the level (add to 199)
+- sync lift steps
+
+lift steps is the only thing I do not sync...
+mLift.stp      : 25600
+
+40x40 = 1600 x 16
+
+wtf, I do everything else
+
+do it fool!!!!
+
+Variables used to save levels in pml format
+
+mLevel.l       : 40000
+mItem.item     : 32000
+mEnemy.Ef      :  6400
+mEnemy.Ei      : 12800
+mLift.cur      :  3840
+mLift.stp      : 25600
+mMessageTextA  :  5000
+---------------:------
+total          :125640
+
+Variables used for netgame state exchange
+
+mPlayer.syn                 :  2080
+mEnemy.Ei                   : 12800
+mEnemy.Ef                   :  6400
+mItem.item                  : 32000
+mItem.itemf                 :  8000
+mLift.cur                   :  3840
+mLevel.l                    : 40000
+mShot.p                     :  1200
+mShot.e                     :  1200
+mTriggerEvent.event         :  4000
+mGameState                  :    60
+mMessageTextA               :  5000
+mLevel.area_array           :  1600
+mLevel.data                 : 17600
+mLevel.overworld_area_array :  2560
+----------------------------:------
+total                       :138340
+
+
+Variables used for netgame state exchange
+
+mPlayer.syn                 :  2080
+mEnemy.Ei                   : 12800
+mEnemy.Ef                   :  6400
+mItem.item                  : 32000
+mItem.itemf                 :  8000
+mLift.cur                   :  3840
+mLift.stp                   : 25600
+mLevel.l                    : 40000
+mShot.p                     :  1200
+mShot.e                     :  1200
+mTriggerEvent.event         :  4000
+mGameState                  :    60
+mMessageTextA               :  5000
+mLevel.area_array           :  1600
+mLevel.data                 : 17600
+mLevel.overworld_area_array :  2560
+----------------------------:------
+total                       :163940
+
+that took 3 lines to implement...
+
+
+
+now that I have another status (all coins) and a new color for that, the gate does not have a corresponding color
+well, now that I do not use status locked at at, I could repurpose that color
+
+how do I color gates?
+
+//         alter_gate_hue(0, 180); // ready light blue
+//         alter_gate_hue(1, 240); // complete blue
+         alter_gate_hue(2, 150); // all coins green
+//         alter_gate_hue(3, 270); // perfect purple
+
+am I going to hard code these colors?
+
+status color
+1-ready     13-lt blue
+2-complete  12-blue
+3-all coins 11-green
+4-perfect   8-purple
+
+do I like green? what are other options?
+1 light purple hue 280
+I like this
+
+also rename status from "All Coins" to "All Coin"
+
+looking good....
+
+2026-12-12 12:45:06
+
+show status in gate pages
+
+done
+
+also in gate pages:
+
+should I show the status in the title bar of general? yes...done
+add timer icon to times page? 531 ..done
+there are some references to mLevel that should be changed to m_parent..done
+is everything shown on these pages? I think so...
+
+
+
+sometimes visual level select does not have icons loaded
+figure out when...
+loading level in level editor?
+can't figure it out
+nothing seems to trigger it...
+consider it closed unless it happens again
+
+
+commit
+new area for multiplayer bomb toss 'PVP Bomb'
+changes to gate info pages
+gate status colors for new status 'All Coin'
+function to easily change gold gate colors
+lift steps is now synced in netgame
 
 
 

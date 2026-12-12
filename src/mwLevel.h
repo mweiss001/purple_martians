@@ -256,7 +256,6 @@ class mwLevel
 
 
 
-   int get_total_purple_coins(int level);
 
    void make_level_name_web_includes();
 
@@ -283,8 +282,8 @@ class mwLevel
    struct level_data data[PM_MAX_LEVEL_NUM];
    struct overworld_area overworld_area_array[20];
 
-   const char* level_status_text[5]  = { "Locked", "Ready", "Complete", "All Coins", "Perfect" };
-   int         level_status_color[5] = {       10,      13,         12,           1,         8 };
+   const char* level_status_text[5]  = { "Locked", "Ready", "Complete", "All Coin", "Perfect" };
+   int         level_status_color[5] = {       10,      13,         12,          1,         8 };
 
 
    void reset_level_data();

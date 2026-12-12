@@ -1131,12 +1131,14 @@ void mwScreen::draw_top_frame(int p)
       tdx += 88;
 
       // draw purple coins if the level has any
-      int total_purple_coins = mLevel.get_total_purple_coins(mLevel.play_level);
-      if (total_purple_coins)
+      int total_coins = mLevel.data[mLevel.play_level].tot_coins;
+      if (total_coins)
       {
+         int collected_coins = mGmInfo.countTotalPurpleCoinsCollected();
          mBitmap.spin_shape(197, tdx+5, tdy-4, 0, 0, 19, 19, 0.6, 0.5, 60);
-         al_draw_textf(f, c, tdx+19, tdy+2, 0, ":%d/%d", mGmInfo.countTotalPurpleCoinsCollected(), total_purple_coins);
+         al_draw_textf(f, c, tdx+19, tdy+2, 0, ":%d/%d", collected_coins, total_coins);
       }
+
    }
    else // overworld
    {

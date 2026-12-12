@@ -55,6 +55,8 @@ class mwBitmapTools
    void make_gate_helper(int i, int x, int y);
    void make_gate_tilemap();
 
+   void alter_gate_hue(int gate, int hue);
+
 
    void fill_player_tile();
 

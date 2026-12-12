@@ -1472,7 +1472,7 @@ void mwSettings::page_stats()
          ya +=8;
          al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "Warning! This will reset everything!"); ya +=16;
          al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "All achievements will be reset.");      ya +=16;
-         al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "All areas and levels will be locked."); ya +=8;
+         al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "All areas will be locked."); ya +=8;
          ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
 
          if (show_debug)
@@ -1487,8 +1487,6 @@ void mwSettings::page_stats()
 
             if (mWidget.mButton(5, cfp_txc, 80,   ya, bts,    1, 2, 0, 1,   fc, 0, tc, 0, 0, "Global Demo Tool",   0)) mDemoRecord.gdt();
             ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
-
-
          }
 
 
@@ -2151,7 +2149,6 @@ void mwSettings::page_misc()
    ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
 
 
-
    /*
    int old_mln = mVisualLevel.max_level_num;
    mWidget.slideri(xa, ya, xb, bts,  0,0,0,0,  0,8,15,15, 0,0,1,0, mVisualLevel.max_level_num, 100, 4, 1, "Max Level Number for Visual Level Select:");
@@ -2159,6 +2156,7 @@ void mwSettings::page_misc()
    ya -=2;
 
 */
+
 
    ya = cfp_draw_line(cfp_x1+4, cfp_x2-4, ya, line_spacing, tc);
 

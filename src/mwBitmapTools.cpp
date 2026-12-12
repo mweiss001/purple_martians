@@ -130,7 +130,6 @@ void mwBitmapTools::make_gate_helper(int i, int x, int y)
 
 
 
-
 void mwBitmapTools::hue_shift(ALLEGRO_BITMAP *bmp, int x, int y, float sh, float th)
 {
    // extract r, b, g, h, s, l from color
@@ -148,9 +147,6 @@ void mwBitmapTools::hue_shift(ALLEGRO_BITMAP *bmp, int x, int y, float sh, float
       al_put_pixel(x, y, al_color_hsl(h, s, l));
    }
 }
-
-
-
 
 void mwBitmapTools::make_gate_tilemap()
 {
@@ -205,7 +201,7 @@ void mwBitmapTools::make_gate_tilemap()
    {
       //al_save_bitmap("bitmaps/gate_tiles.png", mBitmap.gtilemap);
 
-      // show all new player shapes
+      // show new shapes
       al_set_target_backbuffer(mDisplay.display);
       al_clear_to_color(mColor.Black);
 
@@ -216,6 +212,44 @@ void mwBitmapTools::make_gate_tilemap()
    }
 
 }
+
+
+
+void mwBitmapTools::alter_gate_hue(int gate, int hue)
+{
+   // show before
+   if (0)
+   {
+      al_set_target_backbuffer(mDisplay.display);
+      al_clear_to_color(mColor.Black);
+      al_draw_bitmap(mBitmap.gtilemap, 100, 10, 0);
+      al_flip_display();
+      mInput.tsw();
+   }
+
+   ALLEGRO_BITMAP *tmp = al_load_bitmap("bitmaps/gate_tiles_gold_red_base.png");
+   if (!tmp) mInput.m_err((char*)"Can't load tiles from bitmaps/gate_tiles_gold_red_base.png");
+
+   al_set_target_bitmap(mBitmap.gtilemap);
+
+   int y = gate*62;
+
+   // copy gold red base
+   al_draw_bitmap(tmp, 0, y, 0);
+
+   // alter from red to hue
+   for (int xx=0; xx<126; xx++)
+      for (int yy=y; yy<y+62; yy++)
+      {
+         hue_shift(mBitmap.gtilemap, xx, yy, 0, hue);
+         hue_shift(mBitmap.gtilemap, xx, yy, 7, hue+7);
+      }
+
+   al_save_bitmap("bitmaps/gate_tiles.png", mBitmap.gtilemap);
+
+}
+
+
 
 
 
@@ -2136,10 +2170,16 @@ void mwBitmapTools::copy_tiles()
       {
          while (mInput.key[ALLEGRO_KEY_S][0]) mEventQueue.proc(1);
 
+//         alter_gate_hue(0, 180); // ready light blue
+//         alter_gate_hue(1, 240); // complete blue
+//         alter_gate_hue(2, 150); // all coins green
+//         alter_gate_hue(3, 270); // perfect purple
+
+
+//         alter_gate_hue(2, 280); // all coins light purple
 
 
 
-         //make_gate_tilemap();
 
          //move_tiles_and_refs(256, 1024, 48);
          //move_tiles_and_refs(320, 1072, 48); // red pipes

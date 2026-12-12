@@ -166,7 +166,7 @@ void mwLevel::init_level_background() // fill level_background with block tiles
 
    // tint background of overworld areas
    if (last_level_loaded == 1)
-      for (int area=1; area<9; area++)
+      for (int area=1; area<10; area++)
          if (overworld_area_array[area].visible)
          {
             // get area geometry

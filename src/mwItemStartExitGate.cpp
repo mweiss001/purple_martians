@@ -371,29 +371,21 @@ void mwItem::draw_level_icon(int i)
 
 void mwItem::get_gate_tile_index_and_seq(int i, int &gate_tile_index, int &seq)
 {
-   int lev = item[i][6];
-   int status = mLevel.data[lev].status;
-
    gate_tile_index = 0;
    int draw_mode = item[i][1];
-   if (draw_mode == 1)
+   if (draw_mode == 1) // gold door with inset color highlight based on status
    {
-      if (status == 0) gate_tile_index = 0;
-      if (status == 1) gate_tile_index = 1;
-      if (status == 2) gate_tile_index = 2;
-      if (status == 3) gate_tile_index = 2;
-      if (status == 4) gate_tile_index = 3;
-
+      int lev = item[i][6];
+      gate_tile_index = mLevel.data[lev].status-1;
+      if (gate_tile_index < 0) gate_tile_index = 0;
    }
 
-
-   if (draw_mode == 2) gate_tile_index = 4;
-   if (draw_mode == 3) gate_tile_index = 5;
-   if (draw_mode == 4) gate_tile_index = 6;
+   if (draw_mode == 2) gate_tile_index = 4; // wooden door
+   if (draw_mode == 3) gate_tile_index = 5; // grey metal door
+   if (draw_mode == 4) gate_tile_index = 6; // portcullis
 
    // set the gate tile sequence
    seq = 0; // closed door
-
 
    // only if level_done_mode is active and this door is gate_enter_item
    if ((mGameState.level_done_mode) && (mGameState.gate_enter_item == i))
@@ -567,6 +559,7 @@ void mwItem::draw_level_icon_direct_to_screen(int i)
 }
 
 
+
 void mwItem::show_page(int i, int page, int xc, int bs, int by)
 {
    if (page) by -=40;
@@ -588,8 +581,8 @@ void mwItem::show_page(int i, int page, int xc, int bs, int by)
    // al_draw_line(xc, ya-100, xc, ya+bs+100, mColor.Red, 1);
 
    int level = item[i][6];
-   int status = mLevel.data[level].status;
-   int color = mLevel.level_status_color[status];
+   int status = m_parent.data[level].status;
+   int color = m_parent.level_status_color[status];
 
    if (page == 0) // level icon map
    {
@@ -611,83 +604,80 @@ void mwItem::show_page(int i, int page, int xc, int bs, int by)
 
    if (page == 1) // general
    {
-      size = (6*yi)+13;
+      size = (6*yi)+15;
       float ya = by - size + o;
-
       al_draw_filled_rectangle(x1, ya, x2, by, mColor.pc[0]);
       al_draw_rectangle(x1, ya, x2, by, mColor.pc[color], 1);
-
-      al_draw_text(mFont.pr8, mColor.pc[15], xc, ya+1, ALLEGRO_ALIGN_CENTER | ALLEGRO_ALIGN_INTEGER, "General");
-      al_draw_line(x1, ya+11, x2, ya+11, mColor.pc[color], 1);
-      ya+=13.5;
-
-      draw_line(x1+2, x2-1, ya, "Min Time Overall",   chrms(mLevel.data[level].time_best,           msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Min Time w/coins",   chrms(mLevel.data[level].time_best_all_coins, msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Min Player Deaths",  chrd(mLevel.data[level].min_respawns,         msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Max Purple Coins",   chrd(mLevel.data[level].max_coins_collected,  mLevel.data[level].tot_coins, msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Max Enemies Killed", chrd(mLevel.data[level].max_enemies_killed,   msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Min Enemies Left",   chrd(mLevel.data[level].min_enemies_left,     msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya+3, "Status", m_parent.level_status_text[m_parent.data[level].status], m_parent.level_status_color[m_parent.data[level].status]);
+      al_draw_line(x1, ya+12, x2, ya+12, mColor.pc[color], 1);
+      ya+=14.5;
+      draw_line(x1+2, x2-1, ya, "Min Time Overall",   chrms(m_parent.data[level].time_best,           msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Min Time w/coins",   chrms(m_parent.data[level].time_best_all_coins, msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Min Player Deaths",  chrd(m_parent.data[level].min_respawns,         msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Max Purple Coins",   chrd(m_parent.data[level].max_coins_collected,  m_parent.data[level].tot_coins, msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Max Enemies Killed", chrd(m_parent.data[level].max_enemies_killed,   msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Min Enemies Left",   chrd(m_parent.data[level].min_enemies_left,     msg), 15); ya+=yi;
    }
+
+   if (page == 7) // not completed general
+   {
+      size = (3*yi)+15;
+      float ya = by - size + o;
+      al_draw_filled_rectangle(x1, ya, x2, by, mColor.pc[0]);
+      al_draw_rectangle(x1, ya, x2, by, mColor.pc[color], 1);
+      draw_line(x1+2, x2-1, ya+3, "Status", m_parent.level_status_text[m_parent.data[level].status], m_parent.level_status_color[m_parent.data[level].status]);
+      al_draw_line(x1, ya+12, x2, ya+12, mColor.pc[color], 1);
+      ya+=14.5;
+      draw_line(x1+2, x2-1, ya, "Par Time",     chrms(m_parent.data[level].time_par,      msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Purple Coins", chrd(m_parent.data[level].tot_coins,      msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Times Played", chrd(m_parent.data[level].times_played,   msg), 15); ya+=yi;
+   }
+
+
 
    if (page == 2) // times
    {
-      size = (9*yi)+13;
+      size = (9*yi)+25;
       float ya = by - size + o;
-
       al_draw_filled_rectangle(x1, ya, x2, by, mColor.pc[0]);
       al_draw_rectangle(x1, ya, x2, by, mColor.pc[color], 1);
-      al_draw_text(mFont.pr8, mColor.pc[15], xc, ya+1, ALLEGRO_ALIGN_CENTER | ALLEGRO_ALIGN_INTEGER, "Time to Complete");
-      al_draw_line(x1, ya+11, x2, ya+11, mColor.pc[color], 1);
-      ya+=13.5;
+      al_draw_bitmap(mBitmap.sprite[531], x1+2, ya+1, 0); // show timer icon
+      al_draw_text(mFont.pr8, mColor.pc[15], xc, ya+8, ALLEGRO_ALIGN_CENTER | ALLEGRO_ALIGN_INTEGER, "Time to Complete");
+      al_draw_line(x1, ya+22, x2, ya+22, mColor.pc[color], 1);
+      ya+=24.5;
 
-      draw_line(x1+2, x2-1, ya, "Par Time",          chrms(mLevel.data[level].time_par,            msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Min Time Overall",  chrms(mLevel.data[level].time_best,           msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Min Time w/coins",  chrms(mLevel.data[level].time_best_all_coins, msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Max Time",          chrms(mLevel.data[level].time_worst,          msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Avg Time",          chrms(mLevel.data[level].time_average,        msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Total Play Time",   chrms(mLevel.data[level].time_total,          msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Times Played",      chrd(mLevel.data[level].times_played,         msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Times Completed",   chrd(mLevel.data[level].times_beat,           msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Times Quit",        chrd(mLevel.data[level].times_quit,           msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Par Time",          chrms(m_parent.data[level].time_par,            msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Min Time Overall",  chrms(m_parent.data[level].time_best,           msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Min Time w/coins",  chrms(m_parent.data[level].time_best_all_coins, msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Max Time",          chrms(m_parent.data[level].time_worst,          msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Avg Time",          chrms(m_parent.data[level].time_average,        msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Total Play Time",   chrms(m_parent.data[level].time_total,          msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Times Played",      chrd(m_parent.data[level].times_played,         msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Times Completed",   chrd(m_parent.data[level].times_beat,           msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Times Quit",        chrd(m_parent.data[level].times_quit,           msg), 15); ya+=yi;
    }
 
    if (page == 3) // purple coins
    {
       size = (2*yi)+25;
       float ya = by - size + o;
-
       al_draw_filled_rectangle(x1, ya, x2, by, mColor.pc[0]);
       al_draw_rectangle(x1, ya, x2, by, mColor.pc[color], 1);
-      al_draw_bitmap(mBitmap.sprite[197], x1+2, ya+2, 0); // show purple coin
+      al_draw_bitmap(mBitmap.sprite[197], x1+2, ya+1, 0); // show purple coin
       al_draw_text(mFont.pr8, mColor.pc[15], xc, ya+8, ALLEGRO_ALIGN_CENTER | ALLEGRO_ALIGN_INTEGER, "Purple Coins");
-      al_draw_line(x1, ya+23, x2, ya+23, mColor.pc[color], 1);
-      ya+=25.5;
+      al_draw_line(x1, ya+22, x2, ya+22, mColor.pc[color], 1);
+      ya+=24.5;
 
-      draw_line(x1+2, x2-1, ya, "Collected", chrd(mLevel.data[level].max_coins_collected, msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Total",     chrd(mLevel.data[level].tot_coins,           msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Collected", chrd(m_parent.data[level].max_coins_collected, msg), 15); ya+=yi;
+      draw_line(x1+2, x2-1, ya, "Total",     chrd(m_parent.data[level].tot_coins,           msg), 15); ya+=yi;
    }
 
-   if (page == 7) // not completed general
-   {
-      size = (3*yi)+13;
-      float ya = by - size + o;
-
-      al_draw_filled_rectangle(x1, ya, x2, by, mColor.pc[0]);
-      al_draw_rectangle(x1, ya, x2, by, mColor.pc[color], 1);
-      al_draw_text(mFont.pr8, mColor.pc[15], xc, ya+1, ALLEGRO_ALIGN_CENTER | ALLEGRO_ALIGN_INTEGER, "General");
-      al_draw_line(x1, ya+11, x2, ya+11, mColor.pc[color], 1);
-      ya+=13.5;
-
-      draw_line(x1+2, x2-1, ya, "Par Time",     chrms(mLevel.data[level].time_par,      msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Purple Coins", chrd(mLevel.data[level].tot_coins,      msg), 15); ya+=yi;
-      draw_line(x1+2, x2-1, ya, "Times Played", chrd(mLevel.data[level].times_played,   msg), 15); ya+=yi;
-   }
 
    if (page == 12) // run demo for level
    {
-      if ((mLevel.data[level].times_beat == 0) && (mLevel.data[level].times_played > 2)) // if not beat and started > 2 time
+      if ((m_parent.data[level].times_beat == 0) && (m_parent.data[level].times_played > 2)) // if not beat and started > 2 time
       {
-         size = (4*yi)+13;
+         size = (4*yi)+14;
          float ya = by - size + o;
 
          al_draw_filled_rectangle(x1, ya, x2, by, mColor.pc[0]);
@@ -700,15 +690,15 @@ void mwItem::show_page(int i, int page, int xc, int bs, int by)
          al_draw_textf(mFont.pr8, mColor.pc[15], xc, ya, ALLEGRO_ALIGN_CENTER | ALLEGRO_ALIGN_INTEGER, "type 'cheat' to let demo"); ya+=yi;
          al_draw_textf(mFont.pr8, mColor.pc[15], xc, ya, ALLEGRO_ALIGN_CENTER | ALLEGRO_ALIGN_INTEGER, "complete level for you");   ya+=yi;
 
-         if (mLevel.skc_trigger_demo)
+         if (m_parent.skc_trigger_demo)
          {
-            mLevel.skc_trigger_demo = 0;
+            m_parent.skc_trigger_demo = 0;
             mDemoMode.run_single_from_gate(level);
          }
       }
       else
       {
-         size = (1*yi)+13;
+         size = (1*yi)+14;
          float ya = by - size + o;
          al_draw_filled_rectangle(x1, ya, x2, by, mColor.pc[0]);
          al_draw_rectangle(x1, ya, x2, by, mColor.pc[color], 1);
@@ -718,10 +708,10 @@ void mwItem::show_page(int i, int page, int xc, int bs, int by)
 
          al_draw_textf(mFont.pr8, mColor.pc[15], xc, ya, ALLEGRO_ALIGN_CENTER | ALLEGRO_ALIGN_INTEGER, "type 'demo' to run demo"); ya+=yi;
 
-         if (mLevel.skc_trigger_demo)
+         if (m_parent.skc_trigger_demo)
          {
-            mLevel.skc_trigger_demo = 0;
-            if (mLevel.skc_trigger_demo_cheat) mLevel.skc_trigger_demo_cheat = 0; // do nothing if trying to cheat here
+            m_parent.skc_trigger_demo = 0;
+            if (m_parent.skc_trigger_demo_cheat) m_parent.skc_trigger_demo_cheat = 0; // do nothing if trying to cheat here
             else mDemoMode.run_single_from_gate(level);
          }
       }
@@ -731,8 +721,8 @@ void mwItem::show_page(int i, int page, int xc, int bs, int by)
    float ya = by - size - 12 + o;
 
    char name[80];
-   strcpy(name, mLevel.data[level].level_name);
-   if (mLevel.level_stats_show_level_number) sprintf(name, "%d %s", level, mLevel.data[level].level_name);
+   strcpy(name, m_parent.data[level].level_name);
+   if (m_parent.level_stats_show_level_number) sprintf(name, "%d %s", level, m_parent.data[level].level_name);
    mScreen.draw_framed_text(xc, ya, 0, mFont.pr8, color, 15, name);
 
    // // draw badges

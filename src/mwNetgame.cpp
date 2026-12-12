@@ -98,6 +98,7 @@ void mwNetgame::game_vars_to_state(char * b)
    offset += sz; sz = sizeof(mLevel.mItem.item);               memcpy(b+offset, mLevel.mItem.item,               sz);
    offset += sz; sz = sizeof(mLevel.mItem.itemf);              memcpy(b+offset, mLevel.mItem.itemf,              sz);
    offset += sz; sz = sizeof(mLevel.mLift.cur);                memcpy(b+offset, mLevel.mLift.cur,                sz);
+   offset += sz; sz = sizeof(mLevel.mLift.stp);                memcpy(b+offset, mLevel.mLift.stp,                sz);
    offset += sz; sz = sizeof(mLevel.l);                        memcpy(b+offset, mLevel.l,                        sz);
    offset += sz; sz = sizeof(mLevel.mShot.p);                  memcpy(b+offset, mLevel.mShot.p,                  sz);
    offset += sz; sz = sizeof(mLevel.mShot.e);                  memcpy(b+offset, mLevel.mShot.e,                  sz);
@@ -119,6 +120,7 @@ void mwNetgame::state_to_game_vars(char * b)
    sz = sizeof(mLevel.mItem.item);               memcpy(mLevel.mItem.item,               b+offset, sz); offset += sz;
    sz = sizeof(mLevel.mItem.itemf);              memcpy(mLevel.mItem.itemf,              b+offset, sz); offset += sz;
    sz = sizeof(mLevel.mLift.cur);                memcpy(mLevel.mLift.cur,                b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.mLift.stp);                memcpy(mLevel.mLift.stp,                b+offset, sz); offset += sz;
    sz = sizeof(mLevel.l);                        memcpy(mLevel.l,                        b+offset, sz); offset += sz;
    sz = sizeof(mLevel.mShot.p);                  memcpy(mLevel.mShot.p,                  b+offset, sz); offset += sz;
    sz = sizeof(mLevel.mShot.e);                  memcpy(mLevel.mShot.e,                  b+offset, sz); offset += sz;

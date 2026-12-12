@@ -3,25 +3,19 @@
 ------------------------------------------------------------------------------
 BUGS!!
 ------------------------------------------------------------------------------
-
-sometimes visual level select does not have icons loaded
-
-
-
------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
+
+
+
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
 TO DO
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
-
-
-
-now that I have another status (all coins) and a new color for that, the gate does not have a corresponding color
-
-show status in gate pages
 
 
 
@@ -33,14 +27,32 @@ can linux have desktop launcher icon?
 can linux run saved files with associations like windows
 
 
+
+
 test the netgame and server stuff
 
 renable the limits for unlocking areas
+
+max level for visual level select....
+
+
 
 
 do something about enable server send demo to client
 disable or something...really not needed anymore...or is it?
 test it and look into it...
+It works perfectly
+should figure out and document how
+
+mGameMoves.server_send_files_to_clients
+
+
+
+
+
+
+
+
 
 
 

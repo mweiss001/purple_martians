@@ -322,13 +322,66 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
          }
          else
          {
-            if (total) sprintf(msg, "%d/%d", overworld_area_array[area].max_coins_collected, overworld_area_array[area].tot_coins);
-            else       sprintf(msg, "%d/%d",                  data[lev].max_coins_collected,                  data[lev].tot_coins);
-
-            if (overworld_area_array[area].status > 2) col = 8;
+            int tot_coins = data[lev].tot_coins;
+            int max_coins = data[lev].max_coins_collected;
+            if (total)
+            {
+               tot_coins = overworld_area_array[area].tot_coins;
+               max_coins = overworld_area_array[area].max_coins_collected;
+            }
+            if (max_coins >= tot_coins) col = 8;
+            sprintf(msg, "%d/%d", max_coins, tot_coins);
             al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y+y_offset*2, ALLEGRO_ALIGN_CENTER, msg);
          }
          if (print_purple_coins) printf("%-*s", print_width, msg);
+      }
+      x += width + 8;
+      vline[vli++] = x-4;
+   }
+
+
+
+   if (show_coin_time)
+   {
+      width = 10 * 8;
+      print_width = 20;
+      col = 15;
+      if (draw)
+      {
+         if (header)
+         {
+            al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Best Time");
+            al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "All Coins");
+            strcpy(msg, "Best Time All Coins");
+         }
+         else
+         {
+            if (total)
+            {
+               // in order for 'best time all coins' to have any meaning, all coins in the area must be collected
+               if (overworld_area_array[area].status < 3) strcpy(msg, "n/a");
+               else
+               {
+                  sprintf(msg, "%s", mMiscFnx.chrms(overworld_area_array[area].time_best_all_coins, msg));
+
+                  // set color to purple if perfect
+                  if (overworld_area_array[area].time_best_all_coins < overworld_area_array[area].time_par) col = 8;
+               }
+
+            }
+            else
+            {
+               // if time == 0 or status indicates all coins have not been collected
+               if ((data[lev].time_best_all_coins == 0) || (data[lev].status < 3)) strcpy(msg, "n/a");
+               else
+               {
+                  if (data[lev].time_best_all_coins < data[lev].time_par) col = 8;
+                  sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_best_all_coins, msg));
+               }
+            }
+            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
+         }
+         if (print_coin_time) printf("%-*s", print_width, msg);
       }
       x += width + 8;
       vline[vli++] = x-4;
@@ -354,11 +407,12 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
             if (total)
             {
                // in order for 'best time overall' to have meaning, all levels in the area must be completed
-               if (overworld_area_array[area].status > 1) sprintf(msg, "%s", mMiscFnx.chrms(overworld_area_array[area].time_best, msg));
-               else strcpy(msg, "n/a");
+               if (overworld_area_array[area].status < 2) strcpy(msg, "n/a");
+               else sprintf(msg, "%s", mMiscFnx.chrms(overworld_area_array[area].time_best, msg));
             }
             else
             {
+               // if time == 0 or status indicates all level have not been completed
                if ((data[lev].time_best == 0) || (data[lev].status < 2)) strcpy(msg, "n/a");
                else sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_best, msg));
             }
@@ -372,44 +426,6 @@ void mwLevel::show_level_stats_row(int area, int i, int x1, int x2, int draw, in
 
 
 
-   if (show_coin_time)
-   {
-      width = 10 * 8;
-      print_width = 20;
-      col = 15;
-      if (draw)
-      {
-         if (header)
-         {
-            al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y,   ALLEGRO_ALIGN_CENTER, "Best Time");
-            al_draw_text(mFont.pr8, mColor.pc[15], x+width/2, y+8, ALLEGRO_ALIGN_CENTER, "All Coins");
-            strcpy(msg, "Best Time All Coins");
-         }
-         else
-         {
-            if (total)
-            {
-               if (overworld_area_array[area].time_best_all_coins < overworld_area_array[area].time_par) col = 8;
-               // in order for 'best time all coins' to have any meaning, all coins in the area must be collected
-               if (overworld_area_array[area].status > 2) sprintf(msg, "%s", mMiscFnx.chrms(overworld_area_array[area].time_best_all_coins, msg));
-               else strcpy(msg, "n/a");
-            }
-            else
-            {
-               if ((data[lev].time_best_all_coins == 0) || (data[lev].status < 2)) strcpy(msg, "n/a");
-               else
-               {
-                  if (data[lev].time_best_all_coins < data[lev].time_par) col = 8;
-                  sprintf(msg, "%s", mMiscFnx.chrms(data[lev].time_best_all_coins, msg));
-               }
-            }
-            al_draw_text(mFont.pr8, mColor.pc[col], x+width/2, y, ALLEGRO_ALIGN_CENTER, msg);
-         }
-         if (print_coin_time) printf("%-*s", print_width, msg);
-      }
-      x += width + 8;
-      vline[vli++] = x-4;
-   }
 
 
    if (show_enemies_left)
