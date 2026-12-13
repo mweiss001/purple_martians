@@ -10,6 +10,7 @@
 #include "mwColor.h"
 #include "mwInput.h"
 #include "mwEventQueue.h"
+#include "mwLevel.h"
 #include "mwLoop.h"
 #include "mwScreen.h"
 
@@ -99,6 +100,9 @@ void mwHelp::help(const char *topic)
 
    load_help();
 
+   int warp_anim = 0;
+   int portal_anim = 0;
+
    int line = 0;
 
    char buff2[200];
@@ -109,8 +113,35 @@ void mwHelp::help(const char *topic)
 
 
    ALLEGRO_BITMAP * hlift = NULL;
-   ALLEGRO_BITMAP * status_window = NULL;
-   ALLEGRO_BITMAP * selection_window = NULL;
+   ALLEGRO_BITMAP * sta1 = NULL;
+   ALLEGRO_BITMAP * sta2 = NULL;
+   ALLEGRO_BITMAP * sta3 = NULL;
+   ALLEGRO_BITMAP * sta4 = NULL;
+   ALLEGRO_BITMAP * sta5 = NULL;
+   ALLEGRO_BITMAP * sel1 = NULL;
+   ALLEGRO_BITMAP * sel2 = NULL;
+   ALLEGRO_BITMAP * sel3 = NULL;
+   ALLEGRO_BITMAP * sel4 = NULL;
+   ALLEGRO_BITMAP * eds1 = NULL;
+   ALLEGRO_BITMAP * flt1 = NULL;
+   ALLEGRO_BITMAP * ged1 = NULL;
+   ALLEGRO_BITMAP * tih1 = NULL;
+   ALLEGRO_BITMAP * tih2 = NULL;
+   ALLEGRO_BITMAP * tih3 = NULL;
+   ALLEGRO_BITMAP * tih4 = NULL;
+   ALLEGRO_BITMAP * tih5 = NULL;
+   ALLEGRO_BITMAP * tih6 = NULL;
+   ALLEGRO_BITMAP * tih7 = NULL;
+   ALLEGRO_BITMAP * tih8 = NULL;
+   ALLEGRO_BITMAP * tih9 = NULL;
+   ALLEGRO_BITMAP * tiha = NULL;
+   ALLEGRO_BITMAP * tihb = NULL;
+   ALLEGRO_BITMAP * tihc = NULL;
+   ALLEGRO_BITMAP * tihd = NULL;
+   ALLEGRO_BITMAP * tihe = NULL;
+   ALLEGRO_BITMAP * tihf = NULL;
+   ALLEGRO_BITMAP * tihg = NULL;
+   ALLEGRO_BITMAP * tihh = NULL;
 
    int fc =    8;   // frame color
    int ftc =   15;  // frame text color
@@ -132,16 +163,40 @@ void mwHelp::help(const char *topic)
    while (!quit)
    {
 
-
       if (help_bitmap_reload)
       {
          help_bitmap_reload = 0;
-         al_destroy_bitmap(hlift);
-         hlift = al_load_bitmap("help/Lift.bmp");
-         al_destroy_bitmap(status_window);
-         status_window = al_load_bitmap("help/status_window.bmp");
-         al_destroy_bitmap(selection_window);
-         selection_window = al_load_bitmap("help/selection_window.bmp");
+         al_destroy_bitmap(hlift);  hlift = al_load_bitmap("help/lift.png");
+         al_destroy_bitmap(sta1);  sta1 = al_load_bitmap("help/sta1.png");
+         al_destroy_bitmap(sta2);  sta2 = al_load_bitmap("help/sta2.png");
+         al_destroy_bitmap(sta3);  sta3 = al_load_bitmap("help/sta3.png");
+         al_destroy_bitmap(sta4);  sta4 = al_load_bitmap("help/sta4.png");
+         al_destroy_bitmap(sta5);  sta5 = al_load_bitmap("help/sta5.png");
+         al_destroy_bitmap(sel1);  sel1 = al_load_bitmap("help/sel1.png");
+         al_destroy_bitmap(sel2);  sel2 = al_load_bitmap("help/sel2.png");
+         al_destroy_bitmap(sel3);  sel3 = al_load_bitmap("help/sel3.png");
+         al_destroy_bitmap(sel4);  sel4 = al_load_bitmap("help/sel4.png");
+         al_destroy_bitmap(eds1);  eds1 = al_load_bitmap("help/eds1.png");
+         al_destroy_bitmap(flt1);  flt1 = al_load_bitmap("help/flt1.png");
+         al_destroy_bitmap(ged1);  ged1 = al_load_bitmap("help/ged1.png");
+         al_destroy_bitmap(tih1);  tih1 = al_load_bitmap("help/tih1.png");
+         al_destroy_bitmap(tih2);  tih2 = al_load_bitmap("help/tih2.png");
+         al_destroy_bitmap(tih3);  tih3 = al_load_bitmap("help/tih3.png");
+         al_destroy_bitmap(tih4);  tih4 = al_load_bitmap("help/tih4.png");
+         al_destroy_bitmap(tih5);  tih5 = al_load_bitmap("help/tih5.png");
+         al_destroy_bitmap(tih6);  tih6 = al_load_bitmap("help/tih6.png");
+         al_destroy_bitmap(tih7);  tih7 = al_load_bitmap("help/tih7.png");
+         al_destroy_bitmap(tih8);  tih8 = al_load_bitmap("help/tih8.png");
+         al_destroy_bitmap(tih9);  tih9 = al_load_bitmap("help/tih9.png");
+         al_destroy_bitmap(tiha);  tiha = al_load_bitmap("help/tiha.png");
+         al_destroy_bitmap(tihb);  tihb = al_load_bitmap("help/tihb.png");
+         al_destroy_bitmap(tihc);  tihc = al_load_bitmap("help/tihc.png");
+         al_destroy_bitmap(tihd);  tihd = al_load_bitmap("help/tihd.png");
+         al_destroy_bitmap(tihe);  tihe = al_load_bitmap("help/tihe.png");
+         al_destroy_bitmap(tihf);  tihf = al_load_bitmap("help/tihf.png");
+         al_destroy_bitmap(tihg);  tihg = al_load_bitmap("help/tihg.png");
+         al_destroy_bitmap(tihh);  tihh = al_load_bitmap("help/tihh.png");
+
       }
 
       al_set_target_backbuffer(mDisplay.display);
@@ -206,30 +261,55 @@ void mwHelp::help(const char *topic)
             }
             if (strncmp(msg, "<end of file>", 13) == 0)
             {
-//               for (int i=0; i<16; i++)
-//               {
-//                  al_draw_line(dx+i, sy+16+i, dx+639-i, sy+16+i, mColor.pc[sc+(i*16)], 1 );
-//                  al_draw_line(dx+i, sy+16-i, dx+639-i, sy+16-i, mColor.pc[sc+(i*16)], 1 );
-//               }
-//               al_draw_text(mFont.pr8, mColor.pc[stc], dx+320, 12+sy,  ALLEGRO_ALIGN_CENTER, msg);
                c = lpp;   // end the cycle lines loop to prevent drawing unitialized lines
                msg[0]= 0;
             }
-            if (strncmp(msg, "<lift>", 6) == 0) // show lift
-            {
-                al_draw_bitmap(hlift, dx+sxc-30, sy, 0 );
-                msg[0]= 0;
-            }
-            if (strncmp(msg, "<sta_w>", 7) == 0) // show selection window
-            {
-                al_draw_bitmap(status_window, dx+sxc-160, sy, 0 );
-                msg[0]= 0;
-            }
-            if (strncmp(msg, "<sel_w>", 7) == 0) // show selection window
-            {
-                al_draw_bitmap(selection_window, dx+sxc-161, sy, 0 );
-                msg[0]= 0;
-            }
+
+            if (strncmp(msg, "<lift>", 6) == 0)  { al_draw_bitmap(hlift, dx+sxc-30, sy, 0);  msg[0]= 0; }
+
+            // status window
+            if (strncmp(msg, "<sta1>", 6) == 0)  { al_draw_bitmap(sta1, dx+sxc-160, sy, 0 ); msg[0]= 0; }
+            if (strncmp(msg, "<sta2>", 6) == 0)  { al_draw_bitmap(sta2, dx+sx, sy+1, 0 );    msg[0]= 0; }
+            if (strncmp(msg, "<sta3>", 6) == 0)  { al_draw_bitmap(sta3, dx+sx, sy+1, 0 );    msg[0]= 0; }
+            if (strncmp(msg, "<sta4>", 6) == 0)  { al_draw_bitmap(sta4, dx+sx, sy+2, 0 );    msg[0]= 0; }
+            if (strncmp(msg, "<sta5>", 6) == 0)  { al_draw_bitmap(sta5, dx+sx, sy+2, 0 );    msg[0]= 0; }
+
+            // selection window
+            if (strncmp(msg, "<sel1>", 6) == 0)  { al_draw_bitmap(sel1, dx+sxc-160, sy, 0 ); msg[0]= 0; }
+            if (strncmp(msg, "<sel2>", 6) == 0)  { al_draw_bitmap(sel2, dx+sx, sy+1, 0 );      msg[0]= 0; }
+            if (strncmp(msg, "<sel3>", 6) == 0)  { al_draw_bitmap(sel3, dx+sx, sy+2, 0 );      msg[0]= 0; }
+            if (strncmp(msg, "<sel4>", 6) == 0)  { al_draw_bitmap(sel4, dx+sx, sy+2, 0 );      msg[0]= 0; }
+
+            // edit selection
+            if (strncmp(msg, "<eds1>", 6) == 0)  { al_draw_bitmap(eds1, dx+sxc-160, sy, 0 );   msg[0]= 0; }
+
+            // filters
+            if (strncmp(msg, "<flt1>", 6) == 0)  { al_draw_bitmap(flt1, dx+sx, sy+2, 0 );      msg[0]= 0; }
+
+            // group edit
+            if (strncmp(msg, "<ged1>", 6) == 0)  { al_draw_bitmap(ged1, dx+sx, sy+2, 0 );      msg[0]= 0; }
+
+
+            // tile helper
+            if (strncmp(msg, "<tih1>", 6) == 0)  { al_draw_bitmap(tih1, dx+sxc-160, sy, 0 );   msg[0]= 0; }
+            if (strncmp(msg, "<tih2>", 6) == 0)  { al_draw_bitmap(tih2, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tih3>", 6) == 0)  { al_draw_bitmap(tih3, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tih4>", 6) == 0)  { al_draw_bitmap(tih4, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tih5>", 6) == 0)  { al_draw_bitmap(tih5, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tih6>", 6) == 0)  { al_draw_bitmap(tih6, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tih7>", 6) == 0)  { al_draw_bitmap(tih7, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tih8>", 6) == 0)  { al_draw_bitmap(tih8, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tih9>", 6) == 0)  { al_draw_bitmap(tih9, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tiha>", 6) == 0)  { al_draw_bitmap(tiha, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tihb>", 6) == 0)  { al_draw_bitmap(tihb, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tihc>", 6) == 0)  { al_draw_bitmap(tihc, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tihd>", 6) == 0)  { al_draw_bitmap(tihd, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tihe>", 6) == 0)  { al_draw_bitmap(tihe, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tihf>", 6) == 0)  { al_draw_bitmap(tihf, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tihg>", 6) == 0)  { al_draw_bitmap(tihg, dx+sx, sy, 0 );        msg[0]= 0; }
+            if (strncmp(msg, "<tihh>", 6) == 0)  { al_draw_bitmap(tihh, dx+sx, sy, 0 );        msg[0]= 0; }
+
+
             if (strncmp(msg, "<mdw1>", 6) == 0) // show mdw logo
             {
                float sc = .25;
@@ -273,6 +353,24 @@ void mwHelp::help(const char *topic)
                 mMiscFnx.chop_first_x_char(msg, 5);
                 xindent +=24;
             }
+
+            if (strncmp(msg, "<d1>", 4) == 0) // <d1> warp
+            {
+               processed_tag_this_time_through = 1;
+               mLevel.mItem.draw_door_tile(dx+sx, sy, PM_ITEM_DOOR_DRAW_WARP, 8, warp_anim, 1, 0);
+               mMiscFnx.chop_first_x_char(msg, 4);
+               xindent +=24;
+            }
+            if (strncmp(msg, "<d2>", 4) == 0) // <d2> portal
+            {
+               processed_tag_this_time_through = 1;
+               mLevel.mItem.draw_door_tile(dx+sx, sy, PM_ITEM_DOOR_DRAW_PORTAL, 9, portal_anim, .5, 0);
+               mMiscFnx.chop_first_x_char(msg, 4);
+               xindent +=24;
+            }
+
+
+
             if (strncmp(msg, "<hb", 3) == 0) // <hb> show centered health bar
             {
                 buff2[0] = msg[3];
@@ -319,6 +417,22 @@ void mwHelp::help(const char *topic)
                mMiscFnx.chop_first_x_char(msg, 7);
                xindent +=24;
             }
+
+            else if (strncmp(msg, "<sc", 3) == 0)   // <scxxx> show shape centered)
+            {
+               processed_tag_this_time_through = 1;
+               buff2[0] = msg[3];
+               buff2[1] = msg[4];
+               buff2[2] = msg[5];
+               buff2[3] = 0;
+
+               int s = atoi(buff2);
+               al_draw_bitmap(mBitmap.sprite[s], dx+sxc, sy, 0 );
+               msg[0]= 0;
+            }
+
+
+
             else if (strncmp(msg, "<s", 2) == 0)   // <sxxx> show shape left just)
             {
                processed_tag_this_time_through = 1;
@@ -331,6 +445,15 @@ void mwHelp::help(const char *topic)
                mMiscFnx.chop_first_x_char(msg, 6);
                xindent +=24;
             }
+
+
+
+
+
+
+
+
+
             if (strncmp(msg, "<ms", 2) == 0) // <msxxxxxxx....> show 20 shapes (left just)
             {
                int z;
@@ -470,6 +593,14 @@ void mwHelp::help(const char *topic)
       al_flip_display();
       mLoop.frame_num++;
       mBitmap.update_animation();
+
+      if (mLoop.frame_num % 4 == 0)
+      {
+         if (++warp_anim > 9) warp_anim = 0;
+         if (++portal_anim > 3) portal_anim = 0;
+      }
+
+
       al_rest(0.02);
       while ((mInput.key[ALLEGRO_KEY_ESCAPE][0]) || (mInput.mouse_b[2][0]))
       {
@@ -477,8 +608,36 @@ void mwHelp::help(const char *topic)
          mEventQueue.proc(1);
       }
    }  // end of while not quit
-   al_destroy_bitmap(status_window);
-   al_destroy_bitmap(selection_window);
+   al_destroy_bitmap(sta1);
+   al_destroy_bitmap(sta2);
+   al_destroy_bitmap(sta3);
+   al_destroy_bitmap(sta4);
+   al_destroy_bitmap(sta5);
+   al_destroy_bitmap(sel1);
+   al_destroy_bitmap(sel2);
+   al_destroy_bitmap(sel3);
+   al_destroy_bitmap(sel4);
+   al_destroy_bitmap(eds1);
+   al_destroy_bitmap(flt1);
+   al_destroy_bitmap(ged1);
+   al_destroy_bitmap(tih1);
+   al_destroy_bitmap(tih2);
+   al_destroy_bitmap(tih3);
+   al_destroy_bitmap(tih4);
+   al_destroy_bitmap(tih5);
+   al_destroy_bitmap(tih6);
+   al_destroy_bitmap(tih7);
+   al_destroy_bitmap(tih8);
+   al_destroy_bitmap(tih9);
+   al_destroy_bitmap(tiha);
+   al_destroy_bitmap(tihb);
+   al_destroy_bitmap(tihc);
+   al_destroy_bitmap(tihd);
+   al_destroy_bitmap(tihe);
+   al_destroy_bitmap(tihf);
+   al_destroy_bitmap(tihg);
+   al_destroy_bitmap(tihh);
+
    al_destroy_bitmap(hlift);
    mLoop.help_screens_running = 0;
 }

@@ -364,8 +364,8 @@ In 'Settings' -> 'Main' you can choose between 2 different Game Modes:
 <a22> Completes the level.
 
 
-<l13>        Doors
-<a83> <a05> Take you somewhere in the current level.
+<l13>            Doors
+<s448> <d1> <d2> Take you somewhere in the current level.
 
 
 <l13>    Sproingy
@@ -391,18 +391,17 @@ In 'Settings' -> 'Main' you can choose between 2 different Game Modes:
 <l13>    Message
 <a36> Touch to display a message.
 
+<l13>    Orb
+<a87> Touch or shoot to activate.
 
 
 <l13>             Switch
-<s097><s098><s099><s100> Swap solid and empty blocks.   <a88>  <ab89>
+<s097><s098><s099><s100> Swap solid and empty blocks. <a88> <a89>
 
 
+<l13>    Key                      Locked Block  
+<a48> Opens locked blocks. <a90>       
 
-<l13>    Key
-<a48> Opens matching locked blocks of the same color.
-
-<h13>   Locked Block 1      Locked Block 2      Locked Block 3
-<ab49>                 <ab50>                 <ab51>
 
 
 <section>Bombs
@@ -411,7 +410,7 @@ In 'Settings' -> 'Main' you can choose between 2 different Game Modes:
 
 <ac25>
 
-<c04>    Description:
+<c04>  Description:
 
 
 <c13>Bombs have various blast sizes and fuse lengths.  Any enemy in the blast
@@ -435,16 +434,34 @@ In 'Settings' -> 'Main' you can choose between 2 different Game Modes:
 <c75>the bomb will be thrown upwards!)
 
 
+
+
+<sc534>
+
+<c13>Sticky bombs have spikes that stick to walls.
+
+
+
+
+<sc537>
+
+<c13>Remote detonator bombs have a detachable detonator that you carry with you.
+
+<c13>Pressing [DOWN] activates the detonator.
+
+
+
+
 <section>Rockets
 
 
 
 <ac26>
 
-<c04>    Description:
+<c04>  Description:
 
 
-<c13>When lit, rockets blast upwards until they hit something.
+<c13>When lit, rockets blast until they hit something.
 
 <c13>Then they explode just like a bomb.
 
@@ -497,7 +514,7 @@ Bullets pass through in all directions.
 Shoot these blocks to break them. (Enemy's bullets will break them too.)
 
 
-<ms158000148000000000000000000000000000000000000000000000000000
+<ms158148000000000000000000000000000000000000000000000000000000
 <l15>___________________________________________________________________________
 
 <l04>Bombable Block
@@ -739,14 +756,13 @@ Bombs and rockets will destroy these blocks.
 
 <c15>Here is a recent list of systems the game has been tested on:
 
-<c15>Windows 7
-<c15>Windows 10
-<c15>ubuntu 20.04
-<c15>ubuntu 22.04
-<c15>Linux Mint 20.3
-<c15>Manjaro 21.2.4
-<c15>MX-21
-<c15>Fedora 35
+<c15>windows 7, 10, 11
+<c15>debian 13.8.0
+<c15>ubuntu 22.04, 24.04 26.04
+<c15>linux mint 22.8
+<c15>manjaro 26.1.0
+<c15>MX-25.3
+<c15>Fedora 45.1.4
 <c15>_____________________________________________________________________
 
 
@@ -838,14 +854,17 @@ Bombs and rockets will destroy these blocks.
 
 
 
-<c15> Function Keys (same as game)
-<b15>
+<c07> Function Keys (same as game)
+<b07>
+
 <l13>         [F5] - Zoom Out (decrease scale factor)
 <l13>         [F6] - Zoom In (increase scale factor)
 <l13>    [F5]+[F6] - Reset Zoom (set scale factor to 1.0)
 
 <l13>        [F12] - Toggle Full Screen Mode
-<b15>
+
+<b07>
+
 
 
 <section>Pop Up Menu
@@ -945,67 +964,105 @@ Bombs and rockets will destroy these blocks.
 
 
 
-<sta_w>
+<sta1>
 
 
 
 
 
 
-<c09>The Status Window consists of three main parts:
-
-<l15>               1) The Title bar,
-
-<l15>               2) The Draw Item Display and,
-
-<l15>               3) The View Item Display.
 
 
-<l09>The Title Bar
-
-<l15> - The title bar is the box at the top of the Status Window.
-
-<l15> - In the middle is the current level display.
-
-<l15> - To the right is the current x and y position in the level.
-
-<l15> - On the extreme right is an X which will hide the Status Window.
 
 
-<l09>The Draw Item Display
-
-<l15> - shows what will be inserted into the current level when the left
-
-<l15>   mouse button is pressed.
 
 
-<l09>The View Item Display
-
-<l15> - shows what the mouse is pointing at in the current level.
 
 
-<l09>Moving the Status Window
-
-<l15> - Position the mouse on the title bar of the Status Window.
-
-<l15>   (the border of the title bar should change to yellow)
-
-<l15> - Press and hold the left mouse button.
-
-<l15> - Drag the Status Window to its new location.
-
-<l15> - Release the left mouse button.
 
 
-<l09>Hiding the Status Window
 
-<l15> - Position the mouse over the X on the extreme right of the Status
 
-<l15>   Window Title bar (the X should change to yellow).
 
-<l15> - Press and release the left mouse button
 
-<l15> - To show it again select 'Show Status Window' from the Pop Up Menu
+
+
+
+
+
+
+
+
+<l09>The Status Window consists of:
+
+<b15>
+
+<l09>Title Bar:
+           <sta2>
+
+The title bar is the box at the top of the Status Window.
+
+You can move the Status Window by clicking and dragging the title bar.
+
+In the middle is the currently loaded level.
+
+To the right is the current mouse x and y position within the level.
+
+Further right is an '?' which will display help for Status Window.
+
+On the extreme right is an X which will hide the Status Window.
+
+You can unhide it from the right-click pop-up menu.
+
+<b15>
+
+<l09>Controls:
+          <sta3>
+
+'Tile Draw Mode' can be either 'Tile', 'Flag' or 'Both'. Click to toggle.
+ 
+ (This controls what gets added to the level when adding tiles.)
+
+
+The 'flags' checkbox toggles the display of the flags at the bottom.
+
+
+The 'ndf' checkbox toggles the marking of non-default blocks.
+
+ (non-default block are ones that have different flags than their default)
+
+
+The 'ovr' checkbox toggles the forced showing of overlays in level editor
+
+ (locks, bombable, breakable... set the SHOW OVERLAY flag to always show)
+
+<b15>
+
+
+<l09>Draw Item: <sta4> 
+
+
+
+Shows what will be added to the level when left mouse button is pressed.
+
+
+If 'flags' is checked, below the draw item will be a list of checkboxes
+
+that allow you to change the flags for the draw item.  (Tile Only)
+
+<b15>
+
+
+<l09>View Item: <sta5> 
+
+
+
+Shows what the mouse is pointing at in the current level.
+
+If 'flags' is checked, below the view item will be a list of checkboxes
+
+that allow you to see the flags for the view item. (Tile Only)
+
 
 
 <section>Selection Window
@@ -1013,7 +1070,7 @@ Bombs and rockets will destroy these blocks.
 
 
 
-<sel_w>
+<sel1>
 
 
 
@@ -1048,80 +1105,200 @@ Bombs and rockets will destroy these blocks.
 
 
 
+<l09>The Selection Window consists of three main parts:
 
+<l15>1) The Title Bar,
 
+<l15>2) The Special Items sub-window, and 
 
+<l15>3) The Tile Selection sub-window.
 
 
+<b15>
 
+<l09>Title Bar:
+           <sel2>
 
+The title bar is the box at the top of the Selection Window.
 
+You can move the Selection Window by clicking and dragging the title bar.
 
+In the middle are two words 'Special' and 'Tiles' which toggle the
+special and tile sub-windows.
 
+Further right is an '?' which will display help for Selection Window.
 
-<c09>The Selection Window consists of three main parts:
+On the extreme right is an X which will hide the Selection Window.
 
-<l15>              1) The Title Bar,
+You can unhide it from the right-click pop-up menu.
 
-<l15>              2) The Block Selection sub-window, and
+<b15>
 
-<l15>              3) The Special Items sub-window.
+<l09>Special Items:
+               <sel3>
 
 
-<l09> The Title Bar
 
-<l15> - In the middle are two words 'Blocks' and 'Special' which toggle the
 
-<l15> - block and special sub-windows.
 
-<l15> - On the extreme right is an 'X' which will hide the Selection Window.
 
-<l09> The Block Selection sub-window
 
-<l15> - Position the mouse over a block to display a description of the block.
 
-<l15> - Press the left mouse button to select a block.  The block is copied
+Displays a grid of special items you can add to the level.
 
-<l15> - to the Draw Item.
+When the mouse is on an item, a description will show below.
 
-<l09>The Special Items sub-window
+Clicking on an item will either copy it to the draw item, or run
+a creator that guides you through adding the item.
 
-<l15> - Position the mouse over an item to display a description of the item.
+The '+' and '-' controls increase and decrease the number of rows shown.
 
-<l15> - Press the left mouse button to select the item.  Depending on the
+<b15>
 
-<l15> - item, a creator will run, or the item will be copied to the Draw Item.
+<l09>Tiles:
+       <sel4>
 
-<l09>Moving the Selection Window
 
-<l15> - Position the mouse on the title bar of the Selection Window.
 
-<l15> - The border of the title bar should change to yellow.
 
-<l15> - Press and hold the left mouse button.
 
-<l15> - Drag the Selection Window to its new location.
 
-<l15> - Release the left mouse button.
 
-<l09>Hiding and Showing the sub-windows
 
-<l15> - Position the mouse on the word 'Blocks' or 'Special' in the Title Bar
 
-<l15> - The word should change to yellow.
 
-<l15> - Press the left mouse button to toggle the sub-window on and off.
 
-<l09>Resizing the sub-windows
 
-<l15> - Click the '+' and '-' symbols on the Title Bar of the sub-window.
 
-<l15> - If the sub-window is shrunk below one line it will automatically hide
+Displays a grid of tiles you can add to the level.
 
-<l15>   and must be turned back on with the controls on the Title Bar.
+When the mouse is on an item, a description will show below.
+
+Clicking a tile will copy it to the draw item.
+
+The icons in the title bar will toggle display of tile groups.
+(There are a lot of tiles, too many to show all at once)
+
+'T' will toggle a template overlay for certain tilsets to 
+aid in lining up matching edges. There is also a keyboard 
+shorcut: 'T' to toggle the template overlay.
+
+'#' will toggle gridlines in the tile grid array. This is
+sometimes helpful to see the boundary between tiles.
+
+'+' will turn on all tileset groups.
+ 
+'-' will turn off all tileset groups.
+
+
+
+<section>Filters
+
+
+<l09>Filters:
+         <flt1>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Used to filter types of objects.
+<b15>
+
+The 'View' checkboxes control what types of objects are displayed
+
+in the level editor. It can help reduce clutter when the area you
+
+are working on has many objects or overlapping ones.
+
+<b15>
+
+The 'Edit' checkboxes control what types of objects are affected by:
+
+- Main Edit: objects detected by mouse.
+
+- Edit Selection: copy, paste, move, clear operations.
+
+- Object Viewer: objects detected by mouse.
+
+- Group Edit: add to list. 
+
+<b15>
+
+The 'on' and 'off' buttons set all the checkboxes on or off.
+
+
+The 'X' will hide the filter window. It can be made visible again
+
+by clicking the 'Filters' button in the title bar.
+
 
 
 <section>Edit Selection
+
+
+
+
+<eds1>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 <c15> Performs operations on rectangular selections of a level.
@@ -1129,139 +1306,197 @@ Bombs and rockets will destroy these blocks.
 
 <l09>Changing the Selection
 
-<l15> - Click and drag on the map to set a new selection.
+- Click and drag on the map to set a new selection.
 
 
 <l09>Selection information is displayed in a box above the buttons
 
-<l15>   x: y:        (position of the selection)
+  x: y:        (position of the selection)
 
-<l15>   w: h:        (size of the selection)
+  w: h:        (size of the selection)
 
-<l15>   Enemies:     (number of enemies in the selection)
+  Enemies:     (number of enemies in the selection)
 
-<l15>   Items:       (number of items in the selection)
+  Items:       (number of items in the selection)
 
-<l15>   Lifts:       (number of lifts in the selection)
+  Lifts:       (number of lifts in the selection)
 
 <b15>
 
 <l09>Filters
 
-<l15>The 'Filters' window allows you to choose what types of objects
+The 'Filters' window allows you to choose what types of objects
 
-<l15>are affected by the Copy, Paste, Save, and Clear functions.
+are affected by the Copy, Paste, Save, and Clear functions.
+
+(See the 'Filters' section)
 
 <b15>
 
 <l09>Copying and Pasting the Selection
 
-<l15> - First, select an area by clicking and dragging.
+- First, select an area by clicking and dragging.
 
-<l15> - Press the 'Copy Selection' button.
+- Press the 'Copy Selection' button.
 
-<l15> - Position the 'paste' window with the mouse.
+- Position the 'paste' window with the mouse.
 
-<l15> - Press the left mouse button to paste.
+- Press the left mouse button to paste.
 
-<l15> - Press the 'Paste Selection' button to de-select it.
+- Press the 'Paste Selection' button to de-select it.
 
 
 <l09>Moving the Selection
 
-<l15> - Same as Copy and Paste except the original selection is cleared first.
+- Same as Copy and Paste except the original selection is cleared first.
 
-<l15> - First, select an area by clicking and dragging.
+- First, select an area by clicking and dragging.
 
-<l15> - Press the 'Move Selection' button.
+- Press the 'Move Selection' button.
 
-<l15> - The original selection is cleared.
+- The original selection is cleared.
 
-<l15> - Position the 'paste' window with the mouse.
+- Position the 'paste' window with the mouse.
 
-<l15> - Press the left mouse button to paste.
+- Press the left mouse button to paste.
 
-<l15> - Press the 'Paste Selection' button to de-select it.
+- Press the 'Paste Selection' button to de-select it.
 
 
 <l09>Clearing a Selection
 
-<l15> - Press the 'Clear Selection' button.
+- Press the 'Clear Selection' button.
 
 
 <l09>Saving the Selection to disk
 
-<l15> - Press the 'Save to Disk' button.
+- Press the 'Save to Disk' button.
 
-<l15> - Choose a filename and click OK.
+- Choose a filename and click OK.
 
 
 <l09>Loading a Selection from disk
 
-<l15> - Press the 'Load From Disk' button.
+- Press the 'Load From Disk' button.
 
-<l15> - Choose a filename and click OK.
+- Choose a filename and click OK.
 
-<l15> - Position the 'paste' window with the mouse.
+- Position the 'paste' window with the mouse.
 
-<l15> - Press the left mouse button to paste.
+- Press the left mouse button to paste.
 
-<l15> - Press the 'Paste Selection' button to de-select it.
-
-
-<b15>
-<c15>Block Tools
-<b15>
-<c09>These buttons are only shown if the current Draw Item is a block.
-<b15>
-
-<l09>Fill<l15> - Fills the selection with the Draw Item.
+- Press the 'Paste Selection' button to de-select it.
 
 
-<l09>Frame<l15> - Frames the selection with the Draw Item.
+<l09>Mirrored Copy
 
+- If you hold SHIFT while clicking 'Copy Selection',
 
-<l09>Floodfill<l15> - Replaces all adjacent similar blocks with the Draw Item.
+  the copy will be mirrored in the x axis.
 
 
 <section>Group Edit
 
 
+
+<ged1>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <c15> Performs operations on groups of objects (enemies and items only)
 <b15>
 
+There are 2 main windows in Group Edit Mode:
 
-<l13>How to use
+Group Edit List and Group Edit Controls
+
+(as well as the common Filters window and Selection area)
+
+
+<l13>How to use: 
 <b15>
 
-- Add objects to the Group Edit Object List.
+- Add objects to the Group Edit List.
 
-- Choose an action from the Group Edit Control window and apply it.
+- Apply actions from Group Edit Controls.
 
 - Only actions that apply to all objects in the list are shown.
 
 
-<l13>The filters window
+<l13>Adding objects to the list:
 <b15>
 
-Select the filters for the object types you want to work with.
+The Filters window determines which types of objects are added.
+
+(see the 'Filters' section)
 
 Objects that can be added to the list have a blue outline.
 
 Objects that have already been added to the list have a red outline.
 
 
-<l13>Adding objects to the list:
-<b15>
 
-<l06>To add a single object:
+<l06>Add single objects mode:
 
 Right-click on the object list and choose <l09>'Hide Selection'
 
 Click on any blue outlined object to add it to the list.
 
 
-<l06>To add multiple objects:
+<l06>Add multiple objects mode:
 
 Right-click on the object list and choose <l09>'Show Selection'
 
@@ -1281,7 +1516,7 @@ Hold SHIFT while drawing a box with the mouse
 This will add all objects in the selection and turn on their filters.
 
 
-<l13>To remove objects from the list:
+<l13>Removing objects from the list:
 <b15>
 
 SHIFT-click an object in the list to remove it.
@@ -1298,6 +1533,8 @@ Once added to the list, the object will be outlined in red on the map.
 
 Mouse over an object in the list and it will flash on the map.
 
+Mouse over an object on the map and it will flash in the list.
+
 Click and drag a list item up or down to reorder the list.
 
 
@@ -1308,29 +1545,30 @@ Depending on the objects in the list, different controls will be listed.
 
 Only controls that apply to all objects in the list are shown.
 
+If there are a lot of controls, you can minimize them with '-' and '+'.
+
 Each control starts with the name of the control or parameter,
 Then the current min, max, and average of all objects in the list.
-Then 2 sliders for min and max.
+Then 2 sliders for v1 and v2.
 Then an action button:
 
 The action buttons toggle through these settings:
 
-<l04>Randomize
-Sets all to a random value from Min to Max.
+<l08>Random from v1 to v2
+Sets all to a random value between v1 and v2.
 
-<l04>Step from Min to Max
-Starts at Min for the first object in the list and increments to Max
-for the last object in the list.
+<l08>Step from v1 to v2
+Sets the first object to v1 and increments to v2 for the last object.
 
-<l04>Set all to Min
-Sets all to Min.
+<l08>Set all to v1
+Sets all to v1.
 
-<l04>Set all from 1st obj
+<l08>Set all from 1st obj
 Sets all to the value of the first object in the list.
 
 
-Once you have chosen the action and the Min and Max values,
-Press the <l10>'Do It! <l15> button to apply the action.
+Once you have chosen the action and the v1 and v2 values,
+Press the <l10>'Apply'<l15> button to apply the action.
 
 
 <l13>Special Controls
@@ -1348,30 +1586,81 @@ Can choose a random direction or make them aim at the 'Start' block.
 
 
 
-<section>Tile Helper
+<section>Tile Helper Main
+
+
+
+<tih1>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 <c15>Tile Helper assists with applying tilesets.
 
-<c15>It automatically selects the proper tile for edges, corners, ends, etc.
+<c15>It attempts to select the proper tiles for edges, corners, ends, etc.
 <b15>
 
 
-<l13>How to use.
+<l13>How to Use
 <b15>
 - Add marks to tiles you want to work with.
 
-- Choose a tileset to apply to the marked tiles.
+- Modify the marked tiles.
 
 
-<l13>Modify Which Tiles Are Marked.
+<l13>Show Which Tiles Are Marked
 <b15>
+Toggle the button 'Show Marks' 'Hide Marks' 'Show Levels' to 'Show Marks'
+
+'Show Levels' will be explained in the section 'Frame Tools'
+
 Tiles that are marked have a flashing outline and 'X'.
 
-The number of marked tiles is shown in purple.
+The number of marked tiles is shown on the purple button.
+
+
+<l13>Modify Which Tiles Are Marked
+<b15>
 
 <l15>Click <l14>'Clear All'<l15> to remove all marks.
-<b15>
 
 Toggle 'Action' between <l09>'Add Marks' <l15>and <l09>'Remove Marks'
 
@@ -1395,14 +1684,364 @@ If 'Filter' is set to a match type, the following option is available:
 
 Toggle 'Match' between: <l07>'Specific Tile Only' <l15>and <l07>'All Tiles In Set'
 
-
-<l13>Apply a new tileset.
 <b15>
-Once you have all the tiles you want marked, choose a tileset to 
-transform the marked tiles to a new tileset.
+
+Now that you have tiles marked, there are many ways you can modify them:
 
 
-(You might want to save your work first, just in case!)
+
+<section>Tile Helper - Replace Tools
+
+
+<b15>
+
+There are 4 modes that can be selected from the drop down list:
+
+<b15>
+
+
+
+  <tih3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  Marked tiles are replaced by tiles from the current tilset.
+
+  In this mode there is a list of digits and tile positions.
+  Type a digit [0-9] to toggle different options for tile positions.
+
+  Choose the current tileset by clicking in the 'Tilesets' section.
+
+
+<b15>
+
+
+
+  <tih2>
+
+
+
+
+
+  Marked tiles are replaced with one selected tile.
+
+  Choose the tile by clicking the icon.
+
+
+<b15>
+
+
+
+  <tih6>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  Changes only the flags for the marked tiles.
+
+
+<b15>
+
+
+
+  <tih5>
+
+
+
+
+
+  Translates exactly between the same type of tilesets.
+
+  Choose the current tileset by clicking in the 'Tilesets' section.
+
+
+<b15>
+
+
+Check the 'preview' box to view an overlay of what would be applied.
+
+Click 'Commit' to apply the changes. 
+
+It's not really permanent until you save the level though.
+
+
+
+<section>Tile Helper - Pattern Tools
+
+
+
+
+  <tih7>
+
+
+
+
+
+
+
+
+
+
+
+
+  Applies a tile pattern to the marked tiles.
+
+  Choose 'Select Pattern' to select a tile pattern from the level. 
+
+  Use the x and y step sliders to offset the pattern as it is applied.
+
+  Check the 'preview' box to view an overlay of what would be applied.
+
+  Click 'Commit' to apply the changes. 
+
+  It's not really permanent until you save the level though.
+
+
+
+
+<section>Tile Helper - Frame Tools
+
+
+
+  <tih8>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  This mode detects frames or layers in rectangular areas.
+
+  It can then apply tilesets based on the frame level.
+
+
+<l13>How to Use
+<b15>
+Mark frames as you normally would.
+
+Toggle the button 'Show Marks' 'Hide Marks' 'Show Levels' to 'Show Levels'
+
+All the marks should now be numbers instead of X's
+
+
+<tih9>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<b15>
+Click the 'Detect' button to find frames:
+
+
+<tiha>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<b15>
+Choose a tileset and preset: (and check preview)
+
+
+<tihb>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<b15>
+Turn off the number display to see better:
+
+
+<tihc>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<b15>
+You can invert the frame level by clicking the "I" button.
+
+
+<tihd>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<b15>
+Each frame can be set to any of these values
+
+
+<tihe>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<b15>
+Uncheck Common Tileset to specify a different tileset for each section
+
+
+<tihf>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<b15>
+You can add more sections if needed
+
+
+<tihg>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1795,8 +2434,9 @@ transform the marked tiles to a new tileset.
 <section>Door Viewer
 
 
-<h14>        Door
-<a83> <a05>
+<h14>            Door
+<s448> <d1> <d2>
+
 <b15>
 
 <l04>    Description:
@@ -1818,16 +2458,13 @@ transform the marked tiles to a new tileset.
 <l15>  - Does the item fall, or is it stationary, or carryable?
 
 
-<l09> Door Type:[Normal:Exit Only]
+<l09> Set Type to Linked Item | Set Type to Exit Only
 
-<l15>  - If Exit Only, the door is only a destination for another door.
+<l15>  - Changes from one mode to another.
 
-<l15>  - In Exit Only mode most other buttons are disabled.
+<l09> Destination Door
 
-
-<l09> Set Destination Item
-
-<l15>  - Prompts to set the destination door item used in Normal mode.
+<l15>  - Prompts to set a new destination door.
 
 
 <l09> Entry Type: [Enter with UP | Enter with DOWN | Enter Immediate]
@@ -1854,16 +2491,16 @@ transform the marked tiles to a new tileset.
 <l15>  - Otherwise the destination might move before the player gets there.
 
 
-<l09> Exit Link: [never show | always show | when player touches]
+<l09> Exit Link: [never show | always show | when touched]
 
 <l15>  - Draws a line to the 'Linked Destination'
 
-<l15>  - always, never, or only when the player is touching on the door
+<l15>  - always, never, or only when the player is touching the door
 
 
-<l09> Draw Type: [Animated Warp | Static Door | Hidden]
+<l09> Draw Type: [Hidden | Door | Warp | Portal]
 
-<l15>  - Toggles the door's display shape.
+<l15>  - Sets the doors draw mode.
 
 
 <l09> Select Door Color
@@ -1871,9 +2508,25 @@ transform the marked tiles to a new tileset.
 <l15>  - Choose a new color for the door.
 
 
+<l09> Scale (50-400) 100 = 1.00 scale
+
+<l15>  - Sets the draw scale for the door.
+
+
+<l09> Rotate [None | Normal | 180]
+
+<l15>  - Sets the rotation mode for the door.
+
+<l15>    - 'None'   - no rotation
+
+<l15>    - 'Normal' - rotated based on destination door location
+
+<l15>    - '180'    - save as normal but with 180 degree shift
+
+
 <l09> Change Linked to Match
 
-<l15>  - Changes the color and draw type of all linked doors to match.
+<l15>  - Sets color, draw type, size and rotation of all linked doors to match.
 
 
 
@@ -2576,12 +3229,12 @@ The Damage Area can be hidden or shown in various ways.
 <b15>
 
 <h14>             Solid Blocks
-<sb172><sb173><sb174><sb175>
+<sb076><sb077><sb078><sb079>
 
 <b15>
 
 <h14>             Hollow Blocks
-<sb007><sb008><sb009><sb010>
+<sb072><sb073><sb074><sb075>
 
 <b15>
 
@@ -3832,13 +4485,13 @@ purplemartians.org/history.html
 
 <c08>________________________________________
 
-<c15>Copyright 1997-2024 Michael David Weiss
+<c15>Copyright 1997-2026 Michael David Weiss
 <c08>________________________________________
 
 <c15>Music by Russel Hoy - Copyright 2000
 <c08>________________________________________
 
-<c15>Last Update: May 1, 2024 to version 7.24.0501.1
+<c15>Last Update: Dec 13, 2026 to version 8.0.261213.rc1
 <c08>_________________________________________________________
 
 <c15>Released under the zlib license (see license.txt)
@@ -3864,18 +4517,20 @@ purplemartians.org/history.html
 <c13>Created with:
 <c08>_______________________________________________________________________
 
-<c11>Allegro 5.2.8
+<c11>Allegro 5.2.12
 <c15>Allegro is an amazing cross-platform game programming library.
 <c15>It abstracts many low level functions for graphics, sound, input, etc.
 <c08>_______________________________________________________________________
 
-<c11>MinGW-w64 12.1.0
+<c11>MinGW-w64 11.0 (windows version)
 <c15>The MinGW-w64 project is a complete runtime environment for gcc to
 <c15>support binaries native to Windows 64-bit and 32-bit operating systems.
 <c08>_______________________________________________________________________
 
-<c11>Code Blocks 20.03
-<c15>The open source, cross-platform IDE
+<c11>gcc version 13.3.0 (linux version)
+<c08>_______________________________________________________________________
+
+<c11>CLion 2025.3.6.3 
 <c08>_______________________________________________________________________
 
 <c11>libnet-0.10.11

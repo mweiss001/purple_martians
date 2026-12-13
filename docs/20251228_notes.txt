@@ -62271,6 +62271,136 @@ documented Server File Transfer
 
 
 
+max level for visual level select....and other things...
+
+   // int old_mln = mVisualLevel.max_level_num;
+   // mWidget.slideri(xa, ya, xb, bts,  0,0,0,0,  0,8,15,15, 0,0,1,0, mVisualLevel.max_level_num, 100, 4, 1, "Max Level Number for Visual Level Select:");
+   // if (old_mln != mVisualLevel.max_level_num) mVisualLevel.load_visual_level_select_done = 0;
+   // ya -=2;
+
+
+extra test levels
+erase, move...
+
+remove from settings and save load
+   mWidget.mCheckBox(0, xa, xb, ya, bts, 0, mDemoMode.demo_debug_running_demo_saves_level_data,        "Running demo always saves level data", 15, 15, 0);
+
+I think I have a subtle bug in perfect
+i want to use <= par time not < 
+done
+
+
+go through all settings pages and have a look...good
+
+renable the limits for unlocking areas...done
+
+
+
+2026-12-12 17:11:08
+
+help
+
+done item
+
+next bombs
+add sticky and remote..done
+
+Level Editor Menu
+(pop up menu is good)
+
+How about the other menu?
+
+
+also mention in help:
+with zoom and other stuff
+CTRL F5+F6 zoom level to fit vertically
+I wonder if I could do the same for horizontally..done
+SHIFT F5+F6 zoom level to fit horizontally
+
+
+
+
+2026-12-13 03:46:43
+
+still working on help screens...
+I have status window done and am working on selection window
+tweaked some height of titlebars and toolbars in status and selection windows
+
+2026-12-13 06:13:38
+
+I am done with status and selection
+
+Moving on to Edit Selection..done
+
+Filters..done
+I want to add a help button to filters
+
+Next Group Edit
+
+Can I make the help screens show more than what is visible on the screen?..not easily...
+I could prerender everything and only update the animated things....
+
+Or I could just make the area wider...
+
+The only reason I have for this is so that things don't disappear (bitmaps mostly)
+when the top of them goes off the screen...
+
+I think I am done with group edit...
+
+Next Tile Helper
+this one took a long time...
+
+
+what next?
+
+done
+
+
+2026-12-13 14:19:06
+I want to do a full release
+
+I guess start with level icons and commit
+
+
+8.0.261213.rc1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

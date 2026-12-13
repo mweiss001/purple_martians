@@ -70,8 +70,9 @@ class mwTileHelper
 
    void invert_marks();
 
-   void remove_bound();
    void find_bound(int max_lev);
+
+
    void find_adjacent(int x, int y);
    void find_connected(int x, int y, int group);
    bool test4(int v1, int v2, int v3, int v4, int lv, int t1, int t2, int t3, int t4);

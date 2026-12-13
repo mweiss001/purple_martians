@@ -6,7 +6,6 @@ BUGS!!
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
-
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -16,22 +15,122 @@ TO DO
 ------------------------------------------------------------------------------
 
 
+find a windows 7 machine to test on
+
+update list of tested programs
+
+
 
 what do I really need to do before release?
 
+
+
+
+
+----------------------------------------------------
 figure out linux version
 - appimage?
 can linux have desktop launcher icon?
 can linux run saved files with associations like windows
 
 
+can I simply copy the allegro so to a common place?
 
 
-test the netgame and server stuff
 
-renable the limits for unlocking areas
 
-max level for visual level select....
+
+----------------------------------------------------
+
+
+test the netgame and server stuff more
+
+
+
+
+
+help screens
+----------------
+
+redo version on last page
+
+
+redo list of supported systems
+
+level editor main menu
+
+
+
+
+viewers:
+
+all items with stat fall carry
+
+damage - new draw areas and maybe more like clone lift geom
+
+alter - better description of modes..and color
+
+timer...maybe good
+
+trigger..mostly good but maybe lift geo clone
+
+start...now has trigger input also
+
+hider??
+
+gate??
+
+lifts will have a lot of changes
+
+enemies?
+all enemies now have common invisible, invincible, skip count....
+
+
+
+Events
+make sure all are listed
+also mention about multiple receivers of same event OK, but not multiple senders!!
+
+
+
+remove log file viewer...
+does it even work??
+holy shit it kinda does...leave it...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -161,16 +260,6 @@ add to settings:
 
 
 
-
-help screens
-----------------
-- fix references to bombable blocks, breakable, switchable...done
-- at the start of level editor, mention only available in classic mode...done
-- give credit to where I got tilesets and sound effects...done
-- add description for status window controls
-- get a new pic for lift
-- redo tile helper
-- redo block selection
 
 
 -------------------------------------------

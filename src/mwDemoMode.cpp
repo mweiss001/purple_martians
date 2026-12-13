@@ -81,11 +81,10 @@ void mwDemoMode::play_all_demos_and_save_stats(const int x, const int y)
    if (!load_demo_file_array()) return;
 
    // save initial state
-   const int old_demo_debug_running_demo_saves_level_data = demo_debug_running_demo_saves_level_data; // get initial state
-   const int old_sound_on = mSound.sound_on;
-
-   demo_debug_running_demo_saves_level_data = 1; // force save stats
+   int old_sound_on = mSound.sound_on;
    mSound.sound_on = 0; // no sound
+
+   running_demo_saves_level_data = 1; // force save stats
 
    //num_demo_filenames = 10; // debug smaller list
 
@@ -107,8 +106,9 @@ void mwDemoMode::play_all_demos_and_save_stats(const int x, const int y)
 
 
    // restore initial state
-   demo_debug_running_demo_saves_level_data = old_demo_debug_running_demo_saves_level_data;
    mSound.sound_on = old_sound_on;
+
+   running_demo_saves_level_data = 0;
 
    // restore local player color and name
    mConfig.load_config();

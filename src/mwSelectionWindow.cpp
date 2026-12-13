@@ -1077,20 +1077,21 @@ void mwSelectionWindow::draw(mwRect<int> &rect, int d, int have_focus)
    // calculate y positons
 
    // running y position, starting at first line below title bar
-   int yc = rect.y1 + 11;
+   int yc = rect.y1 + 12;
 
    // set special y position
-   int select_window_special_height = mSelectionWindow.special_array_cur_lines*20 + 13;
+   int select_window_special_height = mSelectionWindow.special_array_cur_lines*20 + 14;
    int select_window_special_y1 = yc;
    int select_window_special_y2 = select_window_special_y1 + select_window_special_height;
    if (mSelectionWindow.special_on) yc += select_window_special_height;
 
    // set block y positions
    int select_window_block_height = mSelectionWindow.block_array_num_lines*20 + 14;
+   // adjust height -2 when nothing but titlebar is shown
+   if (mSelectionWindow.block_array_num_lines == 0) select_window_block_height -= 2;
    int select_window_block_y1 = yc;
    int select_window_block_y2 = select_window_block_y1 + select_window_block_height;
    if (mSelectionWindow.block_on) yc += select_window_block_height;
-
 
    // set text start y
    int select_window_text_y = yc;
@@ -1098,9 +1099,7 @@ void mwSelectionWindow::draw(mwRect<int> &rect, int d, int have_focus)
    // set window height
    rect.setHeight(yc-rect.y1);
 
-
    int color = 9;
-
 
    // erase background
    rect.draw_filled_rectangle(mColor.pc[0]);
@@ -1114,7 +1113,7 @@ void mwSelectionWindow::draw(mwRect<int> &rect, int d, int have_focus)
    int x2 = rect.x2;
 
    // make rect for title bar
-   mwRect<int> title_bar_rect = mwRect<int>::fromX1Y1X2Y2(x1, y1, x2, y1+11);
+   mwRect<int> title_bar_rect = mwRect<int>::fromX1Y1X2Y2(x1, y1, x2, y1+12);
 
    // title bar background
    title_bar_rect.draw_filled_rectangle(mColor.pc[color+192]);
@@ -1129,16 +1128,15 @@ void mwSelectionWindow::draw(mwRect<int> &rect, int d, int have_focus)
    int by1 = title_bar_rect.y1+2;
 
 
-   if (mWidget.mButton(0, x2-10,  x2-2,     1, by1, 9,    0, 0, 0, 1,   0, 0, 9, 0, 0, "X",        d)) mLevelEditor.mWM.mW[2].active = 0;
-   if (mWidget.mButton(0, x2-22,  x2-14,    1, by1, 9,    0, 0, 0, 1,   0, 0, 9, 0, 0, "?",        d)) mHelp.help("Selection Window");
-   if (mWidget.mButton(0, x2-153, x2-105,   1, by1, 9,    0, 0, 0, 1,   0, 0, 9, 0, 0, "Tiles",    d)) mSelectionWindow.block_on = !mSelectionWindow.block_on;
-   if (mWidget.mButton(0, x2-90,  x2-34,    1, by1, 9,    0, 0, 0, 1,   0, 0, 9, 0, 0, "Special",  d)) mSelectionWindow.special_on = !mSelectionWindow.special_on;
-
+   if (mWidget.mButton(0, x2-10,  x2-2,   1, by1, 9,    0, 0, 0, 1,   0, 0, 9, 0, 0, "X",        d)) mLevelEditor.mWM.mW[2].active = 0;
+   if (mWidget.mButton(0, x2-22,  x2-14,  1, by1, 9,    0, 0, 0, 1,   0, 0, 9, 0, 0, "?",        d)) mHelp.help("Selection Window");
+   if (mWidget.mButton(0, x2-153, x2-97,  1, by1, 9,    0, 0, 0, 1,   0, 0, 9, 0, 0, "Special",  d)) mSelectionWindow.special_on = !mSelectionWindow.special_on;
+   if (mWidget.mButton(0, x2-82,  x2-46,  1, by1, 9,    0, 0, 0, 1,   0, 0, 9, 0, 0, "Tiles",    d)) mSelectionWindow.block_on = !mSelectionWindow.block_on;
 
    if (mSelectionWindow.special_on)
    {
       // make rect for special title bar
-      mwRect<int> special_title_bar_rect = mwRect<int>::fromX1Y1X2Y2(x1, select_window_special_y1, x2, select_window_special_y1+11);
+      mwRect<int> special_title_bar_rect = mwRect<int>::fromX1Y1X2Y2(x1, select_window_special_y1, x2, select_window_special_y1+12);
 
       // special title bar background color
       special_title_bar_rect.draw_filled_rectangle(mColor.pc[color+192]);
@@ -1168,7 +1166,7 @@ void mwSelectionWindow::draw(mwRect<int> &rect, int d, int have_focus)
          {
             int tn = mSelectionWindow.pdes[c].ia[1]; // default is the mBitmap.tile in PDEi[c][1]
             if (tn > 999) tn = mBitmap.zz[0][tn-1000]; // ans
-            al_draw_bitmap(mBitmap.sprite[tn], x1+(c-((c/16)*16) )*20+1, select_window_special_y1+12+(c/16*20), 0 );
+            al_draw_bitmap(mBitmap.sprite[tn], x1+(c-((c/16)*16) )*20+1, select_window_special_y1+13+(c/16*20), 0 );
          }
 
       if (!d)
@@ -1308,7 +1306,6 @@ void mwSelectionWindow::draw(mwRect<int> &rect, int d, int have_focus)
 
       // make rect for block area
       mwRect<int> block_area_rect = mwRect<int>::fromX1Y1X2Y2(x1, select_window_block_y1+13, x2, select_window_block_y2-1);
-
 
       // draw blocks
       for (int y=0; y<mSelectionWindow.block_array_num_lines; y++)

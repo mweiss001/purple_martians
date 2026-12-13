@@ -1364,31 +1364,17 @@ void mwTileHelper::invert_marks()
    }
 }
 
-
-// not used
-void mwTileHelper::remove_bound()
-{
-   for (int a=0; a<100; a++)
-      for (int b=0; b<100; b++)
-         if (thl[a][b])
-         {
-            find_adjacent(a, b);
-            // if block is bound on all 8 sides in selection, remove from level
-            if (l && r && t && b && tl && tr && bl && br) mLevel.l[a][b] = 0;
-         }
-
-   // de-select if removed
-   for (int a=0; a<100; a++)
-      for (int b=0; b<100; b++)
-         if (thl[a][b] && !mLevel.l[a][b]) thl[a][b] = 0;
-
-   mLevel.init_level_background();
-}
-
-
 // increments value if bound
 void mwTileHelper::find_bound(int max_lev)
 {
+
+   // change all marks(levels) to 1
+   for (int a=0; a<100; a++)
+      for (int b=0; b<100; b++)
+         if (thl[a][b]) thl[a][b] = 1;
+
+
+
    mark_overlay = 2;
 
    int lev = 1;
@@ -1403,7 +1389,7 @@ void mwTileHelper::find_bound(int max_lev)
             {
                find_adjacent(a, b);
 
-               // if block is bound on all 8 sides by block of same or greater lev, increment
+               // if tile is bound on all 8 sides by tile of same or greater lev, increment
                if (l>=lev && r>=lev && t>=lev && b>=lev && tl>=lev && tr>=lev && bl>=lev && br>=lev)
                {
                   thl[a][b]++;
@@ -1412,7 +1398,7 @@ void mwTileHelper::find_bound(int max_lev)
             }
 
       if (set == 0) quit = 1;
-      if (++lev > max_lev) quit = 1;
+      if ((!quit) && (++lev > max_lev)) quit = 1;
    }
    frames_detected = lev;
 }
@@ -2175,7 +2161,7 @@ void mwTileHelper::draw(mwWindow & w)
    int x2 = w.rect.x2;
    int y1 = w.rect.y1;
 
-   if (mWidget.mButton(0, x2-12, x2-4,   1, y1+2, 9,    0, 0, 0, 1,   0, 0, 15, 0, 0, "?",   d)) mHelp.help("Tile Helper");
+   if (mWidget.mButton(0, x2-12, x2-4,   1, y1+2, 9,    0, 0, 0, 1,   0, 0, 15, 0, 0, "?",   d)) mHelp.help("Tile Helper Main");
 
    int x3 = x2-98;
    mWidget.mCheckBoxWithToolTip(1, x3, 50, 1, y1, 12, 1, -1, show_pattern_tools, "pattern", 15, 15, d, "show pattern tools");

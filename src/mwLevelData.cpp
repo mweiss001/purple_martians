@@ -9,73 +9,64 @@
 #include "mwEditSelection.h"
 #include "mwGmInfo.h"
 #include "mwLevelIcons.h"
-#include "mwLoop.h"
 #include "mwMain.h"
 #include "mwNetgame.h"
 #include "mwSql.h"
 #include "mwTriggerEvent.h"
-#include "pm.h"
-#include "pm.h"
-#include "pm.h"
-#include "pm.h"
-#include "pm.h"
-
-
 
 
 void mwLevel::add_play_data_record(int lev, int type)
 {
    //printf("void mwLevel::add_play_data_record(lev:%d, type:%d))\n", lev, type);
 
-   if (mNetgame.ima_client) return; // clients do not save locally
-   if (lev == 1) return;            // never save for overworld
-
    int save_flag = 1;
+
    if (mPlayer.syn[mPlayer.active_local_player].control_method == PM_PLAYER_CONTROL_METHOD_DEMO_MODE) save_flag = 0; // if running demo mode, don't save data
-   if (mLevel.skc_trigger_demo_cheat) save_flag = 1;                        // in cheat mode save data
-   if (mDemoMode.demo_debug_running_demo_saves_level_data) save_flag = 1;   // or if this is option is set
-   if (save_flag)
+   if (skc_trigger_demo_cheat) save_flag = 1;             // in cheat mode save data
+   if (mDemoMode.running_demo_saves_level_data) save_flag = 1;   // or if this is option is set
+
+   if (mNetgame.ima_client) save_flag = 0; // clients never save
+   if (lev == 1) save_flag = 0;            // never save for overworld
+
+   if (!save_flag) return;
+
+   mLevel.skc_trigger_demo_cheat = 0;
+
+   if (type == 0)
    {
-      mLevel.skc_trigger_demo_cheat = 0;
-      if (type > 1)  // debug - mark level complete with FIRE on gate
-      {
-         char sql[2000];
-
-         int coins = 0;
-         int time = data[lev].time_par;
-
-         if (type == 2) // complete
-         {
-            time += 1200;
-            coins = 0;
-         }
-         if (type == 3) // coin complete
-         {
-            time += 1200;
-            coins = data[lev].tot_coins;
-         }
-         if (type == 4) // perfect
-         {
-            time = data[lev].time_par - 1;
-            coins = data[lev].tot_coins;
-         }
-         sprintf(sql, "INSERT INTO play_data (level, time, completed, num_players, player_respawns, enemies_killed, enemies_left, coins_collected) VALUES(%d, %d, %d, %d, %d, %d, %d, %d);", lev, time,  1, 0, 0,0,0,coins);
-
-         //printf("sql:%s \n", sql);
-         mSql.execute_sql(sql, mSql.db_play_data);
-      }
-      else
-      {
-         mGmInfo.calc();
-         mGmInfo.add();
-      }
-
-      mLevel.calc_level_stats(lev);
-      check_achievements();
-      save_data();
-      level_stats_bmp_msg_type = 0;
+      mGmInfo.calc();
+      mGmInfo.add();
    }
+   else // debug - mark level complete with FIRE on gate
+   {
+      int coins = 0;
+      int time = data[lev].time_par;
+      if (type == 2) // complete
+      {
+         time += 1200;
+      }
+      if (type == 3) // coin complete
+      {
+         time += 1200;
+         coins = data[lev].tot_coins;
+      }
+      if (type == 4) // perfect
+      {
+         //time -= 1;
+         coins = data[lev].tot_coins;
+      }
+      char sql[2000];
+      sprintf(sql, "INSERT INTO play_data (level, time, completed, num_players, player_respawns, enemies_killed, enemies_left, coins_collected) VALUES(%d, %d, %d, %d, %d, %d, %d, %d);", lev, time,  1, 0, 0,0,0,coins);
+      //printf("sql:%s \n", sql);
+      mSql.execute_sql(sql, mSql.db_play_data);
+   }
+
+   calc_level_stats(lev);
+   check_achievements();
+   save_data();
+   level_stats_bmp_msg_type = 0;
 }
+
 
 // iterates all play_data for level and sets these variables
 void mwLevel::calc_level_stats(int lev)
@@ -160,7 +151,7 @@ void mwLevel::calc_level_stats(int lev)
    }
 
    if (data[lev].times_beat) data[lev].time_average = time_played_completed_only / data[lev].times_beat; // average time (only count completed records)
-   if ((data[lev].time_best_all_coins > 0) && (data[lev].time_best_all_coins < data[lev].time_par)) data[lev].status = 4; // perfect
+   if ((data[lev].time_best_all_coins > 0) && (data[lev].time_best_all_coins <= data[lev].time_par)) data[lev].status = 4; // perfect
 }
 
 
@@ -192,7 +183,6 @@ void mwLevel::make_level_name_web_includes()
 
    fclose(filepntr_PHP);
    fclose(filepntr_JS);
-
 }
 
 
@@ -273,35 +263,33 @@ void mwLevel::check_achievements()
 
    // printf("check_achievements()\n");
 
-
-
    // area 1
-   if (count_area_levels_complete(1) >= 1) // 2
+   if (count_area_levels_complete(1) >= 2) // 2
    {
       overworld_area_array[2].visible = 1; // make next area visible
    }
 
    // area 2
-   if (count_area_levels_complete(2) >= 1) // 4
+   if (count_area_levels_complete(2) >= 4) // 4
    {
       overworld_area_array[3].visible = 1; // make next area visible
    }
 
    // area 3
-   if (count_area_levels_complete(3) >= 1) // 6
+   if (count_area_levels_complete(3) >= 6) // 6
    {
       overworld_area_array[4].visible = 1; // make next area visible
    }
 
    // area 4
-   if (count_area_levels_complete(4) >= 1) // 8
+   if (count_area_levels_complete(4) >= 8) // 8
    {
       overworld_area_array[5].visible = 1; // make next area 5 (dungeon) visible
       overworld_area_array[6].visible = 1; // make next area 6 (escape) also visible (but it still should be locked)
    }
 
    // area 5 (dungeon)
-   if (count_area_levels_complete(5) >= 1) // 10
+   if (count_area_levels_complete(5) >= 10) // 10
    {
       overworld_area_array[6].locked = 0; // unlock final area (escape)
    }
@@ -311,6 +299,8 @@ void mwLevel::check_achievements()
    {
       overworld_area_array[7].visible = 1; // make next area visible
       overworld_area_array[8].visible = 1; // make next area visible
+      overworld_area_array[9].visible = 1; // make next area visible
+
    }
 }
 

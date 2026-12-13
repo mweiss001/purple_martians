@@ -170,7 +170,7 @@ void mwLoop::game_menu()
 
          if (top_menu_sel == 0) // visual level select
          {
-            int r = mVisualLevel.visual_level_select(200);
+            int r = mVisualLevel.visual_level_select(150);
             if (r == 1) top_menu_sel = 1; // start new game
             if (r == 3) top_menu_sel = 6; // start level editor
          }

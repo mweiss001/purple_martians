@@ -52,7 +52,7 @@ class mwDemoMode
 
    float overlay_opacity{};
 
-   int demo_debug_complete_level_on_gate_with_fire{};
-   int demo_debug_running_demo_saves_level_data{};
+   int debug_complete_level_by_pressing_fire_on_gate{};
+   int running_demo_saves_level_data{};
 };
 extern mwDemoMode mDemoMode;

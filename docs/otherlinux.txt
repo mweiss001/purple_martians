@@ -1,8 +1,5 @@
 
 
-
-
-
 I really need to put what version of pm and what date I tested in on.
 
 These are all pretty old....probably from 2018
@@ -50,10 +47,33 @@ wont load past boot screen on nv59
 
 
 
+20261213
+---------------
 
 
+version 8.0.261126.beta something
+Dell latitude 5420 i5 8350u 8G RAM
 
 
+linuxmint-22.2-xfce-64bit
+-------------------------
 
+works with ./pml
+copying to /usr/local/lib/ did nothing
+copying to /usr/lib/ worked
+need both 
+liballegro_monolith.so.5.2
+libdumb.so.1
+
+to get openssh working
+
+sudo apt update
+sudo apt install openssh-server
+passwd
+
+
+debian 13.8.0-xfce
+------------------
+exactly the same
 
 

@@ -2,6 +2,7 @@
 
 #include "pm.h"
 #include "mwLevel.h"
+#include "mwItem.h"
 #include "mwBitmap.h"
 #include "mwColor.h"
 #include "mwLoop.h"
@@ -270,7 +271,7 @@ void mwItem::proc_gate_collision(int p, int i)
       if (p == 0) mConfig.save_config(PM_CFG_SAVE_OVERWORLD_GATE_LAST_TOUCHED); // clients do not save to config
    }
 
-   if ((mDemoMode.demo_debug_complete_level_on_gate_with_fire) && (m_parent.mPlayer.syn[p].fire))
+   if ((mDemoMode.debug_complete_level_by_pressing_fire_on_gate) && (m_parent.mPlayer.syn[p].fire))
    {
       if (mInput.SHFT())
       {

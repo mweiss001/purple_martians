@@ -58,7 +58,7 @@ void mwLevelEditor::init_windows()
    mWM.mW[1].layer = 0;
    mWM.mW[1].active = 1;
    mWM.mW[1].set_pos(100, 100);
-   mWM.mW[1].set_size(320, 53);
+   mWM.mW[1].set_size(320, 55);
    mWM.mW[1].set_title("Status Window");
    mWM.mW[1].drawFunction = [this]() { mEditorMain.draw_status_window(mWM.mW[1].rect, mWM.mW[1].disable_input, mWM.mW[1].have_focus); };
    mWM.mW[1].detectMouse  = [this]() { return mEditorMain.status_window_mouse_detect(mWM.mW[1].rect); };
@@ -106,24 +106,32 @@ void mwLevelEditor::init_windows()
 
 // sets zoom so that entire level fits on screen
 // adjusts window positions to be to the right of the level
-void mwLevelEditor::arrange_windows()
+void mwLevelEditor::arrange_windows(int dir)
 {
-   float level_size = mDisplay.SCREEN_H - BORDER_WIDTH*2;
-   mDisplay.set_scale_factor(level_size/2000, 1);
+   if (dir == 1)
+   {
+      float level_size = mDisplay.SCREEN_W - BORDER_WIDTH*2;
+      mDisplay.set_scale_factor(level_size/2000, 1);
+   }
 
-   int wx = level_size + BORDER_WIDTH + 10;
-   int wy = BORDER_WIDTH + 10;
+   if (dir == 0)
+   {
+      float level_size = mDisplay.SCREEN_H - BORDER_WIDTH*2;
+      mDisplay.set_scale_factor(level_size/2000, 1);
 
-   // set window positions
-   mWM.mW[1].set_pos(wx, wy); // Status Window
-   mWM.mW[2].set_pos(wx, wy + 240 ); // Selection Window
-   mWM.mW[3].set_pos(wx+330, wy); // Filters
-   mWM.mW[4].set_pos(wx, wy ); // Edit Selection
-   mWM.mW[5].set_pos(wx, wy ); // Group Edit List
-   mWM.mW[6].set_pos(wx, wy+300 ); // Group Edit Controls
-   mWM.mW[7].set_pos(wx, wy ); // Object Viewer
-   mWM.mW[9].set_pos(wx, wy ); // Tile Helper
+      int wx = level_size + BORDER_WIDTH + 10;
+      int wy = BORDER_WIDTH + 10;
 
+      // set window positions
+      mWM.mW[1].set_pos(wx, wy); // Status Window
+      mWM.mW[2].set_pos(wx, wy + 240 ); // Selection Window
+      mWM.mW[3].set_pos(wx+330, wy); // Filters
+      mWM.mW[4].set_pos(wx, wy ); // Edit Selection
+      mWM.mW[5].set_pos(wx, wy ); // Group Edit List
+      mWM.mW[6].set_pos(wx, wy+300 ); // Group Edit Controls
+      mWM.mW[7].set_pos(wx, wy ); // Object Viewer
+      mWM.mW[9].set_pos(wx, wy ); // Tile Helper
+   }
 }
 
 

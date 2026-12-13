@@ -431,8 +431,6 @@ void mwInput::function_key_check()
    }
 
 
-
-
    if ((mLoop.level_editor_running) || (mLoop.state[1] == PM_PROGRAM_STATE_GAME_LOOP_RUN) || (mLoop.state[1] == PM_PROGRAM_STATE_DEMO_RECORD) || (mDemoMode.play_mode_active)) // only do these when game is running or in level editor
    {
       // zoom controls
@@ -441,10 +439,10 @@ void mwInput::function_key_check()
 
       if ((key[function_key_zoom_out][0]) && (key[function_key_zoom_in][0]))
       {
-         if (CTRL()) mLevelEditor.arrange_windows();
+         if (CTRL()) mLevelEditor.arrange_windows(0);
+         else if (SHFT()) mLevelEditor.arrange_windows(1);
          else mDisplay.set_scale_factor(1, 1);
       }
-
 
       // toggle fake keypress mode (for stress testing netgame)
       if (key[function_key_fakekey][3])
@@ -454,10 +452,7 @@ void mwInput::function_key_check()
       }
 
 
-
-
       // adjust speed (fps)
-      //if ((!mLoop.speed_control_lock) && (!mNetgame.ima_client) && (!mNetgame.ima_server)) // only adjust speed if not locked and not in netgame
       if ((!mLoop.speed_control_lock) && (!mNetgame.active())) // only adjust speed if not locked and not in netgame
       {
          int old_fps = mLoop.frame_speed;

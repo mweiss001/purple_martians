@@ -1,6 +1,6 @@
 // pm.h
 
-#define PM_VERSION "8.0.261126.beta"
+#define PM_VERSION "8.0.261213.rc1"
 
 #include <stdio.h>
 #include <math.h>
@@ -36,14 +36,13 @@
 #define BORDER_WIDTH 12
 #define NUM_LIFTS 40
 
-
 #define PM_MAX_LEVEL_NUM 200
 
 #define PM_OVERWORLD_LEVEL 1
 #define PM_OVERWORLD_BASE_LEVEL 199
 
-//#define STATE_SIZE 138340
 #define STATE_SIZE 163940
+
 
 #define PACKET_BUFFER_SIZE 1500
 #define PACKET_PAYLOAD_CHUNK_SIZE 1400

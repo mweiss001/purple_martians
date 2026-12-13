@@ -180,8 +180,7 @@ void mwConfig::save_config(int type)
 
       ascf(DEMO, mDemoMode.overlay_opacity)
 
-      asci(DEMO, mDemoMode.demo_debug_complete_level_on_gate_with_fire)
-      asci(DEMO, mDemoMode.demo_debug_running_demo_saves_level_data)
+      asci(DEMO, mDemoMode.debug_complete_level_by_pressing_fire_on_gate)
 
       asci(DEMO, mScreen.demo_controls_mode)
       asci(DEMO, mScreen.demo_controls_small_text)
@@ -369,8 +368,7 @@ void mwConfig::load_config(int type)
 
    agcf(DEMO, mDemoMode.overlay_opacity, 0)
 
-   agci(DEMO, mDemoMode.demo_debug_complete_level_on_gate_with_fire, 0)
-   agci(DEMO, mDemoMode.demo_debug_running_demo_saves_level_data, 0)
+   agci(DEMO, mDemoMode.debug_complete_level_by_pressing_fire_on_gate, 0)
 
    agci(LEVEL_STATS, mLevel.level_stats_show_level_number, 0)
 

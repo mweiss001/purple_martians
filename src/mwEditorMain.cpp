@@ -49,8 +49,6 @@ void mwEditorMain::init()
       }
 }
 
-
-
 char* mwEditorMain::get_text_description_of_block_based_on_flags(int flags, char * msg)
 {
    sprintf(msg, "Empty");  // default
@@ -420,14 +418,14 @@ void mwEditorMain::draw_status_window(mwRect<int> &rect, int d, int have_focus)
 {
    int color = 9;
 
-   int x1 = rect.x1;
-   int y1 = rect.y1;
-   int x2 = rect.x2;
-   int y2 = rect.y2;
+   float x1 = rect.x1;
+   float y1 = rect.y1;
+   float x2 = rect.x2;
+   float y2 = rect.y2;
 
 
-   int y3 = y1 + 12; // start of second line
-   int y4 = y3 + 12; // start of items
+   float y3 = y1 + 13; // start of second line
+   float y4 = y3 + 13; // start of items
 
 
    // erase background
@@ -437,21 +435,21 @@ void mwEditorMain::draw_status_window(mwRect<int> &rect, int d, int have_focus)
    rect.draw_rectangle(mColor.pc[color], 1);
 
    // make rect for draw item
-   mwRect<int> draw_item_rect = mwRect<int>::fromX1Y1X2Y2(x1, y4-2, x1+160, y2);
+   mwRect<float> draw_item_rect = mwRect<float>::fromX1Y1X2Y2(x1, y4-1.5, x1+160, y2);
 
    // frame draw item
    draw_item_rect.draw_rectangle(mColor.pc[color], 1);
 
 
    // make rect for view item
-   mwRect<int> view_item_rect = mwRect<int>::fromX1Y1X2Y2(x1+160, y4-2, x2, y2);
+   mwRect<float> view_item_rect = mwRect<float>::fromX1Y1X2Y2(x1+160, y4-1.5, x2, y2);
 
    // frame view item
    view_item_rect.draw_rectangle(mColor.pc[color], 1);
 
 
    // make rect for title bar
-   mwRect<int> title_bar_rect = mwRect<int>::fromX1Y1X2Y2(x1, y1, x2, y1+11);
+   mwRect<float> title_bar_rect = mwRect<float>::fromX1Y1X2Y2(x1, y1, x2, y1+12);
 
    // title bar background color
    title_bar_rect.draw_filled_rectangle(mColor.pc[9+192]);
@@ -491,7 +489,7 @@ void mwEditorMain::draw_status_window(mwRect<int> &rect, int d, int have_focus)
 
 
    // second line with controls
-   by1 = y3+1;
+   by1 = y3+2;
 
    // tile draw mode (tile | flag | both
    al_draw_textf(mFont.pr8, mColor.pc[9],  x1+2, by1, 0, "Tile Draw Mode:");
@@ -499,15 +497,13 @@ void mwEditorMain::draw_status_window(mwRect<int> &rect, int d, int have_focus)
 
 
    // draw vline at middle to separate draw and show controls
-   int x3 = x1 + 160; // x middle
+   float x3 = x1 + 160; // x middle
    al_draw_line(x3, y3-1, x3, y4-1, mColor.pc[color], 1);
-
-
 
 
    // tile overlay toggle
    x3=x2-44;
-   if (mWidget.mCheckBoxWithToolTip(1, x3, 50, 1, by1-2, 11, 1, -1, show_tile_overlays, "ovr", 9, 15, d, "show tile overlays"))
+   if (mWidget.mCheckBoxWithToolTip(1, x3, 50, 1, by1-1, 10, 1, -1, show_tile_overlays, "ovr", 9, 15, d, "show tile overlays"))
    {
       mLevel.init_level_background();
       al_set_target_backbuffer(mDisplay.display);
@@ -515,7 +511,7 @@ void mwEditorMain::draw_status_window(mwRect<int> &rect, int d, int have_focus)
 
    // non default blocks toggle
    x3-=48;
-   if (mWidget.mCheckBoxWithToolTip(1, x3, 50, 1, by1-2, 11, 1, -1, show_non_default_blocks, "ndf", 9, 15, d, "mark non-default blocks"))
+   if (mWidget.mCheckBoxWithToolTip(1, x3, 50, 1, by1-1, 10, 1, -1, show_non_default_blocks, "ndf", 9, 15, d, "mark non-default blocks"))
    {
       mLevel.init_level_background();
       al_set_target_backbuffer(mDisplay.display);
@@ -523,12 +519,7 @@ void mwEditorMain::draw_status_window(mwRect<int> &rect, int d, int have_focus)
 
    // flags toggle
    x3=x1+162;
-   mWidget.mCheckBox(1, x3, 50, 1, by1-1, 9, -1, show_flag_details, "flags", color, 15, d);
-
-
-
-
-
+   mWidget.mCheckBox(1, x3, 50, 1, by1-1, 10, -1, show_flag_details, "flags", color, 15, d);
 
 
 
@@ -586,11 +577,21 @@ void mwEditorMain::draw_filter_window(mwWindow &w)
    int vc = 12;  // view color
    int bts = 10; // button height
 
+
+   if (mWidget.mButton(0, x2-22, x2-14,   1, w.rect.y1+2, 9,    0, 0, 0, 1,   0, 0, 15, 0, 0, "?",    d)) mHelp.help("Filters");
+
+
+
    // y position below title bar
    int y1 = w.rect.y1+14;
 
    // running y position
    int ya = y1-2;
+
+
+
+
+
 
    // detect mouse click before toggles, but don't actually do anything until after all toggles are processed
    int refresh_selection = 0;
@@ -663,8 +664,6 @@ void mwEditorMain::draw_filter_window(mwWindow &w)
 
 
 
-
-
    // view legend
    float vx1 = vcbx2;// + mLoop.pct_x;
    float vx2 = vx1 + 87;
@@ -732,10 +731,7 @@ void mwEditorMain::draw_filter_window(mwWindow &w)
    if (ly3) al_draw_line(x1, ly3, x2, ly3, mColor.pc[c], 1);
    if (ly4) al_draw_line(x1, ly4, x2, ly4, mColor.pc[c], 1);
 
-
    ya+=28;
-
-
 
    // do the delayed refresh
    if (refresh_selection) mEditSelection.draw_fsel();
@@ -833,7 +829,7 @@ void mwEditorMain::process_menu_bar(mwWindow &w)
       if (ret == 2) mDisplay.set_scale_factor(mDisplay.scale_factor * .90, 0);
       if (ret == 3) mDisplay.set_scale_factor(mDisplay.scale_factor * 1.1, 0);
       if (ret == 4) mDisplay.set_scale_factor(1.0, 1);
-      if (ret == 5) mLevelEditor.arrange_windows();
+      if (ret == 5) mLevelEditor.arrange_windows(0);
       if (ret == 6) mDisplay.set_saved_display_transform(0);
       if (ret == 7) mDisplay.set_saved_display_transform(1);
       if (ret == 8) mDisplay.set_saved_display_transform(2);
