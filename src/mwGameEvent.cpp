@@ -20,7 +20,6 @@ void mwGameEvent::add(int ev, int x, int y, int z1, int z2, int z3, int z4)
    if (mLoop.ff_state) return;
 
 
-
    bool add_to_vector = false;
    if (ev ==  8) add_to_vector = true; // player deaths
    if (ev == 27) add_to_vector = true; // purple coins
@@ -115,8 +114,6 @@ void mwGameEvent::add(int ev, int x, int y, int z1, int z2, int z3, int z4)
       }
    }
 }
-
-
 
 /*
 

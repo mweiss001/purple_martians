@@ -6,6 +6,10 @@ BUGS!!
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
+
+when remote control selects new level, graphs stop working
+
+
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -14,36 +18,141 @@ TO DO
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
+overworld uses more cpu than other levels
+profile and see why
+if I had to guess, I would think drawing all the level icons and gates
 
-find a windows 7 machine to test on
 
-update list of tested programs
+
 
 
 
 what do I really need to do before release?
 
+test the netgame and server stuff more
 
-
+find a windows 7 machine to test on
 
 
 ----------------------------------------------------
+linux 
+----------------------------------------------------
+
 figure out linux version
 - appimage?
 can linux have desktop launcher icon?
 can linux run saved files with associations like windows
 
-
 can I simply copy the allegro so to a common place?
+
+build a u20 or u22 machine to do linux releases
+
+figure out how to do clion and cmake on linux
 
 
 
 
 
 ----------------------------------------------------
+headless server
+---------------------------------------------
+where are logs?
+in void mwNetgame::headless_server_setup()
+
+I only had print enabled
+
+   //mLog.log_types[LOG_NET].action = LOG_ACTION_PRINT;
+
+   // always have the basic LOG_NET active and printing to console as well as saving to file
+   mLog.log_types[LOG_NET].action = LOG_ACTION_PRINT | LOG_ACTION_LOG;
+
+I need to recompile for this to have effects
+
+what is a non-invasive way to do that?
 
 
-test the netgame and server stuff more
+what if I have some kind of headless server config file that just sets these things:
+
+
+   // always have the basic LOG_NET active and printing to console as well as saving to file
+   mLog.log_types[LOG_NET].action = LOG_ACTION_PRINT | LOG_ACTION_LOG;
+
+   // always have session logging on
+   mLog.log_types[LOG_NET_SESSION].action = LOG_ACTION_LOG;
+
+   // make sure we are always saving logs
+   mLog.autosave_log_on_level_done = 1;
+   mLog.autosave_log_on_level_quit = 1;
+   mLog.autosave_log_on_program_exit = 1;
+
+   // make sure we are always saving games
+   mGameMoves.autosave_game_on_level_done = 1;
+   mGameMoves.autosave_game_on_level_quit = 1;
+   mGameMoves.server_send_files_to_clients = 1;
+
+   //mGameState.player_vs_player_shots;
+   //mGameState.player_vs_player_shot_damage;
+   //mGameState.player_vs_self_shots;
+
+
+then I could edit the file and reload the server, no recompile required
+
+could I do it with a normal cfg file?
+
+the only thing missing is the LOGGING
+
+
+
+mGameMoves.autosave_game_on_level_done=0
+mGameMoves.autosave_game_on_level_quit=0
+mGameMoves.server_send_files_to_clients=0
+
+mLog.autosave_log_on_level_done=0
+mLog.autosave_log_on_level_quit=0
+mLog.autosave_log_on_program_exit=0
+
+mGameState.player_vs_player_shots=1
+mGameState.player_vs_player_shot_damage=5
+mGameState.player_vs_self_shots=2
+
+there is a nice function in allegro
+
+void al_merge_config_into(ALLEGRO_CONFIG *master, const ALLEGRO_CONFIG *add)
+
+Merge one configuration structure into another.
+Values in configuration ‘add’ override those in ‘master’.
+‘master’ is modified. Comments from ‘add’ are not retained.
+
+I need to get the LOGGING into my config...
+
+there are around 35 of them
+
+their defined names are the same as their print names
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do I need more remote control and monitoring?
+
+
 
 
 
@@ -52,13 +161,8 @@ test the netgame and server stuff more
 help screens
 ----------------
 
-redo version on last page
-
-
-redo list of supported systems
 
 level editor main menu
-
 
 
 

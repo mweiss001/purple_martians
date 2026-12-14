@@ -2,7 +2,6 @@
 
 #include "pm.h"
 #include "mwConfig.h"
-
 #include "mwBitmapTools.h"
 #include "mwLog.h"
 #include "mwSound.h"
@@ -13,6 +12,7 @@
 #include "mwDemoMode.h"
 #include "mwDisplay.h"
 #include "mwEditorMain.h"
+#include "mwGameEvent.h"
 #include "mwLoop.h"
 #include "mwLevel.h"
 #include "mwInput.h"
@@ -29,7 +29,6 @@ mwConfig mConfig;
 
 
 //mConfig.save_config(PM_CFG_SAVE_SPEED);
-
 
 void mwConfig::save_config(int type)
 {
@@ -171,6 +170,43 @@ void mwConfig::save_config(int type)
       asci(LOGGING, mLog.autosave_log_on_level_quit)
       asci(LOGGING, mLog.autosave_log_on_program_exit)
 
+      asci(LOGGING, mLog.log_types[LOG_error].action)
+      asci(LOGGING, mLog.log_types[LOG_NET].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_DIF_REWIND].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_DIF_CREATE].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_DIF_TRX].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_DIF_TRX_PACKET].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_DIF_APPLY].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_DIF_ACK].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_CDAT].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_TIMER_ADJUST].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_CLIENT_PING].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_FILE_TRANSFER].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_ENDING_STATS].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_BANDWIDTH].action)
+      asci(LOGGING, mLog.log_types[LOG_NET_SESSION].action)
+      asci(LOGGING, mLog.log_types[LOG_OTH_PROGRAM_STATE].action)
+      asci(LOGGING, mLog.log_types[LOG_OTH_TRANSITIONS].action)
+      asci(LOGGING, mLog.log_types[LOG_OTH_LEVEL_DONE].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_cpu].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_rebuild_bitmaps].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_move_tot].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_move_all].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_move_enem].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_draw_tot].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_draw_all].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_bmsg_add].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_bmsg_draw].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_scrn_overlay].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_sdif].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_cdif].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_rwnd].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_client_timer_adj].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_client_ping].action)
+      asci(LOGGING, mLog.log_types[LOG_TMR_proc_rx_buffer].action)
+
+
 
       asci(DEMO, mDemoMode.config_autoplay_enabled)
 
@@ -210,6 +246,29 @@ void mwConfig::save_config(int type)
       asci(BMSG, mBottomMessage.disp_health)
       asci(BMSG, mBottomMessage.disp_player_text_long)
 
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_JOIN])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_QUIT])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_DIED])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_SHOW_DAMAGE])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_KEY])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_SWITCH])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_DOOR])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_LOCKED_EXIT])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_SPRING])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_BOMB])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_ROCKET])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_COIN])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_BONUS])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_KILLED_ENEMY])
+      asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_SHOT_ENEMY])
+
+      
+      
+      
+      
+      
       asci(SETTINGS, mSettings.current_page)
       asci(SETTINGS, mSettings.show_advanced)
       asci(SETTINGS, mSettings.show_debug)
@@ -217,6 +276,59 @@ void mwConfig::save_config(int type)
       asci(SETTINGS, mSettings.log_group)
 
       asci(OVERLAY, mSettings.number_of_debug_overlay_modes);
+
+   asci(OVERLAY, mSettings.overlay_grid[0][0])
+   asci(OVERLAY, mSettings.overlay_grid[1][0])
+   asci(OVERLAY, mSettings.overlay_grid[2][0])
+   asci(OVERLAY, mSettings.overlay_grid[3][0])
+   asci(OVERLAY, mSettings.overlay_grid[4][0])
+   asci(OVERLAY, mSettings.overlay_grid[5][0])
+   asci(OVERLAY, mSettings.overlay_grid[6][0])
+   asci(OVERLAY, mSettings.overlay_grid[7][0])
+   asci(OVERLAY, mSettings.overlay_grid[8][0])
+   asci(OVERLAY, mSettings.overlay_grid[9][0])
+
+   asci(OVERLAY, mSettings.overlay_grid[0][1])
+   asci(OVERLAY, mSettings.overlay_grid[1][1])
+   asci(OVERLAY, mSettings.overlay_grid[2][1])
+   asci(OVERLAY, mSettings.overlay_grid[3][1])
+   asci(OVERLAY, mSettings.overlay_grid[4][1])
+   asci(OVERLAY, mSettings.overlay_grid[5][1])
+   asci(OVERLAY, mSettings.overlay_grid[6][1])
+   asci(OVERLAY, mSettings.overlay_grid[7][1])
+   asci(OVERLAY, mSettings.overlay_grid[8][1])
+   asci(OVERLAY, mSettings.overlay_grid[9][1])
+
+   asci(OVERLAY, mSettings.overlay_grid[0][2])
+   asci(OVERLAY, mSettings.overlay_grid[1][2])
+   asci(OVERLAY, mSettings.overlay_grid[2][2])
+   asci(OVERLAY, mSettings.overlay_grid[3][2])
+   asci(OVERLAY, mSettings.overlay_grid[4][2])
+   asci(OVERLAY, mSettings.overlay_grid[5][2])
+   asci(OVERLAY, mSettings.overlay_grid[6][2])
+   asci(OVERLAY, mSettings.overlay_grid[7][2])
+   asci(OVERLAY, mSettings.overlay_grid[8][2])
+   asci(OVERLAY, mSettings.overlay_grid[9][2])
+
+   asci(OVERLAY, mSettings.overlay_grid[0][3])
+   asci(OVERLAY, mSettings.overlay_grid[1][3])
+   asci(OVERLAY, mSettings.overlay_grid[2][3])
+   asci(OVERLAY, mSettings.overlay_grid[3][3])
+   asci(OVERLAY, mSettings.overlay_grid[4][3])
+   asci(OVERLAY, mSettings.overlay_grid[5][3])
+   asci(OVERLAY, mSettings.overlay_grid[6][3])
+   asci(OVERLAY, mSettings.overlay_grid[7][3])
+   asci(OVERLAY, mSettings.overlay_grid[8][3])
+   asci(OVERLAY, mSettings.overlay_grid[9][3])
+
+
+
+
+
+
+
+
+
       asci(LEVEL_EDITOR, mLoop.autosave_level_editor_state);
 
 
@@ -359,6 +471,75 @@ void mwConfig::load_config(int type)
    agci(LOGGING, mLog.autosave_log_on_level_quit, 0)
    agci(LOGGING, mLog.autosave_log_on_program_exit, 0)
 
+
+
+   
+      
+   agci(LOGGING, mLog.log_types[LOG_error].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_DIF_REWIND].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_DIF_CREATE].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_DIF_TRX].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_DIF_TRX_PACKET].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_DIF_APPLY].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_DIF_ACK].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_CDAT].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_TIMER_ADJUST].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_CLIENT_PING].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_FILE_TRANSFER].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_ENDING_STATS].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_BANDWIDTH].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_NET_SESSION].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_OTH_PROGRAM_STATE].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_OTH_TRANSITIONS].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_OTH_LEVEL_DONE].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_cpu].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_rebuild_bitmaps].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_move_tot].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_move_all].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_move_enem].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_draw_tot].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_draw_all].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_bmsg_add].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_bmsg_draw].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_scrn_overlay].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_sdif].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_cdif].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_rwnd].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_client_timer_adj].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_client_ping].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_proc_rx_buffer].action, 0)
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+
    agci(DEMO, mDemoMode.config_autoplay_enabled, 1)
 
    agci(DEMO, mGameMoves.autosave_game_on_level_done, 0)
@@ -399,18 +580,108 @@ void mwConfig::load_config(int type)
    agci(BMSG, mBottomMessage.disp_health, 0)
    agci(BMSG, mBottomMessage.disp_player_text_long, 1)
 
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_JOIN], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_QUIT], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_DIED], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_SHOW_DAMAGE], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_KEY], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_SWITCH], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_DOOR], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_LOCKED_EXIT], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_SPRING], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_BOMB], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_ROCKET], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_COIN], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_BONUS], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_KILLED_ENEMY], 1)
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_SHOT_ENEMY], 1)
+
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
    agci(SETTINGS, mSettings.current_page, 0)
    agci(SETTINGS, mSettings.show_advanced, 0)
    agci(SETTINGS, mSettings.show_debug, 0)
    agci(SETTINGS, mSettings.log_group, 1)
 
-   agci(OVERLAY, mSettings.number_of_debug_overlay_modes, 2);
+   agci(OVERLAY, mSettings.number_of_debug_overlay_modes, 2)
 
-   agci(LEVEL_EDITOR, mLoop.autosave_level_editor_state, 0);
-   agci(LEVEL_EDITOR, mLevel.make_backup_on_save_level, 0);
-   agci(LEVEL_EDITOR, mBitmapTools.make_backup_on_save_bitmap, 0);
+   agci(OVERLAY, mSettings.overlay_grid[0][0], 0)
+   agci(OVERLAY, mSettings.overlay_grid[1][0], 0)
+   agci(OVERLAY, mSettings.overlay_grid[2][0], 0)
+   agci(OVERLAY, mSettings.overlay_grid[3][0], 0)
+   agci(OVERLAY, mSettings.overlay_grid[4][0], 0)
+   agci(OVERLAY, mSettings.overlay_grid[5][0], 0)
+   agci(OVERLAY, mSettings.overlay_grid[6][0], 0)
+   agci(OVERLAY, mSettings.overlay_grid[7][0], 0)
+   agci(OVERLAY, mSettings.overlay_grid[8][0], 0)
+   agci(OVERLAY, mSettings.overlay_grid[9][0], 0)
 
-   agci(LEVEL_EDITOR, mEditorMain.level_editor_quit_confirmation_dialog, 1);
+   agci(OVERLAY, mSettings.overlay_grid[0][1], 1)
+   agci(OVERLAY, mSettings.overlay_grid[1][1], 0)
+   agci(OVERLAY, mSettings.overlay_grid[2][1], 0)
+   agci(OVERLAY, mSettings.overlay_grid[3][1], 0)
+   agci(OVERLAY, mSettings.overlay_grid[4][1], 0)
+   agci(OVERLAY, mSettings.overlay_grid[5][1], 0)
+   agci(OVERLAY, mSettings.overlay_grid[6][1], 0)
+   agci(OVERLAY, mSettings.overlay_grid[7][1], 0)
+   agci(OVERLAY, mSettings.overlay_grid[8][1], 0)
+   agci(OVERLAY, mSettings.overlay_grid[9][1], 0)
+
+   agci(OVERLAY, mSettings.overlay_grid[0][2], 0)
+   agci(OVERLAY, mSettings.overlay_grid[1][2], 0)
+   agci(OVERLAY, mSettings.overlay_grid[2][2], 0)
+   agci(OVERLAY, mSettings.overlay_grid[3][2], 0)
+   agci(OVERLAY, mSettings.overlay_grid[4][2], 0)
+   agci(OVERLAY, mSettings.overlay_grid[5][2], 0)
+   agci(OVERLAY, mSettings.overlay_grid[6][2], 0)
+   agci(OVERLAY, mSettings.overlay_grid[7][2], 0)
+   agci(OVERLAY, mSettings.overlay_grid[8][2], 0)
+   agci(OVERLAY, mSettings.overlay_grid[9][2], 0)
+
+   agci(OVERLAY, mSettings.overlay_grid[0][3], 0)
+   agci(OVERLAY, mSettings.overlay_grid[1][3], 0)
+   agci(OVERLAY, mSettings.overlay_grid[2][3], 0)
+   agci(OVERLAY, mSettings.overlay_grid[3][3], 0)
+   agci(OVERLAY, mSettings.overlay_grid[4][3], 0)
+   agci(OVERLAY, mSettings.overlay_grid[5][3], 0)
+   agci(OVERLAY, mSettings.overlay_grid[6][3], 0)
+   agci(OVERLAY, mSettings.overlay_grid[7][3], 0)
+   agci(OVERLAY, mSettings.overlay_grid[8][3], 0)
+   agci(OVERLAY, mSettings.overlay_grid[9][3], 0)
+
+
+   
+   
+   
+   
+
+
+   agci(LEVEL_EDITOR, mLoop.autosave_level_editor_state, 0)
+   agci(LEVEL_EDITOR, mLevel.make_backup_on_save_level, 0)
+   agci(LEVEL_EDITOR, mBitmapTools.make_backup_on_save_bitmap, 0)
+
+   agci(LEVEL_EDITOR, mEditorMain.level_editor_quit_confirmation_dialog, 1)
 
 
 

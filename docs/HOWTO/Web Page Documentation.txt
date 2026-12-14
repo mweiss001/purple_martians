@@ -61,6 +61,13 @@ win_copy_to_pmh.bat html_copy_all
 win_copy_to_pmh.bat html_copy_html
 
 
+20261214
+-----------------
+
+Web pages are now all in the dir 'web' and 'docs' is back to having all my doc stuff
+
+many more changes
+
 
 
 

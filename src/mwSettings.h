@@ -34,6 +34,8 @@ class mwSettings
    int overlay_grid[10][4] = {0};
    int number_of_debug_overlay_modes = 2;
 
+
+
    void load_settings();
    void save_settings();
 

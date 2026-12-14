@@ -6,6 +6,7 @@
 #include "mwFont.h"
 #include "mwBitmap.h"
 #include "mwColor.h"
+#include "mwGameEvent.h"
 #include "mwLoop.h"
 #include "mwLevel.h"
 #include "mwMain.h"
@@ -20,23 +21,23 @@ void mwBottomMessage::init_filter_events()
    // all off
    for (int i=0; i<100; i++) filter_event[i] = 0;
 
-   filter_event[6] = 1;  // player join
-   filter_event[7] = 1;  // player quit
-   filter_event[8] = 1;  // player died
-   filter_event[12] = 1; // show damage
-   filter_event[20] = 1; // key
-   filter_event[21] = 1; // switch
-   filter_event[22] = 1; // door
-   filter_event[23] = 1; // exit
-   filter_event[24] = 1; // spring
-   filter_event[25] = 1; // bomb
-   filter_event[26] = 1; // rocket
-   filter_event[27] = 1; // coin
-   filter_event[28] = 1; // bonus
-   filter_event[40] = 1; // player hurt player
-   filter_event[41] = 1; // player hurt by enemy
-   filter_event[42] = 1; // player killed enemy
-   filter_event[43] = 1; // player shot enemy
+   filter_event[PM_GAME_EVENT_PLAYER_JOIN] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_QUIT] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_DIED] = 1;
+   filter_event[PM_GAME_EVENT_SHOW_DAMAGE] = 1;
+   filter_event[PM_GAME_EVENT_KEY] = 1;
+   filter_event[PM_GAME_EVENT_SWITCH] = 1;
+   filter_event[PM_GAME_EVENT_DOOR] = 1;
+   filter_event[PM_GAME_EVENT_LOCKED_EXIT] = 1;
+   filter_event[PM_GAME_EVENT_SPRING] = 1;
+   filter_event[PM_GAME_EVENT_BOMB] = 1;
+   filter_event[PM_GAME_EVENT_ROCKET] = 1;
+   filter_event[PM_GAME_EVENT_COIN] = 1;
+   filter_event[PM_GAME_EVENT_BONUS] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_KILLED_ENEMY] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_SHOT_ENEMY] = 1;
 
 }
 

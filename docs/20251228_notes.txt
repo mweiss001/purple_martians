@@ -62368,6 +62368,341 @@ I guess start with level icons and commit
 
 
 
+2026-12-14 06:16:14
+
+
+
+what if I have some kind of headless server config file that just sets these things:
+
+
+   // always have the basic LOG_NET active and printing to console as well as saving to file
+   mLog.log_types[LOG_NET].action = LOG_ACTION_PRINT | LOG_ACTION_LOG;
+
+   // always have session logging on
+   mLog.log_types[LOG_NET_SESSION].action = LOG_ACTION_LOG;
+
+   // make sure we are always saving logs
+   mLog.autosave_log_on_level_done = 1;
+   mLog.autosave_log_on_level_quit = 1;
+   mLog.autosave_log_on_program_exit = 1;
+
+   // make sure we are always saving games
+   mGameMoves.autosave_game_on_level_done = 1;
+   mGameMoves.autosave_game_on_level_quit = 1;
+   mGameMoves.server_send_files_to_clients = 1;
+
+   //mGameState.player_vs_player_shots;
+   //mGameState.player_vs_player_shot_damage;
+   //mGameState.player_vs_self_shots;
+
+
+then I could edit the file and reload the server, no recompile required
+
+could I do it with a normal cfg file?
+
+the only thing missing is the LOGGING
+
+
+
+mGameMoves.autosave_game_on_level_done=0
+mGameMoves.autosave_game_on_level_quit=0
+mGameMoves.server_send_files_to_clients=0
+
+mLog.autosave_log_on_level_done=0
+mLog.autosave_log_on_level_quit=0
+mLog.autosave_log_on_program_exit=0
+
+mGameState.player_vs_player_shots=1
+mGameState.player_vs_player_shot_damage=5
+mGameState.player_vs_self_shots=2
+
+there is a nice function in allegro
+
+void al_merge_config_into(ALLEGRO_CONFIG *master, const ALLEGRO_CONFIG *add)
+
+Merge one configuration structure into another.
+Values in configuration ‘add’ override those in ‘master’.
+‘master’ is modified. Comments from ‘add’ are not retained.
+
+I need to get the LOGGING into my config...
+
+there are around 35 of them
+
+their defined names are the same as their print names
+
+
+
+
+
+
+
+
+   i = LOG_error;                  log_types[i].group = 9;   strcpy(log_types[i].name, "LOG_error"); log_types[i].action = 3;   // always both actions
+   i = LOG_NET;                    log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET");
+   i = LOG_NET_DIF_REWIND;         log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_DIF_REWIND");
+   i = LOG_NET_DIF_CREATE;         log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_DIF_CREATE");
+   i = LOG_NET_DIF_TRX;            log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_DIF_TRX");
+   i = LOG_NET_DIF_TRX_PACKET;     log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_DIF_TRX_PACKET");
+   i = LOG_NET_DIF_APPLY;          log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_DIF_APPLY");
+   i = LOG_NET_DIF_ACK;            log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_DIF_ACK");
+   i = LOG_NET_CDAT;               log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_CDAT");
+   i = LOG_NET_TIMER_ADJUST;       log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_TIMER_ADJUST");
+   i = LOG_NET_CLIENT_PING;        log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_CLIENT_PING");
+   i = LOG_NET_FILE_TRANSFER;      log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_FILE_TRANSFER");
+   i = LOG_NET_ENDING_STATS;       log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_ENDING_STATS");
+   i = LOG_NET_BANDWIDTH;          log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_BANDWIDTH");
+   i = LOG_NET_SESSION;            log_types[i].group = 1;   strcpy(log_types[i].name, "LOG_NET_SESSION");
+   i = LOG_OTH_PROGRAM_STATE;      log_types[i].group = 3;   strcpy(log_types[i].name, "LOG_OTH_PROGRAM_STATE");
+   i = LOG_OTH_TRANSITIONS;        log_types[i].group = 3;   strcpy(log_types[i].name, "LOG_OTH_TRANSITIONS");
+   i = LOG_OTH_LEVEL_DONE;         log_types[i].group = 3;   strcpy(log_types[i].name, "LOG_OTH_LEVEL_DONE");
+   i = LOG_TMR_cpu;                log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_cpu");
+   i = LOG_TMR_rebuild_bitmaps;    log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_rebuild_bitmaps");
+   i = LOG_TMR_move_tot;           log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_move_tot");
+   i = LOG_TMR_move_all;           log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_move_all");
+   i = LOG_TMR_move_enem;          log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_move_enem");
+   i = LOG_TMR_draw_tot;           log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_draw_tot");
+   i = LOG_TMR_draw_all;           log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_draw_all");
+   i = LOG_TMR_bmsg_add;           log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_bmsg_add");
+   i = LOG_TMR_bmsg_draw;          log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_bmsg_draw");
+   i = LOG_TMR_scrn_overlay;       log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_scrn_overlay");
+   i = LOG_TMR_sdif;               log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_sdif");
+   i = LOG_TMR_cdif;               log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_cdif");
+   i = LOG_TMR_rwnd;               log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_rwnd");
+   i = LOG_TMR_client_timer_adj;   log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_client_timer_adj");
+   i = LOG_TMR_client_ping;        log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_client_ping");
+   i = LOG_TMR_proc_rx_buffer;     log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_proc_rx_buffer");
+
+no entry for LOG_TMR....
+
+#define LOG_error                         9
+#define LOG_NET                          10
+#define LOG_NET_DIF_REWIND               20
+#define LOG_NET_DIF_CREATE               21
+#define LOG_NET_DIF_TRX                  22
+#define LOG_NET_DIF_TRX_PACKET           23
+#define LOG_NET_DIF_APPLY                24
+#define LOG_NET_DIF_ACK                  25
+#define LOG_NET_CDAT                     30
+#define LOG_NET_TIMER_ADJUST             31
+#define LOG_NET_CLIENT_PING              32
+#define LOG_NET_FILE_TRANSFER            33
+#define LOG_NET_ENDING_STATS             34
+#define LOG_NET_BANDWIDTH                35
+#define LOG_NET_SESSION                  37
+#define LOG_OTH_PROGRAM_STATE      50
+#define LOG_OTH_TRANSITIONS        51
+#define LOG_OTH_LEVEL_DONE         52
+#define LOG_TMR                    60
+#define LOG_TMR_cpu                70
+#define LOG_TMR_rebuild_bitmaps    72
+#define LOG_TMR_move_tot           74
+#define LOG_TMR_move_all           75
+#define LOG_TMR_move_enem          76
+#define LOG_TMR_draw_tot           80
+#define LOG_TMR_draw_all           81
+#define LOG_TMR_bmsg_add           84
+#define LOG_TMR_bmsg_draw          85
+#define LOG_TMR_scrn_overlay       87
+#define LOG_TMR_sdif               90
+#define LOG_TMR_cdif               91
+#define LOG_TMR_rwnd               92
+#define LOG_TMR_client_timer_adj   95
+#define LOG_TMR_client_ping        96
+#define LOG_TMR_proc_rx_buffer     97
+
+
+struct log_type
+{
+   int group; // 0=unused, 1=net, 2=timer, 3=other
+   int action; // 001=print_to_console, 010=log_to_file
+   char name[40];
+};
+
+struct log_type log_types[100];
+
+
+void mwSettings::save_settings()
+{
+   //printf("Saving data/settings.pm\n");
+   FILE *fp =fopen("data/settings.pm","wb");
+   if (fp)
+   {
+      fwrite(mLog.log_types,               sizeof(mLog.log_types),               1, fp);
+      fwrite(overlay_grid,                 sizeof(overlay_grid),                 1, fp);
+      fwrite(mBottomMessage.filter_event,  sizeof(mBottomMessage.filter_event),  1, fp);
+      fclose(fp);
+      return;
+   }
+   printf("Error saving data/settings.pm\n");
+}
+
+I would like to put these into the regular cfg file...
+
+why do all this duplication?
+
+start with log types...
+all I need to save is the action
+
+could it be this simple?
+
+   agci(LOGGING, mLog.log_type[LOG_NET].action, 0)
+
+seems to work...
+
+I have done them all
+
+
+what are the others?
+
+   int filter_event[100];
+
+void mwBottomMessage::init_filter_events()
+{
+   // all off
+   for (int i=0; i<100; i++) filter_event[i] = 0;
+
+   filter_event[6] = 1;  // player join
+   filter_event[7] = 1;  // player quit
+   filter_event[8] = 1;  // player died
+   filter_event[12] = 1; // show damage
+   filter_event[20] = 1; // key
+   filter_event[21] = 1; // switch
+   filter_event[22] = 1; // door
+   filter_event[23] = 1; // exit
+   filter_event[24] = 1; // spring
+   filter_event[25] = 1; // bomb
+   filter_event[26] = 1; // rocket
+   filter_event[27] = 1; // coin
+   filter_event[28] = 1; // bonus
+   filter_event[40] = 1; // player hurt player
+   filter_event[41] = 1; // player hurt by enemy
+   filter_event[42] = 1; // player killed enemy
+   filter_event[43] = 1; // player shot enemy
+
+}
+
+
+   int overlay_grid[10][4] = {0};
+
+could I put them all in the config file as well?
+
+overlay_grid[10][4] would be 40 lines
+
+filter events could be shortened a lot and I could do defines for each 
+then only save the named ones
+
+I think I am going to do it
+
+why?
+- less complex...I will not need a separate pm.cfg and settings file...
+- I can manually change the things in the human readable cfg files or merge another cfg file for headless server
+
+2026-12-14 07:05:47
+first simply add the overlay grid...
+
+done
+
+next
+
+
+make defines for game event types
+
+master list of events
+
+num snd msg description
+ 1   0   -  player fires shot
+ 2   5   -  explosion
+ 4   4   -  unlocked exit
+ 5   -   -  jump
+
+ 6   -  yes player joined
+ 7   -  yes player quit
+ 8   1  yes player died
+
+11   -   -  tally raw damage
+12   7  yes show damage
+
+20   4  yes key
+21   -  yes switch
+22   4  yes door
+23   -  yes locked exit
+24   9  yes spring
+25   -  yes bomb
+26   -  yes rocket
+27   2  yes purple coin
+28   -  yes bonus
+
+40   6  yes player hurt by player
+41   6  yes player hurt by enemy
+42   8  yes player killed enemy
+
+43   -  no  player shot enemy
+
+#define PM_GAME_EVENT_PLAYER_SHOOTS          1
+#define PM_GAME_EVENT_EXPLOSION              2
+#define PM_GAME_EVENT_UNLOCKED_EXIT          4
+#define PM_GAME_EVENT_JUMP                   5
+#define PM_GAME_EVENT_PLAYER_JOIN            6
+#define PM_GAME_EVENT_PLAYER_QUIT            7
+#define PM_GAME_EVENT_PLAYER_DIED            8
+#define PM_GAME_EVENT_TALLY_DAMAGE           11
+#define PM_GAME_EVENT_SHOW_DAMAGE            12
+                                          
+#define PM_GAME_EVENT_KEY                    20
+#define PM_GAME_EVENT_SWITCH                 21
+#define PM_GAME_EVENT_DOOR                   22
+#define PM_GAME_EVENT_LOCKED_EXIT            23
+#define PM_GAME_EVENT_SPRING                 24
+#define PM_GAME_EVENT_BOMB                   25
+#define PM_GAME_EVENT_ROCKET                 26
+#define PM_GAME_EVENT_COIN                   27
+#define PM_GAME_EVENT_BONUS                  28
+
+#define PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER  40
+#define PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY   41
+#define PM_GAME_EVENT_PLAYER_KILLED_ENEMY    42
+#define PM_GAME_EVENT_PLAYER_SHOT_ENEMY      43
+
+
+
+   filter_event[PM_GAME_EVENT_PLAYER_JOIN] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_QUIT] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_DIED] = 1;
+   filter_event[PM_GAME_EVENT_SHOW_DAMAGE] = 1;
+   filter_event[PM_GAME_EVENT_KEY] = 1;
+   filter_event[PM_GAME_EVENT_SWITCH] = 1;
+   filter_event[PM_GAME_EVENT_DOOR] = 1;
+   filter_event[PM_GAME_EVENT_LOCKED_EXIT] = 1;
+   filter_event[PM_GAME_EVENT_SPRING] = 1;
+   filter_event[PM_GAME_EVENT_BOMB] = 1;
+   filter_event[PM_GAME_EVENT_ROCKET] = 1;
+   filter_event[PM_GAME_EVENT_COIN] = 1;
+   filter_event[PM_GAME_EVENT_BONUS] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_KILLED_ENEMY] = 1;
+   filter_event[PM_GAME_EVENT_PLAYER_SHOT_ENEMY] = 1;
+
+
+
+I think I have it done!!!
+
+no more settings.pm !!
+
+2026-12-14 07:39:29
+
+commit and go...
+
+
+
+
+
+
+
+
+
+
+
 
 
 

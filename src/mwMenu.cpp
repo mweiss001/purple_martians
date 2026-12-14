@@ -99,6 +99,7 @@ int mwMenu::zmenu(int menu_num, int menu_pos)
    blocks until a menu item is selected
    navigate with arrow keys, ENTER and ESC
    can also navigate with game controls
+   can also navigate with mouse
 */
 
 {
@@ -125,10 +126,6 @@ int mwMenu::zmenu(int menu_num, int menu_pos)
    int right_held = 0;
 
    mInput.initialize();
-
-
-   //printf("zmenu...2\n");
-
 
    while (selection == 999)
    {
@@ -254,7 +251,7 @@ int mwMenu::zmenu(int menu_num, int menu_pos)
          if (mInput.key[ALLEGRO_KEY_D][0])                                    return 66; // demo record
          if (mInput.key[ALLEGRO_KEY_H][0]&& mInput.SHFT() && mInput.CTRL())   return 8; // help
       }
-      if (menu_num == 2)
+      if (menu_num == 2) // story mode
       {
          // shortcut keys
          if (mInput.key[ALLEGRO_KEY_O][0] && mInput.SHFT() && mInput.CTRL() ) return 3; // settings

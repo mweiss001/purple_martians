@@ -3,7 +3,6 @@
 #include "pm.h"
 #include "mwSettings.h"
 #include "mwSound.h"
-#include "mwLog.h"
 #include "mwNetgame.h"
 #include "mwLogo.h"
 #include "mwBottomMessage.h"
@@ -28,51 +27,44 @@
 #include "mwGameState.h"
 #include "mwHelp.h"
 #include "mwLevelIcons.h"
-#include "mwVisualLevel.h"
 #include "mwMain.h"
 #include "mwTransitions.h"
-#include "mwWindowManager.h"
+
 
 mwSettings mSettings;
 
 void mwSettings::load_settings()
 {
-   //printf("Loading data/settings.pm\n");
-   FILE *fp =fopen("data/settings.pm","rb");
-   if (fp)
-   {
-      fread(mLog.log_types,               sizeof(mLog.log_types),               1, fp);
-      fread(overlay_grid,                 sizeof(overlay_grid),                 1, fp);
-      fread(mBottomMessage.filter_event,  sizeof(mBottomMessage.filter_event),  1, fp);
-      fclose(fp);
-      return;
-   }
-   else
-   {
-      printf("error loading data/settings.pm -- recreating\n");
-      mLog.init_log_types();
-
-      reset_overlay_settings();
-
-      mBottomMessage.init_filter_events();
-      save_settings();
-   }
+   // //printf("Loading data/settings.pm\n");
+   // FILE *fp =fopen("data/settings.pm","rb");
+   // if (fp)
+   // {
+   //    fread(mBottomMessage.filter_event,  sizeof(mBottomMessage.filter_event),  1, fp);
+   //    fclose(fp);
+   //    return;
+   // }
+   // else
+   // {
+   //    printf("error loading data/settings.pm -- recreating\n");
+   //    mBottomMessage.init_filter_events();
+   //    save_settings();
+   // }
 }
 
 void mwSettings::save_settings()
 {
-   //printf("Saving data/settings.pm\n");
-   FILE *fp =fopen("data/settings.pm","wb");
-   if (fp)
-   {
-      fwrite(mLog.log_types,               sizeof(mLog.log_types),               1, fp);
-      fwrite(overlay_grid,                 sizeof(overlay_grid),                 1, fp);
-      fwrite(mBottomMessage.filter_event,  sizeof(mBottomMessage.filter_event),  1, fp);
-      fclose(fp);
-      return;
-   }
-   printf("Error saving data/settings.pm\n");
+   // //printf("Saving data/settings.pm\n");
+   // FILE *fp =fopen("data/settings.pm","wb");
+   // if (fp)
+   // {
+   //    fwrite(mBottomMessage.filter_event,  sizeof(mBottomMessage.filter_event),  1, fp);
+   //    fclose(fp);
+   //    return;
+   // }
+   // printf("Error saving data/settings.pm\n");
 }
+
+
 
 
 void mwSettings::reset_overlay_settings()
@@ -83,8 +75,6 @@ void mwSettings::reset_overlay_settings()
    overlay_grid[0][1] = 1;
    number_of_debug_overlay_modes = 2;
 }
-
-
 
 
 
@@ -1970,24 +1960,12 @@ int mwSettings::page_log()
    ya += line_spacing + 16;
 
 
-
-
-//   mLog.init_log_types();
-
-
-
    int bfy1 = ya-1; // ypos at top of checkbox rectangles
 
    // draw the types for this group
    for (int i=0; i<100; i++)
       if (mLog.log_types[i].group == log_group)
-      {
          mWidget.togglec_log(xa, ya, xb, 10, 1,i,tc,fc);
-
-//         printf("draw log tog:%d \n", i);
-
-      }
-
 
    int bfy2 = ya-1; // ypos at bottom top of checkbox rectangles
 
@@ -2115,9 +2093,6 @@ int mwSettings::page_log()
 }
 
 
-
-
-
 // ---------------------------------------------------------------
 //  18 - misc
 // ---------------------------------------------------------------
@@ -2160,12 +2135,6 @@ void mwSettings::page_misc()
    ya+=bts+4;
 
    ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
-
-
-
-
-
-
 }
 
 
