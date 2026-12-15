@@ -30,8 +30,15 @@ main()
 class mwConfig
 {
    public:
+   void create_config();
+
+
+
    void save_config(int type = 0);
    void load_config(int type = 0);
+
+   void merge_config(const char* merge_config_file);
+
 };
 extern mwConfig mConfig;
 

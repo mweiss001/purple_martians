@@ -524,7 +524,7 @@ void mwGameMoves::proc_game_move_player_active(int p, int color)
       if (mLoop.frame_num > 1) // don't show notifications if player was made active at the start of the level
       {
          mScreen.add_player_text_overlay(p, 1);
-         mGameEvent.add(6, 0, 0, p, 0, 0, 0);
+         mGameEvent.add(PM_GAME_EVENT_PLAYER_JOIN, 0, 0, p, 0, 0, 0);
          if (!mLoop.ff_state) mLog.add(LOG_NET,LOG_NET_SUBTYPE_PLAYER_ACTIVE,p); // Player became ACTIVE!
       }
    }
@@ -540,7 +540,7 @@ void mwGameMoves::proc_game_move_player_inactive(int p, int reason)
    {
       if (!mLoop.ff_state) mLog.add(LOG_NET,LOG_NET_SUBTYPE_PLAYER_INACTIVE,p); // Player became INACTIVE!
       mScreen.add_player_text_overlay(p, 0);
-      mGameEvent.add(7, 0, 0, p, 0, 0, 0);
+      mGameEvent.add(PM_GAME_EVENT_PLAYER_QUIT, 0, 0, p, 0, 0, 0);
       mLevel.mPlayer.syn[p].active = 0;
       if (mNetgame.ima_server)
       {

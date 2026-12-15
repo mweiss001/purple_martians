@@ -116,6 +116,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable pm
 sudo systemctl start pm
 sudo systemctl status pm
+sudo systemctl restart pm
 
 
 ---------------------------------------------------------------------------------------------------------------
@@ -125,6 +126,7 @@ end of install instructions    -------     extra notes below
 ----------------------------------------------------------------
 erase all on remote server, reclone from git and compile
 ----------------------------------------------------------------
+
 sudo rm -r /var/www/html/*
 
 cd ~
@@ -152,6 +154,29 @@ cd ~/dev/purple_martians
 sudo cp -r ~/dev/purple_martians/web/* /var/www/html
 
 sudo systemctl start pm
+
+
+
+-------------------------------------------------------------------------
+rebuild headless server from git, but preserve sessions and savegames
+-------------------------------------------------------------------------
+
+mkdir ~/sessions_backup
+cp ~/dev/purple_martians/data/sessions.db ~/sessions_backup/sessions.db
+cp ~/dev/purple_martians/savegame/*.gm ~/sessions_backup/
+
+......
+
+cp ~/sessions_backup/sessions.db ~/dev/purple_martians/data/sessions.db 
+cp ~/sessions_backup/*.gm ~/dev/purple_martians/savegame/
+
+
+-------------------------------------------------------------------------
+
+
+
+
+
 
 
 ----------------------------------------------------------------

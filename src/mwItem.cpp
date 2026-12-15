@@ -634,14 +634,14 @@ void mwItem::proc_bonus_collision(int p, int i)
          item[i][0] = 0;
          m_parent.mPlayer.syn[p].health += item[i][7];
          if (m_parent.mPlayer.syn[p].health > 100) m_parent.mPlayer.syn[p].health = 100;
-         mGameEvent.add(28, 0, 0, p, 0, item[i][1], item[i][7]);
+         mGameEvent.add(PM_GAME_EVENT_BONUS, 0, 0, p, 0, item[i][1], item[i][7]);
       }
    }
    if (item[i][6] == 1) // purple coin
    {
       item[i][0] = 0;
       m_parent.mPlayer.syn[p].stat_purple_coins++;
-      mGameEvent.add(27, 0, 0, p, 0, 0, 0);
+      mGameEvent.add(PM_GAME_EVENT_COIN, 0, 0, p, 0, 0, 0);
    }
 }
 
@@ -658,7 +658,7 @@ item[][8] mine damage
 void mwItem::proc_mine_collision(int p, int i)
 {
    m_parent.mPlayer.syn[p].health -= (float)item[i][8] / 100;
-   mGameEvent.add(11, 0, 0, p, 5, 0, item[i][8]);
+   mGameEvent.add(PM_GAME_EVENT_TALLY_DAMAGE, 0, 0, p, 5, 0, item[i][8]);
 }
 
 
@@ -684,7 +684,7 @@ void mwItem::proc_sproingy_collision(int p, int i)
    if ( (px > x1) && (px < x2) && (py > y1) && (py < y2) && (m_parent.mPlayer.syn[p].yinc > 0) && (m_parent.mPlayer.syn[p].jump) )  // falling and jump pressed
    {
       m_parent.mPlayer.syn[p].yinc = 0 - (float) item[i][7] / 7.1;
-      mGameEvent.add(24, 0, 0, p, i, 0, 0);
+      mGameEvent.add(PM_GAME_EVENT_SPRING, 0, 0, p, i, 0, 0);
    }
 }
 

@@ -92,48 +92,21 @@ void mwNetgame::serverSendTo(void *data, int len, int p)
    mLevel.mPlayer.loc[p].tx_current_packets_for_this_frame++;
 }
 
+
+
+
 void mwNetgame::headless_server_setup()
 {
    // printf("void mwNetgame::headless_server_setup()\n");
 
-
-   mMain.classic_mode = 0;
-
    mLevel.set_start_level(1);
-
    mLevel.unlock_all_levels_and_areas();
 
+   // merge headless server config file into main config file
+   mConfig.merge_config("pm_headless_server.cfg");
 
-   // make the hidden server player color taan (6)
-   mLevel.mPlayer.syn[0].color = 6;
-
-   // set up logging from blank slate
-   mLog.clear_all_log_actions();
-
-   // always have the basic LOG_NET active and printing to console as well as saving to file
-   mLog.log_types[LOG_NET].action = LOG_ACTION_PRINT | LOG_ACTION_LOG;
-
-   // always have session logging on
-   mLog.log_types[LOG_NET_SESSION].action = LOG_ACTION_LOG;
-
-   // make sure we are always saving logs
-   mLog.autosave_log_on_level_done = 1;
-   mLog.autosave_log_on_level_quit = 1;
-   mLog.autosave_log_on_program_exit = 1;
-
-   // make sure we are always saving games
-   mGameMoves.autosave_game_on_level_done = 1;
-   mGameMoves.autosave_game_on_level_quit = 1;
-   mGameMoves.server_send_files_to_clients = 1;
-
-   //mGameState.player_vs_player_shots;
-   //mGameState.player_vs_player_shot_damage;
-   //mGameState.player_vs_self_shots;
-
-
-
-
-   mConfig.save_config();
+   // load newly modified config
+   mConfig.load_config();
 }
 
 

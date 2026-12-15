@@ -30,9 +30,7 @@ class mwDisplay
    int fullscreen = 1;
    int fullscreen_monitor_num = 0;
 
-
    int last_display_change_frame = 0;
-
 
    int show_scale_factor;
    int scale_factor_holdoff;
@@ -43,17 +41,12 @@ class mwDisplay
    int show_dtd;
 
    void enforce_valid_window_pos();
-
    void refresh_window_position_and_size();
-
-
 
    void set_fullscreen_monitor_num_to_monitor_current_window_is_on();
 
    void set_fullscreen();
    void set_windowed();
-
-
 
    void set_window_title();
 
@@ -67,7 +60,6 @@ class mwDisplay
    void proc_custom_scale_factor_change();
    void set_custom_scale_factor(float new_scale_factor, int time);
 
-
    void mw_set_clipping_rect(float x, float y, float w, float h);
 
    void show_bitmap_flags(int flags);
@@ -79,7 +71,6 @@ class mwDisplay
    void show_var_sizes();
 
    void auto_set_display_transform_double();
-
 
    void set_display_transform_and_adjust_window_positions(float old_display_transform_double);
 

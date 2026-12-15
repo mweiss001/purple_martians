@@ -794,18 +794,21 @@ void mwDisplay::show_display_adapters()
 
 void mwDisplay::set_window_title()
 {
-   char msg[1024];
-   //int SW = SCREEN_W;
-   //int SH = SCREEN_H;
-   int sw = disp_w_curr;
-   int sh = disp_h_curr;
+   al_set_window_title(display, "Purple Martians");
+
+//   char msg[1024];
+   // int SW = SCREEN_W;
+   // int SH = SCREEN_H;
+   // int sw = disp_w_curr;
+   // int sh = disp_h_curr;
 
 //   sprintf(msg, "Purple Martians");
 //   sprintf(msg, "Purple Martians %s", mLoop.pm_version_string);
 //   sprintf(msg, "Purple Martians %s   [%d x %d]", mLoop.pm_version_string, sw, sh);
-   sprintf(msg, "Purple Martians [%d x %d]", sw, sh);
+//   sprintf(msg, "Purple Martians [%d x %d]", sw, sh);
 //   sprintf(msg, "Purple Martians %s   S[%d x %d]  A[%d x %d]   [%d]", mLoop.pm_version_string, SW, SH, sw, sh, display_transform_double);
 
-   al_set_window_title(display, msg);
+//   al_set_window_title(display, msg);
+
 }
 

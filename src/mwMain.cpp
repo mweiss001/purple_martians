@@ -175,6 +175,8 @@ int mwMain::initial_setup()
 
 
 
+
+
    // --- things not to load for headless server ---------------
    if (!headless_server)
    {
@@ -266,6 +268,7 @@ int mwMain::initial_setup()
       }
       prof.add("al_install_joystick()");
 
+      //al_set_display_icon(mDisplay.display, al_load_bitmap("bitmaps/dude.png"));
       al_set_display_icon(mDisplay.display, mBitmap.sprite[401]);
       prof.add("al_set_display_icon()");
 

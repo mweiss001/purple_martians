@@ -21,15 +21,15 @@ void mwGameEvent::add(int ev, int x, int y, int z1, int z2, int z3, int z4)
 
 
    bool add_to_vector = false;
-   if (ev ==  8) add_to_vector = true; // player deaths
-   if (ev == 27) add_to_vector = true; // purple coins
-   if (ev == 42) add_to_vector = true; // enemy killed
-   if (ev == 43) add_to_vector = true; // enemy shot
+   if (ev == PM_GAME_EVENT_PLAYER_DIED)         add_to_vector = true;
+   if (ev == PM_GAME_EVENT_COIN)                add_to_vector = true;
+   if (ev == PM_GAME_EVENT_PLAYER_KILLED_ENEMY) add_to_vector = true;
+   if (ev == PM_GAME_EVENT_PLAYER_SHOT_ENEMY)   add_to_vector = true;
    if (add_to_vector) game_events.push_back({ mLoop.frame_num, ev, x, y, z1, z2, z3, z4 });
 
    if (!mMain.headless_server)
    {
-      if (ev == 11) // tally raw damage
+      if (ev == PM_GAME_EVENT_TALLY_DAMAGE) // tally raw damage
       {
          int p = z1;
          float damage = (float)z4 / 100; // damage
@@ -63,16 +63,16 @@ void mwGameEvent::add(int ev, int x, int y, int z1, int z2, int z3, int z4)
          switch (ev)
          {
             // al_play_sample(ALLEGRO_SAMPLE *spl, float gain, float pan, float speed, ALLEGRO_PLAYMODE loop, ALLEGRO_SAMPLE_ID *ret_id)
-            case  1: // player shoots
+            case  PM_GAME_EVENT_PLAYER_SHOOTS:
                //al_play_sample(snd[0], 0.71, 0, .8, ALLEGRO_PLAYMODE_ONCE, NULL);
                al_play_sample(mSound.snd[0], 0.81, 0, .7, ALLEGRO_PLAYMODE_ONCE, NULL);
             break;
 
-            case 2: // explosion
+            case PM_GAME_EVENT_EXPLOSION: // explosion
                al_play_sample(mSound.snd[5], .78, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
             break;
 
-            case 20: case 22: case 4: // la dee dah (key, door, unlocked exit, warp)
+            case PM_GAME_EVENT_KEY: case PM_GAME_EVENT_DOOR: case PM_GAME_EVENT_UNLOCKED_EXIT: // la dee dah (key, door, unlocked exit)
                if (mSound.sample_delay[4]+30 < mLoop.frame_num)
                {
                   mSound.sample_delay[4] = mLoop.frame_num;
@@ -80,11 +80,11 @@ void mwGameEvent::add(int ev, int x, int y, int z1, int z2, int z3, int z4)
                }
             break;
 
-            case 24: // sproingy
+            case PM_GAME_EVENT_SPRING: // sproingy
                al_play_sample(mSound.snd[9], 1, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
             break;
 
-            case 27: // purple coin
+            case PM_GAME_EVENT_COIN: // purple coin
               if (mSound.sample_delay[2]+30 < mLoop.frame_num)
                {
                   mSound.sample_delay[2] = mLoop.frame_num;
@@ -92,24 +92,23 @@ void mwGameEvent::add(int ev, int x, int y, int z1, int z2, int z3, int z4)
                }
             break;
 
-            case 40: case 41: // player got hurt
+            case PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER: case PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY: // player got hurt
                al_play_sample(mSound.snd[6], 0.5, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
             break;
 
-            case 12: // player took damage
+            case PM_GAME_EVENT_SHOW_DAMAGE: // player took damage
                if (mSound.sample_delay[7]+14 < mLoop.frame_num)
                {
                   mSound.sample_delay[7] = mLoop.frame_num;
                   al_play_sample(mSound.snd[7], 0.5, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
                }
             break;
-            case 42: // enemy killed
+            case PM_GAME_EVENT_PLAYER_KILLED_ENEMY: // enemy killed
                al_play_sample(mSound.snd[8], 0.5, 0, 1.2, ALLEGRO_PLAYMODE_ONCE, NULL);
             break;
-            case 8: // d'Oh (player died)
+            case PM_GAME_EVENT_PLAYER_DIED: // d'Oh (player died)
                al_play_sample(mSound.snd[1], 1, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
             break;
-
          }
       }
    }
@@ -145,10 +144,7 @@ num snd msg description
 40   6  yes player hurt by player
 41   6  yes player hurt by enemy
 42   8  yes player killed enemy
-
 43   -  no  player shot enemy
-
-
 
 */
 

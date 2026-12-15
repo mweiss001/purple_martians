@@ -30,42 +30,7 @@
 #include "mwMain.h"
 #include "mwTransitions.h"
 
-
 mwSettings mSettings;
-
-void mwSettings::load_settings()
-{
-   // //printf("Loading data/settings.pm\n");
-   // FILE *fp =fopen("data/settings.pm","rb");
-   // if (fp)
-   // {
-   //    fread(mBottomMessage.filter_event,  sizeof(mBottomMessage.filter_event),  1, fp);
-   //    fclose(fp);
-   //    return;
-   // }
-   // else
-   // {
-   //    printf("error loading data/settings.pm -- recreating\n");
-   //    mBottomMessage.init_filter_events();
-   //    save_settings();
-   // }
-}
-
-void mwSettings::save_settings()
-{
-   // //printf("Saving data/settings.pm\n");
-   // FILE *fp =fopen("data/settings.pm","wb");
-   // if (fp)
-   // {
-   //    fwrite(mBottomMessage.filter_event,  sizeof(mBottomMessage.filter_event),  1, fp);
-   //    fclose(fp);
-   //    return;
-   // }
-   // printf("Error saving data/settings.pm\n");
-}
-
-
-
 
 void mwSettings::reset_overlay_settings()
 {
@@ -75,8 +40,6 @@ void mwSettings::reset_overlay_settings()
    overlay_grid[0][1] = 1;
    number_of_debug_overlay_modes = 2;
 }
-
-
 
 void mwSettings::redraw_one_fcontrol(int x, int y, int &ya, int bts, int tc, int show_buttons, int num, int num_lines, int i, int &key, const char* nam)
 {
@@ -91,7 +54,6 @@ void mwSettings::redraw_one_fcontrol(int x, int y, int &ya, int bts, int tc, int
    ya+=bts;
 }
 
-
 int mwSettings::redraw_all_fcontrols(int x, int y, int bts, int tc, int show_buttons, int num, int num_lines)
 {
    int w = 320;
@@ -105,7 +67,6 @@ int mwSettings::redraw_all_fcontrols(int x, int y, int bts, int tc, int show_but
    al_draw_line            (x+x9, y-1, x+x9, yb, mColor.pc[15], 0);  // frame
    x9 = 178;
    al_draw_line            (x+x9, y-1, x+x9, yb, mColor.pc[15], 0);  // frame
-
 
    for (int h=0; h<num_lines; h++)
    {

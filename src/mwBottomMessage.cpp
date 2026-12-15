@@ -47,78 +47,70 @@ void mwBottomMessage::create_test_mode_list()
 
 //   add(int ev, int x, int y, int z1, int z2, int z3, int z4);
 
-   add(20,  0, 0, 4, 1039, 0, 0);  // p4 got a red key
-//   add(20,  0, 0, 4, 1040, 0, 0);  // p4 got a green key
-//   add(20,  0, 0, 4, 1041, 0, 0);  // p4 got a blue key
-//   add(20,  0, 0, 4, 1042, 0, 0);  // p4 got a purple key
+   add(PM_GAME_EVENT_KEY,    0, 0, 4, 1039, 0, 0);  // p4 got a red key
+   // add(PM_GAME_EVENT_KEY,    0, 0, 4, 1040, 0, 0);  // p4 got a green key
+   // add(PM_GAME_EVENT_KEY,    0, 0, 4, 1041, 0, 0);  // p4 got a blue key
+   // add(PM_GAME_EVENT_KEY,    0, 0, 4, 1042, 0, 0);  // p4 got a purple key
 
-   add(21,  0, 0, 4, 97, 0, 0);   // p4 flipped a switch (green)
-//   add(21,  0, 0, 4, 98,  0, 0);  // p4 flipped a switch (red)
-//   add(21,  0, 0, 4, 99,  0, 0);  // p4 flipped a switch (blue)
-//   add(21,  0, 0, 4, 100, 0, 0);  // p4 flipped a switch (purple)
+   add(PM_GAME_EVENT_SWITCH, 0, 0, 4, 97, 0, 0);   // p4 flipped a switch (green)
+   // add(PM_GAME_EVENT_SWITCH, 0, 0, 4, 98,  0, 0);  // p4 flipped a switch (red)
+   // add(PM_GAME_EVENT_SWITCH, 0, 0, 4, 99,  0, 0);  // p4 flipped a switch (blue)
+   // add(PM_GAME_EVENT_SWITCH, 0, 0, 4, 100, 0, 0);  // p4 flipped a switch (purple)
 
-   add(22,  0, 0, 7, 0, 10,  1);  // p0 went through door
+   add(PM_GAME_EVENT_DOOR,   0, 0, 7, 0, 10,  1);  // p0 went through door
 
    // need to set holdoff for exit
    game_event_retrigger_holdoff[1] = mLoop.frame_num-1;
-   add(23,  0, 0, 4, 0, 12, 0);  // p4 tried to exit with 12 enemies left
+   add(PM_GAME_EVENT_LOCKED_EXIT,  0, 0, 4, 0, 12, 0);  // p4 tried to exit with 12 enemies left
 
-   add(25, 0, 0, 1, 0, 10, 0);    // p1 lit bomb with 10 sec fuse
-   add(25, 0, 0, 2, 0, 0,  1);    // p2 armed bomb with remote detonator
-   add(26, 0, 0, 3, 0, 0,  0);    // p3 lit rocket
+   add(PM_GAME_EVENT_BOMB,   0, 0, 1, 0, 10, 0);    // p1 lit bomb with 10 sec fuse
+   add(PM_GAME_EVENT_BOMB,   0, 0, 2, 0, 0,  1);    // p2 armed bomb with remote detonator
+   add(PM_GAME_EVENT_ROCKET, 0, 0, 3, 0, 0,  0);    // p3 lit rocket
+   add(PM_GAME_EVENT_COIN,   0, 0, 1, 0, 0, 0);     // p1 got a purple coin
 
-   add(27, 0, 0, 1, 0, 0, 0);     // p1 got a purple coin
+   // for (int a=0; a<8; a++)
+   //   add(PM_GAME_EVENT_BONUS, 0, 0, 2, 0, 928+a, 26);  // p2 got a health bonus
+   //
+   // for (int a=0; a<8; a++)
+   //   add(PM_GAME_EVENT_BONUS, 0, 0, 2, 0, 960+a, 26);  // p2 got a health bonus
 
-//   for (int a=0; a<8; a++)
-//     add(28, 0, 0, 2, 0, 928+a, 26);  // p2 got a health bonus
-//
-//   for (int a=0; a<8; a++)
-//     add(28, 0, 0, 2, 0, 960+a, 26);  // p2 got a health bonus
-//
-   add(28, 0, 0, 2, 0, 1023, 10);  // p2 got a health bonus
-   add(28, 0, 0, 3, 0, 1027, 50);  // p3 got a health bonus
-   add(28, 0, 0, 4, 0, 1035, 75);  // p4 got a health bonus
+   add(PM_GAME_EVENT_BONUS, 0, 0, 2, 0, 1023, 10);  // p2 got a health bonus
+   add(PM_GAME_EVENT_BONUS, 0, 0, 3, 0, 1027, 50);  // p3 got a health bonus
+   add(PM_GAME_EVENT_BONUS, 0, 0, 4, 0, 1035, 75);  // p4 got a health bonus
 
-   add(28, 0, 0, 6, 0, 930,  56);  // p6 got a health bonus
-   add(28, 0, 0, 7, 0, 961,  77);  // p7 got a health bonus
-   add(28, 0, 0, 7, 0, 963,  87);  // p7 got a health bonus
+   add(PM_GAME_EVENT_BONUS, 0, 0, 6, 0, 930,  56);  // p6 got a health bonus
+   add(PM_GAME_EVENT_BONUS, 0, 0, 7, 0, 961,  77);  // p7 got a health bonus
+   add(PM_GAME_EVENT_BONUS, 0, 0, 7, 0, 963,  87);  // p7 got a health bonus
 
-   add(40,  0, 0, 4, 2, 1, 25);   // p4 got shot by another player p2
-   add(40,  0, 0, 4, 4, 1, 25);   // p4 shot themself
+   add(PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER,  0, 0, 4, 2, 1, 25);   // p4 got shot by another player p2
+   add(PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER,  0, 0, 4, 4, 1, 25);   // p4 shot themself
 
-   add(40, 0, 0, 2, 1, 2, 33);    // p2 exploded p1
-   add(40, 0, 0, 3, 3, 2, 54);    // p3 exploded self
+   add(PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER, 0, 0, 2, 1, 2, 33);    // p2 exploded p1
+   add(PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER, 0, 0, 3, 3, 2, 54);    // p3 exploded self
 
+   add(PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY,  0, 0, 5, 4, 1, 25);   // p5 player got hit by enemy (bouncer)
+   add(PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY,  0, 0, 6, 6, 2, 15);   // p6 player got shot by enemy (cannon)
 
-//   add(43,  0, 0, 5, 4, 0, 25);   // p5 player got shot by enemy (bouncer)
-//   add(44,  0, 0, 5, 6, 0, 15);   // p6 player got shot by enemy (cannon)
+   add(PM_GAME_EVENT_PLAYER_KILLED_ENEMY, 0, 0, 6, 0, 4, 1);  // p6  killed enemy with a shot
+   add(PM_GAME_EVENT_PLAYER_KILLED_ENEMY, 0, 0, 5, 0, 7, 2);  // p5  killed enemy with a explosion
 
-   add(41,  0, 0, 5, 4, 1, 25);   // p5 player got hit by enemy (bouncer)
-   add(41,  0, 0, 6, 6, 2, 15);   // p6 player got shot by enemy (cannon)
+   // for (int a=3; a<14; a++)
+   //    if (a != 10)
+   //       add(PM_GAME_EVENT_PLAYER_KILLED_ENEMY, 0, 0, 5, 0, a, 2);  // p5  killed enemy with a explosion
+   //
+   // for (int a=3; a<14; a++)
+   //    if (a != 10)
+   //       add(PM_GAME_EVENT_PLAYER_KILLED_ENEMY, 0, 0, 6, 0, a, 1);  // p6  killed enemy with a shot
 
+   add(PM_GAME_EVENT_PLAYER_JOIN, 0, 0, 3, 0, 0, 0);  // p3 joined
+   add(PM_GAME_EVENT_PLAYER_QUIT, 0, 0, 4, 0, 0, 0);  // p4 quit
+   add(PM_GAME_EVENT_PLAYER_DIED, 0, 0, 5, 0, 0, 0);  // p5 died
 
-
-   add(42, 0, 0, 6, 0, 4, 1);  // p6  killed enemy with a shot
-   add(42, 0, 0, 5, 0, 7, 2);  // p5  killed enemy with a explosion
-
-//   for (int a=3; a<14; a++)
-//      if (a != 10)
-//         add(42, 0, 0, 5, 0, a, 2);  // p5  killed enemy with a explosion
-//
-//   for (int a=3; a<14; a++)
-//      if (a != 10)
-//         add(42, 0, 0, 6, 0, a, 1);  // p6  killed enemy with a shot
-
-
-   add(6, 0, 0, 3, 0, 0, 0);  // p3 joined
-   add(7, 0, 0, 4, 0, 0, 0);  // p4 quit
-   add(8, 0, 0, 5, 0, 0, 0);  // p5 died
-
-   add(12, 0, 0, 4, 2, 0, 23);  // p4 took block damage (spikey floor)
-   add(12, 0, 0, 5, 1, 0, 16);  // p5 took block damage
-   add(12, 0, 0, 3, 5, 0, 12);  // p3 hit a mine
-   add(12, 0, 0, 3, 7, 0, 11);  // p3 got squished
-   add(12, 0, 0, 6, 9, 0, 13);  // p6 got stuck
+   add(PM_GAME_EVENT_SHOW_DAMAGE, 0, 0, 4, 2, 0, 23);  // p4 took block damage (spikey floor)
+   add(PM_GAME_EVENT_SHOW_DAMAGE, 0, 0, 5, 1, 0, 16);  // p5 took block damage
+   add(PM_GAME_EVENT_SHOW_DAMAGE, 0, 0, 3, 5, 0, 12);  // p3 hit a mine
+   add(PM_GAME_EVENT_SHOW_DAMAGE, 0, 0, 3, 7, 0, 11);  // p3 got squished
+   add(PM_GAME_EVENT_SHOW_DAMAGE, 0, 0, 6, 9, 0, 13);  // p6 got stuck
 
 
    test_mode_list_created = 1;
@@ -277,13 +269,14 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
    if (filter_event[ev] == 0) ev = 0;
 
    // event retrigger holdoff for events that can repeat every frame
-   if (ev == 23) // exit
+   if (ev == PM_GAME_EVENT_LOCKED_EXIT) // exit
    {
       if (game_event_retrigger_holdoff[1] < mLoop.frame_num) game_event_retrigger_holdoff[1] = mLoop.frame_num + 60;
       else ev = 0;
    }
 
-   if ((ev != 0) && (ev != 1) && (ev != 2) && (ev != 4) && (ev != 5) && (ev != 11) && (ev != 24) ) // events that don't have bmsg handler (1-shot 2-explosion, 4-unlocked exit, 5-jump, 24-spring
+   if ((ev != 0) && (ev != PM_GAME_EVENT_PLAYER_SHOOTS) && (ev != PM_GAME_EVENT_EXPLOSION) && (ev != PM_GAME_EVENT_UNLOCKED_EXIT) && (ev != PM_GAME_EVENT_JUMP)
+                 && (ev != PM_GAME_EVENT_TALLY_DAMAGE) && (ev != PM_GAME_EVENT_SPRING) ) // events that don't have a bmsg handler
    {
       int xpos = 0;
       int custom_drawn = 0;
@@ -294,7 +287,7 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
       draw_player(z1, xpos); // all bmsg start with player
 
 
-      if (ev == 20) // key
+      if (ev == PM_GAME_EVENT_KEY)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " got a ");
@@ -307,19 +300,19 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
          if (k == 3) { c1 = 8;  tn = 295; } // purple
          draw_item(mBitmap.sprite[tn], "key", c1, xpos, 0, 0);
       }
-      if (ev == 21) // switch
+      if (ev == PM_GAME_EVENT_SWITCH)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " flipped a ");
          draw_item(mBitmap.sprite[z2], "switch", 15, xpos, 0, 0);
       }
-      if (ev == 22) // door
+      if (ev == PM_GAME_EVENT_DOOR)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " went through a ");
          draw_item(mBitmap.door_tile[z3][0], "door", 15, xpos, 0, 0);
       }
-      if (ev == 23) // locked exit
+      if (ev == PM_GAME_EVENT_LOCKED_EXIT)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " found ");
@@ -337,7 +330,7 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
          draw_item(etmp, "locked exit", 15, xpos, 0, 0);
          al_destroy_bitmap(etmp);
       }
-      if (ev == 25) // bomb
+      if (ev == PM_GAME_EVENT_BOMB)
       {
          custom_drawn = 1;
          if (z4)
@@ -355,19 +348,19 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
             draw_text(xpos, 15, msg);
          }
       }
-      if (ev == 26) // rocket
+      if (ev == PM_GAME_EVENT_ROCKET)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " lit a ");
          draw_item(mBitmap.sprite[249], "rocket", 15, xpos, 0, 0);
       }
-      if (ev == 27) // coin
+      if (ev == PM_GAME_EVENT_COIN)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " got a ");
          draw_item(mBitmap.sprite[197], "coin", 15, xpos, 0, 0);
       }
-      if (ev == 28) // bonus
+      if (ev == PM_GAME_EVENT_BONUS)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " got a ");
@@ -391,7 +384,7 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
          draw_item(mBitmap.sprite[bt], tmsg, 15, xpos, 0, yo);
          draw_health(z1, z4, xpos, 16, 0);
       }
-      if (ev == 40) // player hurt player
+      if (ev == PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER)
       {
          custom_drawn = 1;
          if (z3 == 1) draw_text(xpos, 15, " shot ");
@@ -400,7 +393,7 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
          draw_player(z2, xpos);
          draw_health(z1, -z4, xpos, 16, 0);
       }
-      if (ev == 42) // player killed enemy
+      if (ev == PM_GAME_EVENT_PLAYER_KILLED_ENEMY)
       {
          custom_drawn = 1;
          if (z4 == 1) draw_text(xpos, 15, " killed ");
@@ -408,7 +401,7 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
          bm_draw_enemy(z3, xpos);
       }
 
-      if (ev == 41) // player hurt by enemy
+      if (ev == PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY)
       {
          custom_drawn = 1;
          if (z3 == 1) draw_text(xpos, 15, " got hit by ");
@@ -416,23 +409,23 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
          bm_draw_enemy(z2, xpos);
          draw_health(z1, -z4, xpos, 16, 0);
       }
-      if (ev == 6) // player joined
+      if (ev == PM_GAME_EVENT_PLAYER_JOIN)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " joined!");
       }
-      if (ev == 7) // player quit
+      if (ev == PM_GAME_EVENT_PLAYER_QUIT)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " quit!");
       }
-      if (ev == 8) // player died
+      if (ev == PM_GAME_EVENT_PLAYER_DIED)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " died!");
       }
 
-      if (ev == 12) // player took damage (lost health from block damage, mine, stuck...
+      if (ev == PM_GAME_EVENT_SHOW_DAMAGE) // player took damage (lost health from block damage, mine, stuck...
       {
          custom_drawn = 1;
          if (z2 == 1) draw_text(xpos, 15, " was hurt by damage field");
@@ -447,7 +440,7 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
          draw_health(z1, -z4, xpos, 16, 0);
       }
 
-      if (ev == 43) // player shot enemy
+      if (ev == PM_GAME_EVENT_PLAYER_SHOT_ENEMY)
       {
          custom_drawn = 1;
          draw_text(xpos, 15, " shot ");

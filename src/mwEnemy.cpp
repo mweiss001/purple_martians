@@ -311,7 +311,7 @@ void mwEnemy::proc_enemy_collision_with_pshot(int e)
             m_parent.mPlayer.syn[p].stat_enemy_hits++;  // add to number of hits the player has
             mDemoRecord.mark_player_shot_used(p, m_parent.mShot.p[c].active, 1);
 
-            mGameEvent.add(43, 0, 0, p, e, hc, m_parent.mShot.p[c].active); // event 43 - enemy shot
+            mGameEvent.add(PM_GAME_EVENT_PLAYER_SHOT_ENEMY, 0, 0, p, e, hc, m_parent.mShot.p[c].active);
 
             m_parent.mShot.p[c].active = 0;             // shot dies
 
@@ -470,7 +470,7 @@ void mwEnemy::enemy_player_hit_proc(int e)
          // take health
          m_parent.mPlayer.syn[p].health -= Ef[e][4];
 
-         mGameEvent.add(41, 0, 0, p, Ei[e][0], 1, Ef[e][4]);
+         mGameEvent.add(PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY, 0, 0, p, Ei[e][0], 1, Ef[e][4]);
 
       }
    }
@@ -566,7 +566,7 @@ void mwEnemy::enemy_killed(int e)
    mBitmap.zz[2][na] = 0;                      // set counter
    mBitmap.zz[3][na] = dl / mBitmap.zz[4][na]; // set ans timer
 
-   mGameEvent.add(42, 0, 0, Ei[e][26], e, type, hbm);
+   mGameEvent.add(PM_GAME_EVENT_PLAYER_KILLED_ENEMY, 0, 0, Ei[e][26], e, type, hbm);
 }
 
 

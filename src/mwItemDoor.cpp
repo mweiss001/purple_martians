@@ -460,7 +460,7 @@ void mwItem::proc_door_collision(int p, int i)
       if (item[i][1] == i) return;
 
       // send event unless door is invisible
-      if (item[i][8] != PM_ITEM_DOOR_DRAW_HIDE) mGameEvent.add(22, 0, 0, p, i, item[i][9], 1);
+      if (item[i][8] != PM_ITEM_DOOR_DRAW_HIDE) mGameEvent.add(PM_GAME_EVENT_DOOR, 0, 0, p, i, item[i][9], 1);
 
 
       // check if player needs to drop carried item

@@ -62693,6 +62693,130 @@ no more settings.pm !!
 
 commit and go...
 
+used the defines everywhere...
+
+2026-12-14 18:00:54
+
+now how am I going to merge configs?
+
+make a file called pm_headless_server.cfg
+
+then load it in headless server setup...
+
+I think I've got this...
+
+now how to deploy to main 
+
+all I care about is not losing the stats I already have
+how can I preserve that?
+
+
+1 - copy the database sessions.db
+2 - copy the savegame files
+
+Is that all it takes?
+
+maybe I can figure out a way to preserve only the ones that I want
+
+I could maybe add a field to save games that I really like
+then run some kind of archive program that copies them somewhere
+
+
+2026-12-15 04:51:28
+
+deployed new version while keeping sessions and savegames
+as a concept it works!!!
+
+I want to have a way to thin the data
+
+Broad strokes, I could either mark things I want to keep, or mark things I want to remove.
+
+Sessions can be removed by muid
+Savegames can be removed by muid
+
+I want to have a way to reload the server's headless config file without restarting the server
+make a button on remote control
+maybe later...
+I have to manually edit the config file, its is not a big leap to reload at the same time with
+sudo systemctl restart pm
+
+now I want to test this...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

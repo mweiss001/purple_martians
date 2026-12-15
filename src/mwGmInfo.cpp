@@ -183,8 +183,8 @@ void mwGmInfo::findEnemyHits()
 
    for (auto& gm : mGameEvent.game_events)
    {
-      if (gm.ev == 42) enemiesKilled++;
-      if (gm.ev == 43)
+      if (gm.ev == PM_GAME_EVENT_PLAYER_KILLED_ENEMY) enemiesKilled++;
+      if (gm.ev == PM_GAME_EVENT_PLAYER_SHOT_ENEMY)
       {
          enemiesShot++;
          int f  = gm.frame;
@@ -220,7 +220,7 @@ void mwGmInfo::findDeaths()
 {
    playerDeaths = 0;
    for (auto& gm : mGameEvent.game_events)
-      if (gm.ev == 8)
+      if (gm.ev == PM_GAME_EVENT_PLAYER_DIED)
       {
          playerDeaths++;
          int p = gm.z1;
@@ -234,7 +234,7 @@ void mwGmInfo::findPurpleCoins()
 {
    coinsCollected = 0;
    for (auto& gm : mGameEvent.game_events)
-      if (gm.ev == 27)
+      if (gm.ev == PM_GAME_EVENT_COIN)
       {
          coinsCollected++;
          int p = gm.z1;
@@ -248,7 +248,7 @@ int mwGmInfo::countTotalPurpleCoinsCollected()
 {
    coinsCollected = 0;
    for (auto& gm : mGameEvent.game_events)
-      if (gm.ev == 27) coinsCollected++;
+      if (gm.ev == PM_GAME_EVENT_COIN) coinsCollected++;
    return coinsCollected;
 }
 

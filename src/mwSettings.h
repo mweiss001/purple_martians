@@ -17,15 +17,12 @@ class mwSettings
 
    int settings_pages_redraw(int disable_input);
 
-
    struct settings_tab st[20] = {};
 
    int num_pages = 20;
    const char *title = "Settings";
 
-
    int frame_width = 4; // border width
-
 
    int current_page = 0;
    int show_advanced;
@@ -34,14 +31,7 @@ class mwSettings
    int overlay_grid[10][4] = {0};
    int number_of_debug_overlay_modes = 2;
 
-
-
-   void load_settings();
-   void save_settings();
-
-
    void reset_overlay_settings();
-
 
    int log_group = 1;
 

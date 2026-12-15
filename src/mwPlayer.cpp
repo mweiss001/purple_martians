@@ -23,7 +23,7 @@
 
 void mwPlayer::proc_player_health(int p)
 {
-   if ((mLoop.frame_num) && (mLoop.frame_num == loc[p].damage_holdoff)) mGameEvent.add(12, 0, 0, p, loc[p].damage_type, 0, loc[p].damage_tally);
+   if ((mLoop.frame_num) && (mLoop.frame_num == loc[p].damage_holdoff)) mGameEvent.add(PM_GAME_EVENT_SHOW_DAMAGE, 0, 0, p, loc[p].damage_type, 0, loc[p].damage_tally);
    if (syn[p].old_health != syn[p].health)
    {
       loc[p].last_health_adjust = (syn[p].health - syn[p].old_health);
@@ -45,7 +45,7 @@ void mwPlayer::proc_player_health(int p)
 
 
 
-      mGameEvent.add(8, 0, 0, p, 0, 0, 0);  // player death
+      mGameEvent.add(PM_GAME_EVENT_PLAYER_DIED, 0, 0, p, 0, 0, 0);  // player death
 
       if (!mLoop.ff_state)
       {
@@ -283,7 +283,7 @@ void mwPlayer::proc_player_xy_move(int p)
          syn[p].yinc = initial_jump_velocity + m_parent.mLift.cur[d].yinc;
 
          syn[p].y += syn[p].yinc; // apply yinc
-         mGameEvent.add(5, 0, 0, 0, 0, 0, 0);
+         mGameEvent.add(PM_GAME_EVENT_JUMP, 0, 0, 0, 0, 0, 0);
       }
 
       if (syn[p].player_ride)
@@ -357,7 +357,7 @@ void mwPlayer::proc_player_xy_move(int p)
                if ((a == 0) || (a == 2))  // only jump if nothing above
                {
                   syn[p].yinc = initial_jump_velocity;
-                  mGameEvent.add(5, 0, 0, 0, 0, 0, 0);
+                  mGameEvent.add(PM_GAME_EVENT_JUMP, 0, 0, 0, 0, 0, 0);
                }
             }
          }  // end of if floor below
@@ -474,7 +474,7 @@ void mwPlayer::proc_player_stuck_in_blocks(int p)
    if ((su) && (sd) && (sl) && (sr))
    {
       syn[p].health -= 1;
-      mGameEvent.add(11, x, y, p, 7, 0, 100);
+      mGameEvent.add(PM_GAME_EVENT_TALLY_DAMAGE, x, y, p, 7, 0, 100);
    }
 }
 
@@ -577,13 +577,13 @@ void mwPlayer::proc_player_collisions(int p)
             if ((mGameState.player_vs_player_shots) && (pb != p))
             {
                m_parent.mShot.proc_pshot_collision(p, b);
-               mGameEvent.add(40, 0, 0, pb, p, 1, mGameState.player_vs_player_shot_damage);
+               mGameEvent.add(PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER, 0, 0, pb, p, 1, mGameState.player_vs_player_shot_damage);
                syn[pb].stat_player_hits++;
             }
             if ((mGameState.player_vs_self_shots) && (pb == p))
             {
                m_parent.mShot.proc_pshot_collision(p, b);
-               mGameEvent.add(40, 0, 0, pb, p, 1, mGameState.player_vs_player_shot_damage);
+               mGameEvent.add(PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER, 0, 0, pb, p, 1, mGameState.player_vs_player_shot_damage);
                syn[pb].stat_self_hits++;
             }
          }

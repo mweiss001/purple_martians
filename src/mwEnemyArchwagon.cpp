@@ -294,7 +294,7 @@ void mwEnemy::move_blokwalk(int e)
       int ey = EYint/20;
       int block = Ei[e][13];
       mLevel.change_block(ex, ey, block);
-      mGameEvent.add(42, 0, 0, Ei[e][26], e, 11, Ei[e][31]);
+      mGameEvent.add(PM_GAME_EVENT_PLAYER_KILLED_ENEMY, 0, 0, Ei[e][26], e, 11, Ei[e][31]);
       Ei[e][0] = 0;
       return; // to stop rest of execution
    }
