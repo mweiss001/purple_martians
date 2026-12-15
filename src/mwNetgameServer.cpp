@@ -503,7 +503,7 @@ void mwNetgame::server_proc_rctl_packet(int i)
       if (new_pvp) sc |= 0b01;
       if (new_pvs) sc |= 0b10;
       mGameMoves.add_game_move2(mLoop.frame_num+1, PM_GAMEMOVE_TYPE_SHOT_CONFIG, sc, new_dmg);
-      mConfig.save_config(PM_CFG_SAVE_NETGAME_SHOTS);
+      mConfig.save_config(PM_CFG_SAVE_SHOT_CONFIG);
    }
    if (type == PM_RCTL_PACKET_TYPE_server_reload) server_reload((int)val);
    if (type == PM_RCTL_PACKET_TYPE_fakekey_toggle) mGameState.server_force_fakekey = !mGameState.server_force_fakekey;

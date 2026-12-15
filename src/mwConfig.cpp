@@ -41,14 +41,8 @@ void mwConfig::create_config()
    al_add_config_section(cfg, "LOGGING");
    al_add_config_section(cfg, "OVERLAY");
    al_save_config_file("pm.cfg", cfg);
-
-
    al_destroy_config(cfg);
-
-
 }
-
-
 
 void mwConfig::merge_config(const char* merge_config_file)
 {
@@ -69,7 +63,6 @@ void mwConfig::merge_config(const char* merge_config_file)
       mMain.fast_exit(0);
    }
 
-
    // merge merge_config into base_config
    al_merge_config_into(base_config, merge_config);
 
@@ -78,27 +71,7 @@ void mwConfig::merge_config(const char* merge_config_file)
 
    al_destroy_config(base_config);
    al_destroy_config(merge_config);
-
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 void mwConfig::save_config(int type)
@@ -169,6 +142,15 @@ void mwConfig::save_config(int type)
    asci(GAME, mLoop.frame_speed)
    asci(GAME, mLoop.reset_frame_speed_at_program_start)
 
+   if ((type == 0) || (type == PM_CFG_SAVE_SHOT_CONFIG))
+   {
+      asci(GAME, mGameState.player_vs_player_shots)
+      asci(GAME, mGameState.player_vs_player_shot_damage)
+      asci(GAME, mGameState.player_vs_self_shots)
+   }
+
+
+
    asci(GAMECONTROLS, mLevel.mPlayer.loc[0].up_key)
    asci(GAMECONTROLS, mLevel.mPlayer.loc[0].down_key)
    asci(GAMECONTROLS, mLevel.mPlayer.loc[0].left_key)
@@ -207,12 +189,6 @@ void mwConfig::save_config(int type)
       al_set_config_value(cfg, "NETWORK", "player_name", mLevel.mPlayer.syn[0].name);
    }
 
-   if ((type == 0) || (type == PM_CFG_SAVE_NETGAME_SHOTS))
-   {
-      asci(NETWORK, mGameState.player_vs_player_shots)
-      asci(NETWORK, mGameState.player_vs_player_shot_damage)
-      asci(NETWORK, mGameState.player_vs_self_shots)
-   }
 
    if ((type == 0) || (type == PM_CFG_SAVE_NETGAME_CLIENT_CHASE_OFFSET))
    {
@@ -435,26 +411,23 @@ void mwConfig::load_config(int type)
    if (!mLogo.show_splash_screen) mLogo.splash_screen_done = 1;
 
    agci(GAME, mLevel.mPlayer.loc[0].name_display, 1)
-
    agci(GAME, mLevel.start_level, 1)
    agci(GAME, mLevel.mPlayer.syn[0].overworld_last_touched_gate_level, 0)
-
    agci(GAME, mMain.classic_mode, 0)
-
    agci(GAME, mGameState.transition_speed, 2)
-
    agci(GAME, mScreen.viewport_mode, 1)
    agci(GAME, mScreen.viewport_show_hyst, 0)
    agcf(GAME, mScreen.viewport_x_div, 0.33)
    agcf(GAME, mScreen.viewport_y_div, 0.33)
-
    agci(GAME, mScreen.viewport_look_player_motion, 0)
    agci(GAME, mScreen.viewport_look_up_down, 1)
    agci(GAME, mScreen.viewport_look_player_facing_left_right, 0)
    agci(GAME, mScreen.viewport_look_rocket, 1)
-
    agci(GAME, mLoop.speed_control_lock, 1)
    agci(GAME, mLoop.reset_frame_speed_at_program_start, 1)
+   agci(GAME, mGameState.player_vs_player_shots, 1)
+   agci(GAME, mGameState.player_vs_player_shot_damage, 5)
+   agci(GAME, mGameState.player_vs_self_shots, 1)
 
    if (mLoop.reset_frame_speed_at_program_start) mLoop.frame_speed = 40;
    else
@@ -502,9 +475,6 @@ void mwConfig::load_config(int type)
    else sprintf(mNetgame.server_address, "%s", val);
 
    agci(NETWORK, mNetgame.server_port, 24785)
-   agci(NETWORK, mGameState.player_vs_player_shots, 1)
-   agci(NETWORK, mGameState.player_vs_player_shot_damage, 5)
-   agci(NETWORK, mGameState.player_vs_self_shots, 1)
    agcf(NETWORK, mNetgame.client_chase_offset, 0.02)
    agcf(NETWORK, mNetgame.client_chase_offset_auto_offset, 0.005)
    agci(NETWORK, mNetgame.client_chase_offset_mode, 1)

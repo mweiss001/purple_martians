@@ -62371,6 +62371,82 @@ I guess start with level icons and commit
 2026-12-14 06:16:14
 
 
+where are logs?
+in void mwNetgame::headless_server_setup()
+
+I only had print enabled
+
+   //mLog.log_types[LOG_NET].action = LOG_ACTION_PRINT;
+
+   // always have the basic LOG_NET active and printing to console as well as saving to file
+   mLog.log_types[LOG_NET].action = LOG_ACTION_PRINT | LOG_ACTION_LOG;
+
+I need to recompile for this to have effects
+
+what is a non-invasive way to do that?
+
+what if I have some kind of headless server config file that just sets these things:
+
+
+   // always have the basic LOG_NET active and printing to console as well as saving to file
+   mLog.log_types[LOG_NET].action = LOG_ACTION_PRINT | LOG_ACTION_LOG;
+
+   // always have session logging on
+   mLog.log_types[LOG_NET_SESSION].action = LOG_ACTION_LOG;
+
+   // make sure we are always saving logs
+   mLog.autosave_log_on_level_done = 1;
+   mLog.autosave_log_on_level_quit = 1;
+   mLog.autosave_log_on_program_exit = 1;
+
+   // make sure we are always saving games
+   mGameMoves.autosave_game_on_level_done = 1;
+   mGameMoves.autosave_game_on_level_quit = 1;
+   mGameMoves.server_send_files_to_clients = 1;
+
+   //mGameState.player_vs_player_shots;
+   //mGameState.player_vs_player_shot_damage;
+   //mGameState.player_vs_self_shots;
+
+
+then I could edit the file and reload the server, no recompile required
+
+could I do it with a normal cfg file?
+
+the only thing missing is the LOGGING
+
+
+
+mGameMoves.autosave_game_on_level_done=0
+mGameMoves.autosave_game_on_level_quit=0
+mGameMoves.server_send_files_to_clients=0
+
+mLog.autosave_log_on_level_done=0
+mLog.autosave_log_on_level_quit=0
+mLog.autosave_log_on_program_exit=0
+
+mGameState.player_vs_player_shots=1
+mGameState.player_vs_player_shot_damage=5
+mGameState.player_vs_self_shots=2
+
+there is a nice function in allegro
+
+void al_merge_config_into(ALLEGRO_CONFIG *master, const ALLEGRO_CONFIG *add)
+
+Merge one configuration structure into another.
+Values in configuration ‘add’ override those in ‘master’.
+‘master’ is modified. Comments from ‘add’ are not retained.
+
+I need to get the LOGGING into my config...
+
+there are around 35 of them
+
+their defined names are the same as their print names
+
+
+
+
+
 
 what if I have some kind of headless server config file that just sets these things:
 
@@ -62741,7 +62817,41 @@ I have to manually edit the config file, its is not a big leap to reload at the 
 sudo systemctl restart pm
 
 now I want to test this...
+make some changes and reload
 
+it appears to work
+
+2026-12-15 05:34:48
+
+level 26 fix alter tiles blocks in spring section...done
+
+
+2026-12-15 06:21:54
+
+put newest version on server...no need for new rc yet...
+
+fuckit...how long would it take to do a new rc?
+
+2026-12-15 06:23:04
+
+bump version:
+
+8.0.261215.rc2
+
+pm.h
+help files
+lin_make_release
+win_make_release
+
+compile
+
+remove all logs and savegame
+
+rebuild level icons and web icons
+
+
+
+commit
 
 
 

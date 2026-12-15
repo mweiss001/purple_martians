@@ -4491,7 +4491,7 @@ purplemartians.org/history.html
 <c15>Music by Russel Hoy - Copyright 2000
 <c08>________________________________________
 
-<c15>Last Update: Dec 13, 2026 to version 8.0.261213.rc1
+<c15>Last Update: Dec 15, 2026 to version 8.0.261215.rc1
 <c08>_________________________________________________________
 
 <c15>Released under the zlib license (see license.txt)

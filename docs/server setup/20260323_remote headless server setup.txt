@@ -165,10 +165,12 @@ mkdir ~/sessions_backup
 cp ~/dev/purple_martians/data/sessions.db ~/sessions_backup/sessions.db
 cp ~/dev/purple_martians/savegame/*.gm ~/sessions_backup/
 
-......
+......erase and reload everything......
 
 cp ~/sessions_backup/sessions.db ~/dev/purple_martians/data/sessions.db 
 cp ~/sessions_backup/*.gm ~/dev/purple_martians/savegame/
+
+sudo systemctl restart pm
 
 
 -------------------------------------------------------------------------

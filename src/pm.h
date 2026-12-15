@@ -1,6 +1,6 @@
 // pm.h
 
-#define PM_VERSION "8.0.261213.rc1"
+#define PM_VERSION "8.0.261215.rc2"
 
 #include <stdio.h>
 #include <math.h>
@@ -387,7 +387,7 @@
 #define PM_CFG_SAVE_LOCAL_PLAYER_COLOR             5
 #define PM_CFG_SAVE_START_LEVEL                    6
 #define PM_CFG_SAVE_SERVER_ADDRESS                 7
-#define PM_CFG_SAVE_NETGAME_SHOTS                  8
+#define PM_CFG_SAVE_SHOT_CONFIG                    8
 #define PM_CFG_SAVE_NETGAME_CLIENT_CHASE_OFFSET    9
 #define PM_CFG_SAVE_OVERWORLD_GATE_LAST_TOUCHED    10
 #define PM_CFG_SAVE_PLAYER_NAME                    11
