@@ -169,15 +169,13 @@ cp ~/dev/purple_martians/savegame/*.gm ~/sessions_backup/
 
 cp ~/sessions_backup/sessions.db ~/dev/purple_martians/data/sessions.db 
 cp ~/sessions_backup/*.gm ~/dev/purple_martians/savegame/
-
-sudo systemctl restart pm
-
-
 -------------------------------------------------------------------------
 
-
-
-
+-------------------------------------------------------------------------
+change config of headless server
+-------------------------------------------------------------------------
+nano ~/dev/purple_martians/pm_headless_server.cfg
+sudo systemctl restart pm
 
 
 

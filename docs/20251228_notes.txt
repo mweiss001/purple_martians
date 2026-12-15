@@ -62849,9 +62849,33 @@ remove all logs and savegame
 
 rebuild level icons and web icons
 
-
-
 commit
+
+win version
+lin version
+
+2026-12-15 06:35:55 ..done
+
+12 minutes
+
+the only problem?
+now headless server crashes....
+even on win...why??
+forgot to disable sound on headless server config
+
+
+2026-12-15 06:52:07 commit
+
+
+
+
+
+
+
+
+
+
+
 
 
 

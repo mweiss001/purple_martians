@@ -94,7 +94,6 @@ void mwNetgame::serverSendTo(void *data, int len, int p)
 
 
 
-
 void mwNetgame::headless_server_setup()
 {
    // printf("void mwNetgame::headless_server_setup()\n");
