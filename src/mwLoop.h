@@ -60,24 +60,27 @@ class mwLoop
    void move_frame();
    void loop_frame(int);
 
-   void initialize_and_resize_remote_graphs();
-
    void initialize_graphs();
-
-   int remote_graphs_width = 600;
-   int remote_graphs_height = 400;
-   int remote_frames_since_last_rctl_sent = 0;
 
    void add_local_cpu_data(double cpu);
 
    void game_menu();
 
-
    void proc_program_state_change();
 
+   void main_loop();
+
+
+
+   // mwLoopRemoteControl.cpp
+   int remote_graphs_width = 600;
+   int remote_graphs_height = 400;
+   int remote_frames_since_last_rctl_sent = 0;
+   void column_header_button(int i, int &x, int y, const char * name, bool &changed);
    void remote_control_loop();
 
-   void main_loop();
+
+
 };
 extern mwLoop mLoop;
 

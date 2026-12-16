@@ -62863,8 +62863,110 @@ now headless server crashes....
 even on win...why??
 forgot to disable sound on headless server config
 
-
 2026-12-15 06:52:07 commit
+
+what next?
+
+
+remote control range of select and reload levels visual level select
+changed from 100 to 150
+are all those levels in a release? yes
+
+
+
+BUG - move remote control window the click choose level and reload
+visual level has no icons
+
+it is not an issue with remote control, it happen in main game as well:
+move or resize window
+first time vls is run, icons are blank
+
+it is not an issue with level icons either
+text level number overlay is not shown either...
+
+it is something in vls...
+reloading level icons changes target bitmap? yes!!!
+
+// draws M_tilemap on tilemap (done when screen changes and tilemap contents are lost)
+void mwLevelIcons::reload()
+{
+   //printf("mwLevelIcons::reload()\n");
+   if (profile) t0 = al_get_time();
+
+   // get original target bitmap so it can be restored later
+   ALLEGRO_BITMAP *original = al_get_target_bitmap();
+
+   al_set_target_bitmap(tilemap);
+   al_draw_bitmap(M_tilemap, 0, 0, 0);
+
+   // restore original target bitmap
+   al_set_target_bitmap(original);
+
+
+   reload_needed = false;
+   if (profile) printf("void mwLevelIcons::reload() %dx%d - %3.1fms\n", al_get_bitmap_width(tilemap), al_get_bitmap_height(tilemap), (al_get_time()- t0)*1000);
+}
+
+
+remote control freezes after loading new level...happens intermittently
+why?
+
+it freezes i I stay on the vls screen too long...
+
+vls blocks!!!
+
+so how can I make this work?
+make vls not block? ...complicated
+increase timeout for server dropping remote control?...increased from 5s to 20s
+
+does remote control loop know when it loses server connection?
+can I get remote control to show when lost server connection?
+
+I could increment frame number in loop.
+
+I could also set frame number when rxing info from server
+
+mLoop.frame_num = mLevel.mPlayer.loc[0].srv_frame_num; // set frame number from last snfo packet update
+
+   // check how long since last snfo packet received
+   if (++frame_num > fn + 40) mScreen.rtextout_centre(mFont.bltn, NULL, mDisplay.SCREEN_W/2, mDisplay.SCREEN_H/2, 10, -2, 1, "LOST SERVER CONNECTION!");
+
+this works...
+
+
+what channel does remote control use?
+
+void mwNetgame::server_proc_cjrc_packet(char *data, char * address)
+{
+   // set up channel
+   mwChannels[0].channel_active = 1;
+   strcpy(mwChannels[0].channel_address, address);
+
+
+regular client cjon uses channel with index player number
+
+      // set channel address
+      mwChannels[p].channel_active = 1;
+      strcpy(mwChannels[p].channel_address, address);
+
+I think I am all done with this...
+
+
+-------------------------------------
+
+overworld uses more cpu than other levels
+profile and see why
+if I had to guess, I would think drawing all the level icons and gates
+draw item takes 1ms on overworld vs 150us on other levels
+
+
+
+
+
+
+
+
+
 
 
 

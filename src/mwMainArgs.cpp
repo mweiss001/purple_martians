@@ -1,32 +1,16 @@
 // mwMainArgs.cpp
 
-//#include <bits/ctype_base.h>
-
 #include "pm.h"
 #include "mwMain.h"
-
 #include "mwLog.h"
 #include "mwNetgame.h"
 #include "mwLogo.h"
-#include "mwColor.h"
-#include "mwDisplay.h"
 #include "mwLoop.h"
 #include "mwLevel.h"
 #include "mwDemoMode.h"
-
 #include "mwConfig.h"
 #include "mwHelp.h"
-#include "mwInput.h"
-#include "mwEventQueue.h"
-#include "mwBitmap.h"
-#include "mwLoadSelectionDialog.h"
-#include "mwFont.h"
-#include "mwGameMoves.h"
 #include "mwLevelEditor.h"
-#include "mwWindow.h"
-#include "mwWindowManager.h"
-
-// #include "sqlite3.h"
 
 
 void mwMain::pm_copy_src(const char* filepath)
@@ -34,7 +18,6 @@ void mwMain::pm_copy_src(const char* filepath)
    char sys_cmd[500];
    sprintf(sys_cmd, "copy src\\* %s\\src ", filepath);                          printf("%s\n",sys_cmd);   system(sys_cmd);
 }
-
 
 void mwMain::pm_copy_exe(const char* filepath)
 {
@@ -49,14 +32,12 @@ void mwMain::pm_copy_cfg(const char* filepath)
    sprintf(sys_cmd, "copy data\\*.pm %s\\data ", filepath);                       printf("%s\n",sys_cmd); system(sys_cmd);
 }
 
-
 void mwMain::pm_copy_levels(const char* filepath)
 {
    char sys_cmd[500];
    sprintf(sys_cmd, "mkdir %s\\levels ", filepath);                               printf("%s\n",sys_cmd);   system(sys_cmd);
    sprintf(sys_cmd, "copy levels\\*.pml %s\\levels ", filepath);                  printf("%s\n",sys_cmd);   system(sys_cmd);
 }
-
 
 void mwMain::pm_delete_all(const char* filepath)
 {
@@ -75,7 +56,6 @@ void mwMain::pm_copy_misc(const char* filepath)
 
    sprintf(sys_cmd, "mkdir %s\\savegame\\demo\\TAS ", filepath);                            printf("%s\n",sys_cmd);   system(sys_cmd);
    sprintf(sys_cmd, "copy savegame\\demo\\TAS\\*.gm %s\\savegame\\demo\\TAS ", filepath);   printf("%s\n",sys_cmd);   system(sys_cmd);
-
 
    sprintf(sys_cmd, "mkdir %s\\bitmaps ", filepath);                              printf("%s\n",sys_cmd);   system(sys_cmd);
    sprintf(sys_cmd, "copy bitmaps\\* %s\\bitmaps ", filepath);                    printf("%s\n",sys_cmd);   system(sys_cmd);
@@ -141,7 +121,7 @@ void mwMain::copy_files_to_clients(int type)
 
 
    sprintf(client[num_clients++], "\\\\e6430\\pm_client50");  // win 10
-//   sprintf(client[num_clients++], "\\\\d5414\\pm_client54");  // win 10 -- ruggedized dell d5414 - old work laptop
+   sprintf(client[num_clients++], "\\\\d5414\\pm_client54");  // win 10 -- ruggedized dell d5414 - old work laptop
 
 
    for (int c=0; c<num_clients; c++)

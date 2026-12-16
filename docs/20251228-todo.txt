@@ -6,10 +6,6 @@ BUGS!!
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
-when remote control selects new level, graphs stop working
-cannot reproduce....
-
-
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -19,15 +15,9 @@ TO DO
 ------------------------------------------------------------------------------
 
 
-overworld uses more cpu than other levels
-profile and see why
-if I had to guess, I would think drawing all the level icons and gates
-
 
 what do I really need to do before release?
-
 test the netgame and server stuff more
-
 find a windows 7 machine to test on
 
 
@@ -47,10 +37,10 @@ build a u20 or u22 machine to do linux releases
 figure out how to do clion and cmake on linux
 
 
-
 ---------------------------------------------
 headless server
 ---------------------------------------------
+
 
 
 ---------------------------------------------
@@ -63,13 +53,8 @@ Or maybe just keep interesting ones...
 Right now, I will keep everything. Always backup all data and restore it all when reloading server.
 
 
-
-
-
-
-
-
-
+I think sessions might be the easier way, I have fewer sessions than saved games
+I could add a column to the table 'sessions'
 
 
 
@@ -116,36 +101,6 @@ also mention about multiple receivers of same event OK, but not multiple senders
 remove log file viewer...
 does it even work??
 holy shit it kinda does...leave it...
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

@@ -437,7 +437,6 @@ void mwNetgame::server_proc_rctl_packet(int i)
 {
    //printf("mwNetgame::server_proc_rctl_packet\n");
 
-
    server_remote_control_last_rctl_rx_frame = mLoop.frame_num;
 
    int type = mPacketBuffer.PacketGetInt32(i);
@@ -555,15 +554,14 @@ void mwNetgame::server_proc_player_drop()
 {
    if (mLoop.frame_num > 300) // don't even try until this far into a level
    {
-      int drop_frame_limit = mLoop.frame_num - 200;
-
-      if (server_remote_control && server_remote_control_last_rctl_rx_frame < drop_frame_limit)
+      if ((server_remote_control) && (server_remote_control_last_rctl_rx_frame < mLoop.frame_num - 800)) // 20 sec
       {
-         //printf("Server dropped remote control client due to no response\n");
          server_remote_control = 0;
+         //printf("Server dropped remote control client due to no response\n");
       }
 
-      // check to see if we need to drop clients
+      // check to see if we need to drop clients due to no activity
+      int drop_frame_limit = mLoop.frame_num - 200; // 5 seconds
       for (int p=1; p<NUM_PLAYERS; p++)
          if ((mLevel.mPlayer.syn[p].active) && (mLevel.mPlayer.syn[p].control_method == PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE) && (mLevel.mPlayer.loc[p].server_last_stak_rx_frame_num < drop_frame_limit))
          {
@@ -773,7 +771,6 @@ void mwNetgame::server_proc_cjrc_packet(char *data, char * address)
 
    // server received remote control request cjrc and replied with sjrc packet
    mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_CJRC, -1);
-
 
    server_remote_control = 1;
    server_remote_control_last_rctl_rx_frame = mLoop.frame_num;

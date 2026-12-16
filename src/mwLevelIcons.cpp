@@ -293,10 +293,18 @@ void mwLevelIcons::load()
 // draws M_tilemap on tilemap (done when screen changes and tilemap contents are lost)
 void mwLevelIcons::reload()
 {
-   // printf("mwLevelIcons::reload()\n");
+   //printf("mwLevelIcons::reload()\n");
    if (profile) t0 = al_get_time();
+
+   // get original target bitmap so it can be restored later
+   ALLEGRO_BITMAP *original = al_get_target_bitmap();
+
    al_set_target_bitmap(tilemap);
    al_draw_bitmap(M_tilemap, 0, 0, 0);
+
+   // restore original target bitmap
+   al_set_target_bitmap(original);
+
    reload_needed = false;
    if (profile) printf("void mwLevelIcons::reload() %dx%d - %3.1fms\n", al_get_bitmap_width(tilemap), al_get_bitmap_height(tilemap), (al_get_time()- t0)*1000);
 }

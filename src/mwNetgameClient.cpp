@@ -315,6 +315,8 @@ void mwNetgame::client_proc_snfo_packet(int i)
             sz = sizeof(mLevel.mPlayer.loc); memcpy(mLevel.mPlayer.loc, dmp+offset, sz); offset += sz;
             sz = sizeof(mGameState);  memcpy(&mGameState, dmp+offset, sz); offset += sz;
 
+            mLoop.frame_num = mLevel.mPlayer.loc[0].srv_frame_num; // set frame number from last snfo packet update
+
 
             // dsync, ping graphs
             for (int i=1; i<8; i++) // cycle all clients
