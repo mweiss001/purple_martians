@@ -261,9 +261,13 @@ item[][11] = hover level icon size
 
 void mwItem::proc_gate_collision(int p, int i)
 {
+   // set hovered gate im player struct
    m_parent.mPlayer.syn[p].hovered_gate = i;
 
+
    int lev = item[i][6];
+   int status = mLevel.data[lev].status;
+
 
    if (m_parent.mPlayer.syn[p].overworld_last_touched_gate_level != lev)
    {
@@ -296,7 +300,7 @@ void mwItem::proc_gate_collision(int p, int i)
    if (p == mLevel.mPlayer.active_local_player) l2.load_level_l2(lev);
 
    // -------------------------------------------------------
-   // enter
+   // enter with UP
    // -------------------------------------------------------
 
    // if not already in level_done_mode
@@ -313,21 +317,27 @@ void mwItem::proc_gate_collision(int p, int i)
    }
 
 
-   // if DOWN pressed, cycle display pages
+
+   // -------------------------------------------------------
+   // cycle display pages with DOWN
+   // -------------------------------------------------------
+
    if (m_parent.mPlayer.if_players_ctrl_just_pressed(p, PM_COMPMOVE_DOWN)) item[i][7]++;
 
-
    // enforce page limits
-   int status = mLevel.data[lev].status;
+   //---------------------
 
-   if ((status == 0) && (item[i][7] > 1)) item[i][7] = 0;
-   if ((status == 1) && (item[i][7] > 2)) item[i][7] = 0;
-   if ((status > 1)  && (item[i][7] > 4)) item[i][7] = 0;
+   // regular last page when status is complete or better
+   int max_page = 4;
 
-   // no demo page in netgame
-   //if (((mNetgame.ima_server) || (mNetgame.ima_client)) && (item[i][7] == 4)) item[i][7] = 0;
-   if (mNetgame.active() && item[i][7] == 4) item[i][7] = 0;
+   // last page when not completed
+   if (status == 1) max_page = 2;
 
+   // no demo in netgame
+   if (mNetgame.active()) max_page--;
+
+   // wrap back to zero if max_page exceeded
+   if (item[i][7] > max_page) item[i][7] = 0;
 }
 
 
@@ -343,12 +353,10 @@ void mwItem::draw_level_icon(int i)
    float lx2 = lx1 + size;
    float ly2 = ly1 + size;
 
-
-
+   // get level num, status and color
    int level = item[i][6];
    int status = mLevel.data[level].status;
    int color = mLevel.level_status_color[status];
-
 
    // clear background
    al_draw_filled_rectangle(   lx1,   ly1,   lx2, ly2, mColor.pc[0]);
@@ -358,7 +366,6 @@ void mwItem::draw_level_icon(int i)
 
    // draw frame
    al_draw_rectangle(          lx1,   ly1-0.5,   lx2+1, ly2+0.5, mColor.pc[color], 1);
-
 
    // draw and frame the level name
    int xc = item[i][4] + 10; // x center of gate tile
@@ -409,15 +416,6 @@ void mwItem::draw_gate_tile(int i, int size)
    if (size == 1) al_draw_scaled_bitmap(mBitmap.gate_tile[gate_tile_index][seq], 0, 0, 40, 60,  x-10,  y-39,  40, 60,  0); // full size
    if (size == 2) al_draw_scaled_bitmap(mBitmap.gate_tile[gate_tile_index][seq], 0, 0, 40, 60,  x,     y-9,   20, 30,  0); // half size
    if (size == 3) al_draw_scaled_bitmap(mBitmap.gate_tile[gate_tile_index][seq], 0, 0, 40, 60,  x-5,   y-24,  30, 45,  0); // 3/4 size
-
-
-
-   // draw lock overlay
-   int xc = x+10; // center of tile
-   int yc = y-5;  // center of tile
-   int lev = item[i][6];
-   int status = mLevel.data[lev].status;
-   if (status == 0) al_draw_scaled_bitmap(mBitmap.tile[153], 7, 6, 6, 8, xc-3, yc+7, 6, 8, 0);
 }
 
 
@@ -427,21 +425,23 @@ int mwItem::draw_gate(int i, int x, int y, int custom)
    // to fix default shape from selection window PDE
    if (item[i][1] == 940) item[i][1] = 0;
 
-   if (custom) al_draw_bitmap(mBitmap.sprite[139], x, y, 0 );
-   else
+   if (custom)
    {
-      bool player_on_gate = false;
-      for (int p=0; p<NUM_PLAYERS; p++)
-         if ((m_parent.mPlayer.syn[p].active) && (m_parent.mPlayer.syn[p].hovered_gate == i)) player_on_gate = true;
+      al_draw_bitmap(mBitmap.sprite[139], x, y, 0 );
+      return 1;
+   }
 
-      // draw level icon with frame and title
-      if (!player_on_gate)
-      {
-         draw_level_icon(i);
-         int gate_size = 3;
-         if (item[i][10]<100) gate_size = 2;
-         draw_gate_tile(i, gate_size);
-      }
+   bool player_on_gate = false;
+   for (int p=0; p<NUM_PLAYERS; p++)
+      if ((m_parent.mPlayer.syn[p].active) && (m_parent.mPlayer.syn[p].hovered_gate == i)) player_on_gate = true;
+
+   // draw level icon with frame and title (if player is on gate, it will be drawn by something else)
+   if (!player_on_gate)
+   {
+      draw_level_icon(i);
+      int gate_size = 3;
+      if (item[i][10]<100) gate_size = 2;
+      draw_gate_tile(i, gate_size);
    }
    return 1;
 }
@@ -454,9 +454,9 @@ void mwItem::draw_gate_hover_info(int i, int page)
    int y = item[i][5];
    int xc = x + 10; // center of tile
 
-   if (page == -1) page = item[i][7];
+   if (page == -1) page = item[i][7]; // level editor only
 
-   int bs = 200; //  + mLoop.pct_y; // page size
+   int bs = 200; // default page size
 
    // if level icon page, get page size from hover level icon size
    if (page == 0) bs = item[i][11];
@@ -467,18 +467,12 @@ void mwItem::draw_gate_hover_info(int i, int page)
    int status = mLevel.data[level].status;
    int color = mLevel.level_status_color[status];
 
-   if (status == 0) // locked
-   {
-      mScreen.draw_framed_text(xc, y+21, 0, mFont.pixl, color, 15, " DOWN - Cycle Info ");
-      if (page == 0) show_page(i, 0, xc, bs, by); // level icon map
-      if (page == 1) show_page(i, 7, xc, bs, by); // not completed general
-   }
    if (status == 1) // ready (not completed)
    {
       mScreen.draw_framed_text(xc, y+21, 0, mFont.pixl, color, 15, " UP - Start Level ");
       mScreen.draw_framed_text(xc, y+31, 0, mFont.pixl, color, 15, " DOWN - Cycle Info ");
       if (page == 0) show_page(i,  0, xc, bs, by); // level icon map
-      if (page == 1) show_page(i,  7, xc, bs, by); // not completed general
+      if (page == 1) show_page(i,  7, xc, bs, by); // general (not completed)
       if (page == 2) show_page(i, 12, xc, bs, by); // demo
    }
    if (status > 1) // completed
@@ -486,7 +480,7 @@ void mwItem::draw_gate_hover_info(int i, int page)
       mScreen.draw_framed_text(xc, y+21, 0, mFont.pixl, color, 15, " UP - Start Level ");
       mScreen.draw_framed_text(xc, y+31, 0, mFont.pixl, color, 15, " DOWN - Cycle Info ");
       if (page == 0) show_page(i,  0, xc, bs, by); // level icon map
-      if (page == 1) show_page(i,  1, xc, bs, by); // general
+      if (page == 1) show_page(i,  1, xc, bs, by); // general (completed)
       if (page == 2) show_page(i,  2, xc, bs, by); // times
       if (page == 3) show_page(i,  3, xc, bs, by); // purple coins
       if (page == 4) show_page(i, 12, xc, bs, by); // demo
@@ -516,9 +510,6 @@ void mwItem::draw_level_icon_direct_to_screen(int i)
 
    // get new scaled size
    float esize = ex2 - ex1;
-
-   // test draw
-   //al_draw_rectangle(ex1, ey1, ex2, ey2, mColor.Red, 1);
 
    int level = item[i][6];
 
@@ -635,7 +626,6 @@ void mwItem::show_page(int i, int page, int xc, int bs, int by)
    }
 
 
-
    if (page == 2) // times
    {
       size = (9*yi)+25;
@@ -725,20 +715,6 @@ void mwItem::show_page(int i, int page, int xc, int bs, int by)
    strcpy(name, m_parent.data[level].level_name);
    if (m_parent.level_stats_show_level_number) sprintf(name, "%d %s", level, m_parent.data[level].level_name);
    mScreen.draw_framed_text(xc, ya, 0, mFont.pr8, color, 15, name);
-
-   // // draw badges
-   // int badge_y = ya+14; // + mLoop.pct_y; // up
-   // if (!dir) badge_y = ya-10; // down
-   //
-   // // show icon for purple coin achievement
-   // if (mLevel.data[lev].max_coins_collected == mLevel.data[lev].tot_coins)
-   //    mBitmap.spin_shape(197, xc-56, badge_y, 0, 0, 20, 20, 1.0, 0.4, 30);
-   //
-   // // show icon for par time achievement
-   // if ((mLevel.data[lev].time_best_all_coins > 0) && (mLevel.data[lev].time_best_all_coins < mLevel.data[lev].time_par))
-   //    mBitmap.spin_shape(198, xc+56-20, badge_y, 0, 0, 20, 20, 1.0, 0.8, 40);
-   //
-
 }
 
 
