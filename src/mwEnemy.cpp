@@ -291,18 +291,13 @@ void mwEnemy::proc_enemy_collision_with_pshot(int e)
 
          if ((x > x1-cx) && (x < x2+cx) && (y > y1-cy) && (y < y2+cy))
          {
-
             // check if enemy is invincible, and do nothing to shot if it is
             if (is_enemy_invincible(e, 1)) return;
 
-
-            // cloner and invincible
-//            if (Ei[e][0] == PM_ENEMY_TYPE_CLONER && Ei[e][30] == 1) return;
-
             //printf("hit!\n");
-            int p = m_parent.mShot.p[c].player;         // player number of shot
-            Ei[e][31] = 1;                     // flag that this enemy got shot
-            Ei[e][26] = p;                     // number of player that shot enemy
+            int p = m_parent.mShot.p[c].player;    // player number of shot
+            Ei[e][31] = 1;                         // flag that this enemy got shot
+            Ei[e][26] = p;                         // number of player that shot enemy
 
             int hc = 0; // extra hits to kill (by default 0)
             if (Ei[e][0] == 2) hc = Ei[e][9];
@@ -311,10 +306,9 @@ void mwEnemy::proc_enemy_collision_with_pshot(int e)
             m_parent.mPlayer.syn[p].stat_enemy_hits++;  // add to number of hits the player has
             mDemoRecord.mark_player_shot_used(p, m_parent.mShot.p[c].active, 1);
 
-            mGameEvent.add(PM_GAME_EVENT_PLAYER_SHOT_ENEMY, 0, 0, p, e, hc, m_parent.mShot.p[c].active);
+            mGameEvent.add(PM_GAME_EVENT_PLAYER_SHOT_ENEMY, m_parent.mPlayer.syn[p].x, m_parent.mPlayer.syn[p].y, p, e, hc, m_parent.mShot.p[c].active);
 
             m_parent.mShot.p[c].active = 0;             // shot dies
-
 
          }
       }
@@ -470,7 +464,7 @@ void mwEnemy::enemy_player_hit_proc(int e)
          // take health
          m_parent.mPlayer.syn[p].health -= Ef[e][4];
 
-         mGameEvent.add(PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY, 0, 0, p, Ei[e][0], 1, Ef[e][4]);
+         mGameEvent.add(PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY, m_parent.mPlayer.syn[p].x, m_parent.mPlayer.syn[p].y, p, Ei[e][0], 1, Ef[e][4]);
 
       }
    }
@@ -566,7 +560,7 @@ void mwEnemy::enemy_killed(int e)
    mBitmap.zz[2][na] = 0;                      // set counter
    mBitmap.zz[3][na] = dl / mBitmap.zz[4][na]; // set ans timer
 
-   mGameEvent.add(PM_GAME_EVENT_PLAYER_KILLED_ENEMY, 0, 0, Ei[e][26], e, type, hbm);
+   mGameEvent.add(PM_GAME_EVENT_PLAYER_KILLED_ENEMY, Ef[e][0], Ef[e][1], Ei[e][26], e, type, hbm);
 }
 
 

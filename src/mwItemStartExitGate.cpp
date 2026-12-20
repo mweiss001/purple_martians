@@ -225,12 +225,12 @@ void mwItem::proc_exit_collision(int p, int i)
          mGameState.level_done_player = p;
          mGameState.level_done_frame = mLoop.frame_num;
 
-         if (!mMain.classic_mode) mGameState.level_done_next_level = 1;                             // in story mode all exits return to overworld
+         if (!mMain.classic_mode) mGameState.level_done_next_level = 1;                                 // in story mode all exits return to overworld
          else mGameState.level_done_next_level = m_parent.get_next_level(m_parent.play_level, 199, 1);  // otherwise do next chron level
-         mGameEvent.add(PM_GAME_EVENT_UNLOCKED_EXIT, 0, 0, p, 0, 0, 0);
+         mGameEvent.add(PM_GAME_EVENT_UNLOCKED_EXIT, itemf[i][0], itemf[i][1], p, 0, 0, 0);
       }
    }
-   else mGameEvent.add(PM_GAME_EVENT_LOCKED_EXIT, 0, 0, p, i, exit_enemys_left, 0); // not enough dead yet
+   else mGameEvent.add(PM_GAME_EVENT_LOCKED_EXIT, itemf[i][0], itemf[i][1], p, i, exit_enemys_left, 0); // not enough dead yet
 }
 
 

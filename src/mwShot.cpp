@@ -171,7 +171,7 @@ void mwShot::proc_eshot_collision(int pl, int b)
       case 1062:  e_type = 12; damage = 8;  break; // flapper thing
    }
    m_parent.mPlayer.syn[pl].health -= damage;
-   mGameEvent.add(PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY, 0, 0, pl, e_type, 2, damage);
+   mGameEvent.add(PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY, m_parent.mPlayer.syn[pl].x, m_parent.mPlayer.syn[pl].y, pl, e_type, 2, damage);
 
    // recoil !!
    if (e[b].xinc > 0)

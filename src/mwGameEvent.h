@@ -27,34 +27,36 @@
 
 /*  list of events
 ---------------------------------------
-num   snd    msg    description
- 1     0      -     player fires shot
- 2     5      -     explosion
- 4     4      -     unlocked exit
- 5     -      -     jump
+num   snd    msg   z1     z2     z3     z4     description
+ 1     0      -    p      b                    player fires shot
+ 2     5      -    dr                          explosion
+ 4     4      -    p                           unlocked exit
+ 5     -      -    p                           jump
 
- 6     -     yes    player joined
- 7     -     yes    player quit
- 8     1     yes    player died
+ 6     -     yes   p                           player joined
+ 7     -     yes   p                           player quit
+ 8     1     yes   p                           player died
 
-11     -      -     tally raw damage
-12     7     yes    show damage
+11     -      -    p      type          dmg    tally raw damage
+12     7     yes   p      type          tally  show damage
 
-20     4     yes    key
-21     -     yes    switch
-22     4     yes    door
-23     -     yes    locked exit
-24     9     yes    spring
-25     -     yes    bomb
-26     -     yes    rocket
-27     2     yes    purple coin
-28     -     yes    bonus
+20     4     yes   p      tile                 key
+21     -     yes   p      tile                 switch
+22     4     yes   p      i      color? 1?     door
+23     -     yes   p      i      el            locked exit
+24     9     yes   p      i                    spring
+25     -     yes   p      dr     fl     rd     bomb
+26     -     yes   p      i                    rocket
+27     2     yes   p                           purple coin
+28     -     yes   p             type   health bonus
 
-40     6     yes    player hurt by player
-41     6     yes    player hurt by enemy
-42     8     yes    player killed enemy
-43     -      -     player shot enemy
+40     6     yes   dp     p      type   dmg    player hurt by player
+41     6     yes   p      etype  type   dmg    player hurt by enemy
+42     8     yes   p      e      etype  bmul   player killed enemy
+43     -      -    p      e      hc     actfr  player shot enemy
+
 */
+
 
 struct game_event
 {

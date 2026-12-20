@@ -63246,8 +63246,10 @@ struct game_event
 
 - server send last 20 every frame
 
-- client rx and add to vector if not duplicate (mark as not porocessed)
+- client rx and add to vector if not duplicate (mark as not processed)
 - in another place, iterate the vector and process all events then mark them as processed
+
+
 
 I like this...
 
@@ -63278,28 +63280,110 @@ call process in mLoop somehwere
 
 it is kind of like display, optional
 
-
 I have single working....
 
 
+now fix the state size
+
+Variables used for netgame state exchange
+
+mPlayer.syn                 :  2080
+mEnemy.Ei                   : 12800
+mEnemy.Ef                   :  6400
+mItem.item                  : 32000
+mItem.itemf                 :  8000
+mLift.cur                   :  3840
+mLift.stp                   : 25600
+mLevel.l                    : 40000
+mShot.p                     :  1200
+mShot.e                     :  1200
+mTriggerEvent.event         :  4000
+mGameState                  :    60
+mMessageTextA               :  5000
+mLevel.area_array           :  1600
+mLevel.data                 : 17600
+mLevel.overworld_area_array :  2560
+mGameEvent.last_20          :   720
+----------------------------:------
+total                       :164660
+
+Variables used to send info to remote
+
+now, on client add to vector when rx state
+
+all in place...need to debug
+
+It looks like the server is adding properly in add last20
+
+OMG I think it is working!!!
+
+That was simple when I finally got it figured out...
 
 
+2026-12-20 08:03:54 commit
 
 
+now I want to adjust volume and pan for sounds
 
 
+go through all game_event add
+- document z's
+- make sure x and y are being set
+
+done
+
+now customize some sounds...
+I think I have it done...pan and gain depending on distance from local player
 
 
+2026-12-20 09:52:10
+
+do another rc
+
+8.0.261220.rc4
+
+bump version:
 
 
+pm.h
+help files
+lin_make_release
+win_make_release
+
+compile
+
+remove all logs and savegame
+
+test all demos
+
+set all settings to defaults
+reset all level data...
+
+rebuild level icons and web icons
+
+commit
+
+lin version
+
+win_copy_to_pmh.bat   git_reclone             192.168.1.142
+win_copy_to_pmh.bat   lin_build_and_release   192.168.1.142
+
+win version
+
+backup sessions on server
+
+mkdir ~/sessions_backup
+cp ~/dev/purple_martians/data/sessions.db ~/sessions_backup/sessions.db
+cp ~/dev/purple_martians/savegame/*.gm ~/sessions_backup/
+
+reclone server from git...
+
+restore sessions on server
+cp ~/sessions_backup/sessions.db ~/dev/purple_martians/data/sessions.db 
+cp ~/sessions_backup/*.gm ~/dev/purple_martians/savegame/
 
 
-
-
-
-
-
-
+all done
 
 
 

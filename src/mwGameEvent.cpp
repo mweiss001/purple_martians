@@ -7,6 +7,7 @@
 #include "mwLoop.h"
 #include "mwLevel.h"
 #include "mwMain.h"
+#include "mwMiscFnx.h"
 #include "mwNetgame.h"
 
 mwGameEvent mGameEvent;
@@ -78,54 +79,69 @@ void mwGameEvent::process()
                6 - grunt 1 shot
                7 - grunt 2 hit
                8 - enemy killed  */
+
+            // find distance from local player
+            float xlen = mLevel.mPlayer.syn[mLevel.mPlayer.active_local_player].x - gm.x;
+            float ylen = mLevel.mPlayer.syn[mLevel.mPlayer.active_local_player].y - gm.y;
+            float dist = sqrt(pow(xlen, 2) + pow(ylen, 2));
+
+            float gain = mMiscFnx.map_range<float>(dist, 0, 2900, 1.0, 0.3);
+            //printf("hd:%f gain:%f \n", hy_dist, gain);
+
+            float pan = mMiscFnx.map_range<float>(xlen, 1000, -1000, -1.0, 1.0);
+            if (pan < -1.0) pan = -1.0;
+            if (pan >  1.0) pan =  1.0;
+            //printf("xlen:%f pan:%f \n", xlen, pan);
+
             switch (gm.ev)
             {
+
                // al_play_sample(ALLEGRO_SAMPLE *spl, float gain, float pan, float speed, ALLEGRO_PLAYMODE loop, ALLEGRO_SAMPLE_ID *ret_id)
 
                case PM_GAME_EVENT_PLAYER_SHOOTS:
-                  al_play_sample(mSound.snd[0], 0.81, 0, .7, ALLEGRO_PLAYMODE_ONCE, NULL);
+                  al_play_sample(mSound.snd[0], gain * 0.81, pan, .7, ALLEGRO_PLAYMODE_ONCE, NULL);
                break;
 
                case PM_GAME_EVENT_EXPLOSION:
-                  al_play_sample(mSound.snd[5], .78, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+                  al_play_sample(mSound.snd[5], gain * .78, pan, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
                break;
 
                case PM_GAME_EVENT_KEY: case PM_GAME_EVENT_DOOR: case PM_GAME_EVENT_UNLOCKED_EXIT: // la dee dah (key, door, unlocked exit)
                   if (mSound.sample_delay[4]+30 < mLoop.frame_num)
                   {
                      mSound.sample_delay[4] = mLoop.frame_num;
-                     al_play_sample(mSound.snd[4], 0.78, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+                     al_play_sample(mSound.snd[4], gain * 0.78, pan, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
                   }
                break;
 
                case PM_GAME_EVENT_SPRING:
-                  al_play_sample(mSound.snd[9], 1, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+                  al_play_sample(mSound.snd[9], gain * 1, pan, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
                break;
 
-               case PM_GAME_EVENT_COIN: // purple coin
+               case PM_GAME_EVENT_COIN:
                  if (mSound.sample_delay[2]+30 < mLoop.frame_num)
                   {
                      mSound.sample_delay[2] = mLoop.frame_num;
-                     al_play_sample(mSound.snd[2], 0.78, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+                     al_play_sample(mSound.snd[2], gain * 0.78, pan, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
                   }
                break;
 
                case PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER: case PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY:
-                  al_play_sample(mSound.snd[6], 0.5, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+                  al_play_sample(mSound.snd[6], 0.5, pan, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
                break;
 
                case PM_GAME_EVENT_SHOW_DAMAGE:
                   if (mSound.sample_delay[7]+14 < mLoop.frame_num)
                   {
                      mSound.sample_delay[7] = mLoop.frame_num;
-                     al_play_sample(mSound.snd[7], 0.5, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+                     al_play_sample(mSound.snd[7], gain * 0.5, pan, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
                   }
                break;
                case PM_GAME_EVENT_PLAYER_KILLED_ENEMY:
-                  al_play_sample(mSound.snd[8], 0.5, 0, 1.2, ALLEGRO_PLAYMODE_ONCE, NULL);
+                  al_play_sample(mSound.snd[8], gain * 0.5, pan, 1.2, ALLEGRO_PLAYMODE_ONCE, NULL);
                break;
                case PM_GAME_EVENT_PLAYER_DIED:
-                  al_play_sample(mSound.snd[1], 1, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+                  al_play_sample(mSound.snd[1], gain * 1, pan, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
                break;
             }
       }

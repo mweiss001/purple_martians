@@ -8,6 +8,7 @@ BUGS!!
 
 
 
+
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -18,7 +19,7 @@ TO DO
 
 In order of how important I think it is...
 
-fix client events
+make a way to thin sessions
 
 
 -------------------------------------
@@ -29,10 +30,8 @@ code descriptions
 videos
 
 
-
 I want the logo docs to be much better
 with lots of diagrams, text just does not cut it...
-
 
 
 what do I really need to do before release?
@@ -58,6 +57,9 @@ can I simply copy the allegro so to a common place?
 build a u20 or u22 machine to do linux releases
 
 figure out how to do clion and cmake on linux
+
+
+
 
 
 

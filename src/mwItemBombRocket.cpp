@@ -61,7 +61,7 @@ void mwItem::proc_bomb_collision(int p, int i)
    {
       item[i][6] = 3;          // mode == armed
    }
-   mGameEvent.add(PM_GAME_EVENT_BOMB, 0, 0, p, item[i][7]/20, item[i][9]/40, item[i][12]);
+   mGameEvent.add(PM_GAME_EVENT_BOMB, m_parent.mPlayer.syn[p].x, m_parent.mPlayer.syn[p].y, p, item[i][7]/20, item[i][9]/40, item[i][12]);
 }
 
 void mwItem::proc_rocket_collision(int p, int i)
@@ -77,12 +77,7 @@ void mwItem::proc_rocket_collision(int p, int i)
 
    itemf[i][3] = 0;   // stop if falling (set yinc to zero)
 
-
-
-
-
-
-   mGameEvent.add(PM_GAME_EVENT_ROCKET, 0, 0, p, i, 0, 0);
+   mGameEvent.add(PM_GAME_EVENT_ROCKET, m_parent.mPlayer.syn[p].x, m_parent.mPlayer.syn[p].y, p, i, 0, 0);
 }
 
 void mwItem::proc_lit_rocket(int i)
@@ -253,7 +248,7 @@ void mwItem::bomb_players(int i, int t, int dr, float x, float y)
             {
                m_parent.mPlayer.syn[p].health -= damage;
                int p2 = item[i][13]; // player that last touched bomb
-               mGameEvent.add(PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER, 0, 0, p2, p, 2, dmg);
+               mGameEvent.add(PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER, m_parent.mPlayer.syn[p].x, m_parent.mPlayer.syn[p].x, p2, p, 2, dmg);
             }
          }
       }
@@ -313,7 +308,7 @@ void mwItem::proc_lit_bomb(int i)
       bomb_enemies(i, 2, dr, itemf[i][0], itemf[i][1]);
       bomb_players(i, 2, dr, itemf[i][0], itemf[i][1]);
 
-      if (item[i][8] == PM_GAME_EVENT_EXPLOSION) mGameEvent.add(2,0,0,0,0,0,0); // explosion sound
+      if (item[i][8] == 2) mGameEvent.add(PM_GAME_EVENT_EXPLOSION,itemf[i][0],itemf[i][1],dr,0,0,0); // explosion sound
 
       if (item[i][8] < 1) item[i][0] = 0; // explosion done, erase item
    }

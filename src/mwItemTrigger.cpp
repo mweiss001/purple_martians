@@ -646,7 +646,7 @@ void mwItem::proc_damage_area_collisions(int i)
                   {
                      int damage_type = 1; // default
                      if (item[i][2] == 2) damage_type = 2;
-                     mGameEvent.add(PM_GAME_EVENT_TALLY_DAMAGE, 0, 0, p, damage_type, 0, item[i][12]); // only do damage event when taking health
+                     mGameEvent.add(PM_GAME_EVENT_TALLY_DAMAGE, m_parent.mPlayer.syn[p].x, m_parent.mPlayer.syn[p].y, p, damage_type, 0, item[i][12]); // only do damage event when taking health
                   }
                   else // gain health
                   {
