@@ -233,10 +233,18 @@ void mwItem::move_items()
          int x = itemf[i][0];
          int y = itemf[i][1];
 
+
+         // check for out of bounds
          if ((x<0) || (x>1980) || (y<0) || (y>1980))
          {
-            int action = 1; // delete
-            if (type == PM_ITEM_TYPE_START) action = 2; // clamp
+            // default action is delete
+            int action = 1;
+
+            // never delete start, clamp instead
+            if (type == PM_ITEM_TYPE_START) action = 2;
+
+            // don't do anything with doors on overworld
+            if ((type == PM_ITEM_TYPE_DOOR) && (mLevel.last_level_loaded == 1)) action = 0;
 
             if (action == 1)
             {
@@ -251,6 +259,10 @@ void mwItem::move_items()
                y = itemf[i][1];
             }
          }
+
+
+
+
 
          if (type == PM_ITEM_TYPE_ORB)         proc_orb(i);
          if (type == PM_ITEM_TYPE_TRIGGER)     proc_trigger(i);

@@ -23,7 +23,7 @@ mwTransitions mTransitions;
 
 void mwTransitions::set_transition_speed()
 {
-   int val = 40;
+   int val = 32;
 
    if (mGameState.transition_speed == 0) // fastest
    {

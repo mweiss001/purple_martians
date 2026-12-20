@@ -8,7 +8,6 @@ BUGS!!
 
 
 
-
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -17,13 +16,22 @@ TO DO
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
+In order of how important I think it is...
+
+fix client events
+
+
+-------------------------------------
+documentation
+-------------------------------------
+help screens
+code descriptions
+videos
 
 
 
-
-
-
-
+I want the logo docs to be much better
+with lots of diagrams, text just does not cut it...
 
 
 
@@ -41,11 +49,19 @@ figure out linux version
 can linux have desktop launcher icon?
 can linux run saved files with associations like windows
 
+I am pretty happy with the way I have it now...
+
+
+
 can I simply copy the allegro so to a common place?
 
 build a u20 or u22 machine to do linux releases
 
 figure out how to do clion and cmake on linux
+
+
+
+
 
 
 ---------------------------------------------
@@ -420,7 +436,6 @@ I need some sub areas:
 
 
 
-
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -470,14 +485,6 @@ never lose them!!
 
 
 
-
-
-
-
-
-
-
-
 -----------------------------------------------
 major change!!
 
@@ -510,11 +517,6 @@ game_state
 gameState
 
 then I can just sync that from server to client
-
-
-
-
-
 
 
 

@@ -287,7 +287,7 @@ class mwLevel
 
 
    void reset_level_data();
-   void unlock_all_levels_and_areas();
+   void unlock_all_areas();
 
 
    void set_overworld_barriers();

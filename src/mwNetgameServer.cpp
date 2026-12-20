@@ -99,7 +99,7 @@ void mwNetgame::headless_server_setup()
    // printf("void mwNetgame::headless_server_setup()\n");
 
    mLevel.set_start_level(1);
-   mLevel.unlock_all_levels_and_areas();
+   mLevel.unlock_all_areas();
 
    // merge headless server config file into main config file
    mConfig.merge_config("pm_headless_server.cfg");

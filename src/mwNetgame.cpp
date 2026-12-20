@@ -2,6 +2,8 @@
 
 #include "pm.h"
 #include "mwNetgame.h"
+
+#include "mwGameEvent.h"
 #include "mwGameState.h"
 #include "mwTriggerEvent.h"
 #include "mwLevel.h"
@@ -107,6 +109,13 @@ void mwNetgame::game_vars_to_state(char * b)
    offset += sz; sz = sizeof(mLevel.area_array);               memcpy(b+offset, mLevel.area_array,               sz);
    offset += sz; sz = sizeof(mLevel.data);                     memcpy(b+offset, mLevel.data,                     sz);
    offset += sz; sz = sizeof(mLevel.overworld_area_array);     memcpy(b+offset, mLevel.overworld_area_array,     sz);
+
+
+   if (!ima_client) mGameEvent.fill_last_20();
+
+   offset += sz; sz = sizeof(mGameEvent.last_20);              memcpy(b+offset, mGameEvent.last_20,              sz);
+
+
    mLevel.mItem.mMessageText.VtoA();
    offset += sz; sz = sizeof(mLevel.mItem.mMessageText.messageTextA); memcpy(b+offset, mLevel.mItem.mMessageText.messageTextA, sz);
 }
@@ -129,6 +138,10 @@ void mwNetgame::state_to_game_vars(char * b)
    sz = sizeof(mLevel.area_array);               memcpy(mLevel.area_array,               b+offset, sz); offset += sz;
    sz = sizeof(mLevel.data);                     memcpy(mLevel.data,                     b+offset, sz); offset += sz;
    sz = sizeof(mLevel.overworld_area_array);     memcpy(mLevel.overworld_area_array,     b+offset, sz); offset += sz;
+   sz = sizeof(mGameEvent.last_20);              memcpy(mGameEvent.last_20,              b+offset, sz); offset += sz;
+
+   if (ima_client) mGameEvent.client_add();
+
    sz = sizeof(mLevel.mItem.mMessageText.messageTextA); memcpy(mLevel.mItem.mMessageText.messageTextA, b+offset, sz); offset += sz;
    mLevel.mItem.mMessageText.AtoV();
 }

@@ -987,6 +987,18 @@ void mwLoop::main_loop()
             // ------------------------------
             mDrawSequence.ds_draw(0, 1);
 
+
+            mPacketBuffer.check_for_packets();
+
+
+            // ------------------------------
+            // process game events
+            // ------------------------------
+            mGameEvent.process();
+
+
+
+
             mPacketBuffer.check_for_packets();
 
             // --------------------------------------------

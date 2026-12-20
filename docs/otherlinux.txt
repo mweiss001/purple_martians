@@ -77,3 +77,10 @@ debian 13.8.0-xfce
 exactly the same
 
 
+a few weeks ago I tested these also:
+
+ubuntu 22.04, 24.04 26.04
+manjaro 26.1.0
+MX-25.3
+Fedora 45.1.4
+

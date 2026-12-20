@@ -21,6 +21,8 @@ void mwBottomMessage::init_filter_events()
    // all off
    for (int i=0; i<100; i++) filter_event[i] = 0;
 
+   filter_event[PM_GAME_EVENT_PLAYER_SHOOTS] = 1;
+
    filter_event[PM_GAME_EVENT_PLAYER_JOIN] = 1;
    filter_event[PM_GAME_EVENT_PLAYER_QUIT] = 1;
    filter_event[PM_GAME_EVENT_PLAYER_DIED] = 1;
@@ -275,9 +277,14 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
       else ev = 0;
    }
 
-   if ((ev != 0) && (ev != PM_GAME_EVENT_PLAYER_SHOOTS) && (ev != PM_GAME_EVENT_EXPLOSION) && (ev != PM_GAME_EVENT_UNLOCKED_EXIT) && (ev != PM_GAME_EVENT_JUMP)
+   // if ((ev != 0) && (ev != PM_GAME_EVENT_PLAYER_SHOOTS) && (ev != PM_GAME_EVENT_EXPLOSION) && (ev != PM_GAME_EVENT_UNLOCKED_EXIT) && (ev != PM_GAME_EVENT_JUMP)
+   //               && (ev != PM_GAME_EVENT_TALLY_DAMAGE) && (ev != PM_GAME_EVENT_SPRING) ) // events that don't have a bmsg handler
+
+   if ((ev != 0) && (ev != PM_GAME_EVENT_EXPLOSION) && (ev != PM_GAME_EVENT_UNLOCKED_EXIT) && (ev != PM_GAME_EVENT_JUMP)
                  && (ev != PM_GAME_EVENT_TALLY_DAMAGE) && (ev != PM_GAME_EVENT_SPRING) ) // events that don't have a bmsg handler
-   {
+
+
+      {
       int xpos = 0;
       int custom_drawn = 0;
 
@@ -300,6 +307,15 @@ void mwBottomMessage::add(int ev, int wx, int wy, int z1, int z2, int z3, int z4
          if (k == 3) { c1 = 8;  tn = 295; } // purple
          draw_item(mBitmap.sprite[tn], "key", c1, xpos, 0, 0);
       }
+
+      if (ev == PM_GAME_EVENT_PLAYER_SHOOTS)
+      {
+         custom_drawn = 1;
+         draw_text(xpos, 15, " shoots!");
+      }
+
+
+
       if (ev == PM_GAME_EVENT_SWITCH)
       {
          custom_drawn = 1;

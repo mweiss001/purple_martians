@@ -656,7 +656,7 @@ void mwSettings::page_mode()
 
    if ((show_advanced) && (!mMain.classic_mode))
    {
-      if (mWidget.mButton(5, cfp_txc, 20,   ya, bts,    1, 2, 0, 1,   3, 0, 15, 0, 0, "Unlock all levels",   0)) mLevel.unlock_all_levels_and_areas();
+      if (mWidget.mButton(5, cfp_txc, 20,   ya, bts,    1, 2, 0, 1,   3, 0, 15, 0, 0, "Unlock all levels",   0)) mLevel.unlock_all_areas();
 
 
 //      if (mWidget.buttont(xa+100, ya, xb-100, bts, 0,0,0,0,  0, 8,15, 0,  1,0,1,0, "Unlock all levels")) mLevel.unlock_all_levels();
@@ -1002,8 +1002,7 @@ void mwSettings::page_bottom_msg(int draw_only)
 
    if (mWidget.mButton(0, xa, xb,   1, ya, bts-2,    1, 2, 0, 1,   8+96, 0, 15, 0, 0, "Reset All To Defaults",   0))
    {
-      for (int i=0; i<100; i++)
-         mBottomMessage.filter_event[i] = 1;
+      mBottomMessage.init_filter_events();
 
       mBottomMessage.display_timer_reset_val = 3;
       mBottomMessage.num_lines = 16;
@@ -1410,7 +1409,7 @@ void mwSettings::page_stats()
       {
          al_set_target_backbuffer(mDisplay.display);
 
-         if (mWidget.mButton(5, cfp_txc, 80,   ya, bts,    1, 2, 0, 1,   8, 0, 15, 0, 0, "Unlock all areas",   0)) mLevel.unlock_all_levels_and_areas();
+         if (mWidget.mButton(5, cfp_txc, 80,   ya, bts,    1, 2, 0, 1,   8, 0, 15, 0, 0, "Unlock all areas",   0)) mLevel.unlock_all_areas();
          ya +=8;
          al_draw_text(mFont.pr8, mColor.pc[15], cfp_txc, ya, ALLEGRO_ALIGN_CENTER, "All areas will be unlocked."); ya +=8;
          ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);

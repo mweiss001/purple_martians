@@ -5,146 +5,155 @@
 #include "mwBottomMessage.h"
 #include "mwSound.h"
 #include "mwLoop.h"
-#include "mwDisplay.h"
-#include "mwGmInfo.h"
 #include "mwLevel.h"
 #include "mwMain.h"
-#include "mwSql.h"
-
+#include "mwNetgame.h"
 
 mwGameEvent mGameEvent;
 
+// check if a matching game_event already exists in the vector
+bool mwGameEvent::exists(int frame, int ev, int x, int y, int z1, int z2, int z3, int z4)
+{
+   for (const auto& gm : game_events)
+      if (gm.frame == frame)
+         if (gm.ev == ev)
+            if (gm.x == x)
+               if (gm.y == y)
+                  if (gm.z1 == z1)
+                     if (gm.z2 == z2)
+                        if (gm.z3 == z3)
+                           if (gm.z4 == z4) return true;
+   return false;
+}
+
+// called many places in code to add game_events to vector
 void mwGameEvent::add(int ev, int x, int y, int z1, int z2, int z3, int z4)
 {
-   // do not do anything if replaying
-   if (mLoop.ff_state) return;
+   // clients do not add directly to vector
+   if (mNetgame.ima_client) return;
+
+   if (exists(mLoop.frame_num, ev, x, y, z1, z2, z3, z4)) return;
+   else game_events.push_back({ mLoop.frame_num, 0, ev, x, y, z1, z2, z3, z4 });
+}
 
 
-   bool add_to_vector = false;
-   if (ev == PM_GAME_EVENT_PLAYER_DIED)         add_to_vector = true;
-   if (ev == PM_GAME_EVENT_COIN)                add_to_vector = true;
-   if (ev == PM_GAME_EVENT_PLAYER_KILLED_ENEMY) add_to_vector = true;
-   if (ev == PM_GAME_EVENT_PLAYER_SHOT_ENEMY)   add_to_vector = true;
-   if (add_to_vector) game_events.push_back({ mLoop.frame_num, ev, x, y, z1, z2, z3, z4 });
+// process game_events in vector
+void mwGameEvent::process()
+{
+   if (mMain.headless_server) return;
 
-   if (!mMain.headless_server)
-   {
-      if (ev == PM_GAME_EVENT_TALLY_DAMAGE) // tally raw damage
+   for (auto& gm : game_events)
+      if (!gm.processed)
       {
-         int p = z1;
-         float damage = (float)z4 / 100; // damage
-         mLevel.mPlayer.loc[p].damage_type = z2;
-         if (mLevel.mPlayer.loc[p].damage_holdoff > mLoop.frame_num+20) mLevel.mPlayer.loc[p].damage_holdoff = mLoop.frame_num + 20; // if holdoff is too far in future (this is where it is reset)
-         if (mLevel.mPlayer.loc[p].damage_holdoff < mLoop.frame_num) // triggered and not in holdoff
+         gm.processed = 1;
+         if (gm.ev == PM_GAME_EVENT_TALLY_DAMAGE) // tally raw damage
          {
-            mLevel.mPlayer.loc[p].damage_holdoff = mLoop.frame_num + 20; // set holdoff
-            mLevel.mPlayer.loc[p].damage_tally = damage; // init tally with current damage
+            int p = gm.z1;
+            float damage = (float)gm.z4 / 100; // damage
+            mLevel.mPlayer.loc[p].damage_type = gm.z2;
+            if (mLevel.mPlayer.loc[p].damage_holdoff > mLoop.frame_num+20) mLevel.mPlayer.loc[p].damage_holdoff = mLoop.frame_num + 20; // if holdoff is too far in future (this is where it is reset)
+            if (mLevel.mPlayer.loc[p].damage_holdoff < mLoop.frame_num) // triggered and not in holdoff
+            {
+               mLevel.mPlayer.loc[p].damage_holdoff = mLoop.frame_num + 20; // set holdoff
+               mLevel.mPlayer.loc[p].damage_tally = damage; // init tally with current damage
+            }
+            if (mLevel.mPlayer.loc[p].damage_holdoff > mLoop.frame_num) // triggered and in holdoff
+            {
+               mLevel.mPlayer.loc[p].damage_tally += damage; // inc tally with current damage
+            }
          }
-         if (mLevel.mPlayer.loc[p].damage_holdoff > mLoop.frame_num) // triggered and in holdoff
+
+
+         if (mBottomMessage.display_enable) mBottomMessage.add(gm.ev, gm.x, gm.y, gm.z1, gm.z2, gm.z3, gm.z4); // send event to bmsg add
+
+         if ((mSound.sound_on) && (!mSound.mute))
          {
-            mLevel.mPlayer.loc[p].damage_tally += damage; // inc tally with current damage
-         }
-      }
+               /*  sample numbers
+               0 - player shoots
+               1 - d'OH
+               2 - bonus
+               3 - hiss
+               4 - la dee dah  door, key, exit
+               5 - explosion
+               6 - grunt 1 shot
+               7 - grunt 2 hit
+               8 - enemy killed  */
+            switch (gm.ev)
+            {
+               // al_play_sample(ALLEGRO_SAMPLE *spl, float gain, float pan, float speed, ALLEGRO_PLAYMODE loop, ALLEGRO_SAMPLE_ID *ret_id)
 
-      if (mBottomMessage.display_enable) mBottomMessage.add(ev, x, y, z1, z2, z3, z4); // send event to bmsg add
+               case PM_GAME_EVENT_PLAYER_SHOOTS:
+                  al_play_sample(mSound.snd[0], 0.81, 0, .7, ALLEGRO_PLAYMODE_ONCE, NULL);
+               break;
 
-      if ((mSound.sound_on) && (!mSound.mute))
-      {
-            /*  sample numbers
-            0 - player shoots
-            1 - d'OH
-            2 - bonus
-            3 - hiss
-            4 - la dee dah  door, key, exit
-            5 - explosion
-            6 - grunt 1 shot
-            7 - grunt 2 hit
-            8 - enemy killed  */
-         switch (ev)
-         {
-            // al_play_sample(ALLEGRO_SAMPLE *spl, float gain, float pan, float speed, ALLEGRO_PLAYMODE loop, ALLEGRO_SAMPLE_ID *ret_id)
-            case  PM_GAME_EVENT_PLAYER_SHOOTS:
-               //al_play_sample(snd[0], 0.71, 0, .8, ALLEGRO_PLAYMODE_ONCE, NULL);
-               al_play_sample(mSound.snd[0], 0.81, 0, .7, ALLEGRO_PLAYMODE_ONCE, NULL);
-            break;
+               case PM_GAME_EVENT_EXPLOSION:
+                  al_play_sample(mSound.snd[5], .78, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+               break;
 
-            case PM_GAME_EVENT_EXPLOSION: // explosion
-               al_play_sample(mSound.snd[5], .78, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
-            break;
+               case PM_GAME_EVENT_KEY: case PM_GAME_EVENT_DOOR: case PM_GAME_EVENT_UNLOCKED_EXIT: // la dee dah (key, door, unlocked exit)
+                  if (mSound.sample_delay[4]+30 < mLoop.frame_num)
+                  {
+                     mSound.sample_delay[4] = mLoop.frame_num;
+                     al_play_sample(mSound.snd[4], 0.78, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+                  }
+               break;
 
-            case PM_GAME_EVENT_KEY: case PM_GAME_EVENT_DOOR: case PM_GAME_EVENT_UNLOCKED_EXIT: // la dee dah (key, door, unlocked exit)
-               if (mSound.sample_delay[4]+30 < mLoop.frame_num)
-               {
-                  mSound.sample_delay[4] = mLoop.frame_num;
-                  al_play_sample(mSound.snd[4], 0.78, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
-               }
-            break;
+               case PM_GAME_EVENT_SPRING:
+                  al_play_sample(mSound.snd[9], 1, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+               break;
 
-            case PM_GAME_EVENT_SPRING: // sproingy
-               al_play_sample(mSound.snd[9], 1, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
-            break;
+               case PM_GAME_EVENT_COIN: // purple coin
+                 if (mSound.sample_delay[2]+30 < mLoop.frame_num)
+                  {
+                     mSound.sample_delay[2] = mLoop.frame_num;
+                     al_play_sample(mSound.snd[2], 0.78, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+                  }
+               break;
 
-            case PM_GAME_EVENT_COIN: // purple coin
-              if (mSound.sample_delay[2]+30 < mLoop.frame_num)
-               {
-                  mSound.sample_delay[2] = mLoop.frame_num;
-                  al_play_sample(mSound.snd[2], 0.78, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
-               }
-            break;
+               case PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER: case PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY:
+                  al_play_sample(mSound.snd[6], 0.5, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+               break;
 
-            case PM_GAME_EVENT_PLAYER_HURT_BY_PLAYER: case PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY: // player got hurt
-               al_play_sample(mSound.snd[6], 0.5, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
-            break;
-
-            case PM_GAME_EVENT_SHOW_DAMAGE: // player took damage
-               if (mSound.sample_delay[7]+14 < mLoop.frame_num)
-               {
-                  mSound.sample_delay[7] = mLoop.frame_num;
-                  al_play_sample(mSound.snd[7], 0.5, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
-               }
-            break;
-            case PM_GAME_EVENT_PLAYER_KILLED_ENEMY: // enemy killed
-               al_play_sample(mSound.snd[8], 0.5, 0, 1.2, ALLEGRO_PLAYMODE_ONCE, NULL);
-            break;
-            case PM_GAME_EVENT_PLAYER_DIED: // d'Oh (player died)
-               al_play_sample(mSound.snd[1], 1, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
-            break;
-         }
+               case PM_GAME_EVENT_SHOW_DAMAGE:
+                  if (mSound.sample_delay[7]+14 < mLoop.frame_num)
+                  {
+                     mSound.sample_delay[7] = mLoop.frame_num;
+                     al_play_sample(mSound.snd[7], 0.5, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+                  }
+               break;
+               case PM_GAME_EVENT_PLAYER_KILLED_ENEMY:
+                  al_play_sample(mSound.snd[8], 0.5, 0, 1.2, ALLEGRO_PLAYMODE_ONCE, NULL);
+               break;
+               case PM_GAME_EVENT_PLAYER_DIED:
+                  al_play_sample(mSound.snd[1], 1, 0, 1, ALLEGRO_PLAYMODE_ONCE, NULL);
+               break;
+            }
       }
    }
 }
 
-/*
 
-master list of events
 
-num snd msg description
- 1   0   -  player fires shot
- 2   5   -  explosion
- 4   4   -  unlocked exit
- 5   -   -  jump
+// called by client after receiving state to add game_events to vector
+void mwGameEvent::client_add()
+{
+   // only add if ev != 0 and does not already exist
+   for (int i=0; i<20; i++)
+      if ((last_20[i].ev) && (!exists(last_20[i].frame, last_20[i].ev, last_20[i].x, last_20[i].y, last_20[i].z1, last_20[i].z2, last_20[i].z3, last_20[i].z4)))
+         game_events.push_back({ last_20[i].frame, 0, last_20[i].ev, last_20[i].x, last_20[i].y, last_20[i].z1, last_20[i].z2, last_20[i].z3, last_20[i].z4 });
+}
 
- 6   -  yes player joined
- 7   -  yes player quit
- 8   1  yes player died
+// called by server to fill last_20 array before sending to client with state
+void mwGameEvent::fill_last_20()
+{
+   // clear
+   for (int i=0; i<20; i++) last_20[i] = {};
 
-11   -   -  tally raw damage
-12   7  yes show damage
+   // get min of vector size and 20
+   size_t count = std::min<size_t>(20, game_events.size());
 
-20   4  yes key
-21   -  yes switch
-22   4  yes door
-23   -  yes locked exit
-24   9  yes spring
-25   -  yes bomb
-26   -  yes rocket
-27   2  yes purple coin
-28   -  yes bonus
+   // copies last 20 (or size) elements from vector to array
+   std::copy(game_events.end() - count, game_events.end(), std::begin(last_20));
+}
 
-40   6  yes player hurt by player
-41   6  yes player hurt by enemy
-42   8  yes player killed enemy
-43   -  no  player shot enemy
-
-*/
 

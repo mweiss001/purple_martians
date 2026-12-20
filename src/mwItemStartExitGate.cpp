@@ -573,8 +573,12 @@ void mwItem::show_page(int i, int page, int xc, int bs, int by)
    // al_draw_line(xc, ya-100, xc, ya+bs+100, mColor.Red, 1);
 
    int level = item[i][6];
-   int status = m_parent.data[level].status;
-   int color = m_parent.level_status_color[status];
+
+   // trying this 20261219
+   // this needs to be mLevel. not m_parent.
+   int status = mLevel.data[level].status;
+   int color = mLevel.level_status_color[status];
+
 
    if (page == 0) // level icon map
    {
@@ -712,8 +716,11 @@ void mwItem::show_page(int i, int page, int xc, int bs, int by)
    float ya = by - size - 12 + o;
 
    char name[80];
-   strcpy(name, m_parent.data[level].level_name);
-   if (m_parent.level_stats_show_level_number) sprintf(name, "%d %s", level, m_parent.data[level].level_name);
+
+   // this needs to be mLevel. not m_parent.
+   strcpy(name, mLevel.data[level].level_name);
+   if (mLevel.level_stats_show_level_number) sprintf(name, "%d %s", level, mLevel.data[level].level_name);
+
    mScreen.draw_framed_text(xc, ya, 0, mFont.pr8, color, 15, name);
 }
 

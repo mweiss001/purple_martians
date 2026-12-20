@@ -19,6 +19,7 @@
 #include "mwSettings.h"
 #include "mwBottomMessage.h"
 #include "mwDemoRecord.h"
+#include "mwGameEvent.h"
 #include "mwGameState.h"
 #include "mwLevelEditor.h"
 
@@ -655,6 +656,9 @@ void mwDisplay::show_var_sizes()
    printf("mLevel.area_array           :%6d\n", (int)sizeof(mLevel.area_array) );
    printf("mLevel.data                 :%6d\n", (int)sizeof(mLevel.data) );
    printf("mLevel.overworld_area_array :%6d\n", (int)sizeof(mLevel.overworld_area_array) );
+   printf("mGameEvent.last_20          :%6d\n", (int)sizeof(mGameEvent.last_20) );
+
+
 
    sz = 0;
    sz+= sizeof(mLevel.mPlayer.syn);
@@ -673,6 +677,7 @@ void mwDisplay::show_var_sizes()
    sz+= sizeof(mLevel.area_array);
    sz+= sizeof(mLevel.data);
    sz+= sizeof(mLevel.overworld_area_array);
+   sz+= sizeof(mGameEvent.last_20);
 
 
    printf("----------------------------:------\n");

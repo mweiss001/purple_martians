@@ -93,7 +93,7 @@ void mwShot::proc_player_shoot(int pl)
 
             if      (m_parent.mPlayer.syn[pl].up)    p[b].yinc = -bs;
             else if (m_parent.mPlayer.syn[pl].down)  p[b].yinc =  bs;
-            else                                  p[b].xinc = (m_parent.mPlayer.syn[pl].left_right*bs*2) - bs;
+            else                                     p[b].xinc = (m_parent.mPlayer.syn[pl].left_right*bs*2) - bs;
 
             // if this line is not here player cannot shoot breakable blocks when directly in front of them (when facing right/left??
             if ((!m_parent.mPlayer.syn[pl].up) && (!m_parent.mPlayer.syn[pl].down) && (m_parent.mPlayer.syn[pl].left_right)) p[b].x -=1;

@@ -62992,15 +62992,464 @@ reset all level data...
 
 rebuild level icons and web icons
 
-
-
-
 commit
 
-win version
 lin version
 
-2026-12-15 06:35:55 ..done
+win_copy_to_pmh.bat   git_reclone             192.168.1.142
+win_copy_to_pmh.bat   lin_build_and_release   192.168.1.142
+
+win version
+
+
+backup sessions on server
+
+mkdir ~/sessions_backup
+cp ~/dev/purple_martians/data/sessions.db ~/sessions_backup/sessions.db
+cp ~/dev/purple_martians/savegame/*.gm ~/sessions_backup/
+
+reclone server from git...
+
+restore sessions on server
+cp ~/sessions_backup/sessions.db ~/dev/purple_martians/data/sessions.db 
+cp ~/sessions_backup/*.gm ~/dev/purple_martians/savegame/
+
+
+all done
+
+
+2026-12-19 06:25:34
+
+BUG - When returning from completed level to overworld there is a red outline of the level
+it is when player moves from level icon to gate
+fixed:
+
+void mwItem::show_page(int i, int page, int xc, int bs, int by)
+{
+   // trying this 20261219
+   // this needs to be mLevel. not m_parent.
+   int status = mLevel.data[level].status;
+   int color = mLevel.level_status_color[status];
+
+   // this needs to be mLevel. not m_parent.
+   strcpy(name, mLevel.data[level].level_name);
+   if (mLevel.level_stats_show_level_number) sprintf(name, "%d %s", level, mLevel.data[level].level_name);
+
+
+2026-12-20 04:13:40
+I would really like to make the side to side doors on overworld not detect until much closer
+what if I just put them closer and disable the code that deletes them
+done
+
+
+
+
+
+BUG - Sounds do not play back properly on clients, sometimes missed
+
+I think what is going on is:
+events do not get added in mLoop.ff_state
+
+in local and server a frame will always be played in non-ff mode
+but on client a frame might only be played in ff mode
+
+also another client firing will be in the past
+
+how to fix?
+
+server could have master gm list and sync to clients?
+clients would still need to know when to play sounds
+
+a client could play a frame and no sound would be required, then come back later and replay the frame, and now a sound is required
+
+I keep saying, play a sound, but add a gameevent is more accurate
+
+how about when adding a gameevent, check for an exact duplicate
+
+this could ensure it gets added exactly once and never missed
+
+but what if client adds one, and later it turns out it should not have been added?
+
+test by making player shoots add bmsg..done
+
+
+so a very simple test is:
+local server shoots
+does not play on client
+
+how can I fix?
+
+I think it is only client that is affected
+
+how about client can add while in ff, but only if not aleady in ge vector
+
+luckily I am keeping track of what ge's have been added...
+
+
+on client add is never called when server shoots
+
+I think the client does not play forward, they just jump forward...
+
+I might need to rethink this some more...
+
+how can client know that a few frames ago a sound needed to be played?
+
+I am messing with fire here, changing something so integral to the core netgame algorithm
+
+One way would be to sync the game_events vector...
+The server always has a good copy.
+Then on the client, mark if you have processed an event...
+
+this sounds complex...
+could there be a better way?
+
+
+2026-12-20 04:42:41
+
+Describe the problem:
+----------------------
+Game events that play sounds and show bmsg do not happen on client.
+
+Why?
+This is because quite often, the frame they occur on is not actually played, it is jumped to by setting a state.
+
+Impact
+------
+Game still plays perfectly.
+Clients will get all the events caused by themselves, but nothing caused by other players.
+No sounds and no bmsg.
+I would like to fix this.
+Also I would like to play the sounds from other player a little differently.
+Quieter and panned based on distance from local player.
+
+
+Potential fixes:
+----------------
+
+Server could save and sync game events to clients.
+How many? All of them? Only the last second?
+Then game events could have a local flag to indicate if they have been processed locally.
+
+How many game events are we talking about here?
+Could I just make it the last 10, 50, 100?
+
+
+- server keeps all game_events in a vector
+- server syncs last 20 to clients
+
+- clients keep their own list (vector that never clears)
+- clients add new game events from server, if not already in list
+- clients marks them as played or added when they are...
+
+this is complex, convoluted, but might be the simplest way to do it...
+
+
+
+start:
+
+add all ge to vector..done
+
+sync to clients...
+
+lets just do an arbitrary amount: last 20
+
+
+how big is a gameevent?
+8 ints (4) 32 bytes x 20 = 640 bytes
+
+I can handle that
+
+   struct game_event game_event_last_20[20];
+
+now add that to state
+
+
+
+Variables used for netgame state exchange
+
+mPlayer.syn                 :  2080
+mEnemy.Ei                   : 12800
+mEnemy.Ef                   :  6400
+mItem.item                  : 32000
+mItem.itemf                 :  8000
+mLift.cur                   :  3840
+mLift.stp                   : 25600
+mLevel.l                    : 40000
+mShot.p                     :  1200
+mShot.e                     :  1200
+mTriggerEvent.event         :  4000
+mGameState                  :    60
+mMessageTextA               :  5000
+mLevel.area_array           :  1600
+mLevel.data                 : 17600
+mLevel.overworld_area_array :  2560
+----------------------------:------
+total                       :163940
+
+Variables used to send info to remote
+
+
+Variables used for netgame state exchange
+
+mPlayer.syn                 :  2080
+mEnemy.Ei                   : 12800
+mEnemy.Ef                   :  6400
+mItem.item                  : 32000
+mItem.itemf                 :  8000
+mLift.cur                   :  3840
+mLift.stp                   : 25600
+mLevel.l                    : 40000
+mShot.p                     :  1200
+mShot.e                     :  1200
+mTriggerEvent.event         :  4000
+mGameState                  :    60
+mMessageTextA               :  5000
+mLevel.area_array           :  1600
+mLevel.data                 : 17600
+mLevel.overworld_area_array :  2560
+mGameEvent.last_20          :   640
+----------------------------:------
+total                       :164580
+
+Variables used to send info to remote
+
+
+added to state
+
+now make function to add last 20 to array..done
+
+on client, add these to a new custom vector that also has a field for if it has been played
+
+
+so I will need a new vector with one more field?
+
+maybe I could just add the field everywhere?
+
+processed?
+
+struct game_event
+{
+   int frame;
+   int ev;
+   int x;
+   int y;
+   int z1;
+   int z2;
+   int z3;
+   int z4;
+   int processed;
+};
+
+- on server and local, add to vector (but not client)
+- when adding to vector, check for duplicates
+- in another place, iterate the vector and process all events then mark them as processed
+
+- server send last 20 every frame
+
+- client rx and add to vector if not duplicate (mark as not porocessed)
+- in another place, iterate the vector and process all events then mark them as processed
+
+I like this...
+
+
+first make it work with local 
+
+
+struct game_event
+{
+   int frame;
+   int processed;
+   int ev;
+   int x;
+   int y;
+   int z1;
+   int z2;
+   int z3;
+   int z4;
+};
+
+
+
+Basically what I have done is separate the adding of game_events to the vector and the processing of game_events in the vector
+
+When adding to vector, check for duplicates
+
+call process in mLoop somehwere
+
+it is kind of like display, optional
+
+
+I have single working....
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -595,7 +595,7 @@ void mwLevel::create_area_msg(int area)
 void mwLevel::create_door_helper(int x1, int y1, int x2, int y2, int enter_type, int tile)
 {
    // add tile
-   mLevel.l[x1][y1] = tile;
+   mLevel.l[x1/20][y1/20] = tile;
 
    // create 2 door items
    int i0 = mItem.get_empty_item(PM_ITEM_TYPE_DOOR);
@@ -604,18 +604,26 @@ void mwLevel::create_door_helper(int x1, int y1, int x2, int y2, int enter_type,
    // main door
    mItem.item[i0][1] = i1; // linked dest item
    mItem.item[i0][2] = PM_ITEM_FLAG_STATIONARY;
-   mItem.item[i0][4] = x1*20; // x
-   mItem.item[i0][5] = y1*20; // y
+   mItem.item[i0][4] = x1; // x
+   mItem.item[i0][5] = y1; // y
    mItem.item[i0][6] = enter_type; // door entry type
    mItem.item[i0][8] = 0; // hidden
+
+   // mItem.item[i0][8] = 2; // debug show warp
+   // mItem.item[i0][9] = 8; // color
+
    mItem.item[i0][10] = 100; // scale
 
    // exit
    mItem.item[i1][1] = -1;  // no exit link
    mItem.item[i1][2] = PM_ITEM_FLAG_STATIONARY;
-   mItem.item[i1][4]  = x2*20; // x
-   mItem.item[i1][5]  = y2*20; // y
+   mItem.item[i1][4]  = x2; // x
+   mItem.item[i1][5]  = y2; // y
    mItem.item[i1][8]  = 0; // hidden
+
+   // mItem.item[i1][8]  = 2; // debug show warp
+   // mItem.item[i1][9]  = 8; // color
+
    mItem.item[i1][10] = 100; // scale
 
 }
@@ -631,34 +639,27 @@ void mwLevel::set_overworld_barriers()
    // fully clear the level
    zero_level_data();
 
-   // copy visible areas from PM_OVERWORLD_BASE_LEVEL
-   for (int i=1; i<10; i++)
-      if (overworld_area_array[i].visible)
-         mEditSelection.copy_area_from_l2(PM_OVERWORLD_BASE_LEVEL, overworld_area_array[i].x, overworld_area_array[i].y, overworld_area_array[i].w, overworld_area_array[i].h);
-
-
-   // for some reason I have to do all the copying first, then modify
-   // bad things happen if I try to copy then modify in the same iteration loop
-
-
-   // modify visible areas
    for (int i=1; i<10; i++)
       if (overworld_area_array[i].visible)
       {
+
+         // copy visible areas from PM_OVERWORLD_BASE_LEVEL
+         mEditSelection.copy_area_from_l2(PM_OVERWORLD_BASE_LEVEL, overworld_area_array[i].x, overworld_area_array[i].y, overworld_area_array[i].w, overworld_area_array[i].h);
+
+         // modify visible areas
+
          // create msg
          create_area_msg(i);
 
-         // add side to side doors
-         // only for areas 1 - 5
+         // add side to side doors (only for areas 1-5)
          if (i >= 1 && i <= 5)
          {
-            int y = overworld_area_array[i].y + overworld_area_array[i].h - 2;
-            create_door_helper(0,  y,  97, y, 0, 11);
-            create_door_helper(99, y,   2, y, 0, 12);
+            int y = (overworld_area_array[i].y + overworld_area_array[i].h - 2) * 20;
+            create_door_helper(-17,    y,  1980, y, 0, 11);
+            create_door_helper(1997, y,       0, y, 0, 12);
          }
 
-         // remove blocks from bottom of area above and create doors from area above
-         // only for areas 2 - 5
+         // remove blocks from bottom of area above and create doors from area above (only for areas 2-5)
          if (i >= 2 && i <= 5)
          {
             // top y position of this area
@@ -668,8 +669,8 @@ void mwLevel::set_overworld_barriers()
             for (int x=46; x<54; x++) mLevel.l[x][y-1] = 0;
 
             // add doors from area above
-            create_door_helper(1,  y-2, 1,  y+2, 2, 15);
-            create_door_helper(98, y-2, 98, y+2, 2, 15);
+            create_door_helper(  20, (y-2)*20,   20, (y+2)*20, 2, 15);
+            create_door_helper(1960, (y-2)*20, 1960, (y+2)*20, 2, 15);
          }
 
          // if escape area is unlocked,
@@ -689,7 +690,6 @@ void mwLevel::set_overworld_barriers()
    // escape is complete
    if (overworld_area_array[7].visible)
    {
-
       // remove blocks from escape area
       for (int y=52; y<62; y++)
          for (int x=36; x<42; x++) mLevel.l[x][y] = 0;
@@ -698,21 +698,21 @@ void mwLevel::set_overworld_barriers()
          for (int x=58; x<64; x++) mLevel.l[x][y] = 0;
 
       // top y position of escape area
-      int y = overworld_area_array[6].y;
+      int y = overworld_area_array[6].y * 20;
 
       // add doors from dungeon down to open area below
-      create_door_helper(1,  y-2, 1,  y+2, 2, 15);
-      create_door_helper(98, y-2, 98, y+2, 2, 15);
+      create_door_helper(  20, y-40,   20, y+40, 2, 15);
+      create_door_helper(1960, y-40, 1960, y+40, 2, 15);
 
       // side to side doors above dev demo
-      y = overworld_area_array[8].y - 1;
-      create_door_helper(0,  y,  97, y, 0, 11);
-      create_door_helper(99, y,   2, y, 0, 12);
+      y = (overworld_area_array[8].y - 1) * 20;
+      create_door_helper(-17,  y,  1980, y, 0, 11);
+      create_door_helper(1997, y,     0, y, 0, 12);
 
       // side to side doors for dev demo
-      y = overworld_area_array[8].y + overworld_area_array[8].h - 2;
-      create_door_helper(0,  y,  97, y, 0, 11);
-      create_door_helper(99, y,   2, y, 0, 12);
+      y = (overworld_area_array[8].y + overworld_area_array[8].h - 2) * 20;
+      create_door_helper(-17,  y,  1980, y, 0, 11);
+      create_door_helper(1997, y,     0, y, 0, 12);
    }
 
    // save overworld level
@@ -734,8 +734,8 @@ void mwLevel::fill_area_array(int area, int xasc, int &aai)
    int results_array[100][3] = { 0 };
    int results_array_index = 0;
 
-   int x1 = overworld_area_array[area].x * 20;
-   int y1 = overworld_area_array[area].y * 20;
+   int x1 =      overworld_area_array[area].x * 20;
+   int y1 =      overworld_area_array[area].y * 20;
    int x2 = x1 + overworld_area_array[area].w * 20;
    int y2 = y1 + overworld_area_array[area].h * 20;
 
@@ -750,7 +750,7 @@ void mwLevel::fill_area_array(int area, int xasc, int &aai)
       }
 
    // sort results by x position
-   int swap_flag = 1;
+   bool swap_flag = 1;
    while (swap_flag)
    {
       swap_flag = 0;
@@ -766,7 +766,6 @@ void mwLevel::fill_area_array(int area, int xasc, int &aai)
             }
          }
    }
-
 
    // sort results by y position
    swap_flag = 1;
@@ -793,8 +792,6 @@ void mwLevel::fill_area_array(int area, int xasc, int &aai)
       aai++;
    }
 }
-
-
 
 void mwLevel::overworld_area_array_add(int area, const char* name, int color, int visible, int locked, int x, int y, int w, int h)
 {
@@ -1050,14 +1047,9 @@ void mwLevel::save_data()
    mInput.m_err("Error saving level_data.pm");
 }
 
-void mwLevel::unlock_all_levels_and_areas()
+void mwLevel::unlock_all_areas()
 {
-   // only change levels that were locked to start with
-   // this does nothing as of 20261212, I do not use levels locked
-   //for (int i=0; i<PM_MAX_LEVEL_NUM; i++)
-     // if (data[i].status < 1) data[i].status = 1;
-
-   // make all areas visible and unlocked
+   // set all areas visible and unlocked
    for (int i=1; i<10; i++)
    {
       overworld_area_array[i].visible = 1;

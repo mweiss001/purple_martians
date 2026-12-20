@@ -296,6 +296,9 @@ void mwConfig::save_config(int type)
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_KILLED_ENEMY])
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_SHOT_ENEMY])
 
+   asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_SHOOTS])
+
+
 
    asci(SETTINGS, mSettings.current_page)
    asci(SETTINGS, mSettings.show_advanced)
@@ -563,6 +566,9 @@ void mwConfig::load_config(int type)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY], 1)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_KILLED_ENEMY], 1)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_SHOT_ENEMY], 1)
+
+   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_SHOOTS], 1)
+
 
 
    agci(OVERLAY, mSettings.number_of_debug_overlay_modes, 2)
