@@ -92,12 +92,14 @@ void mwSql::create_tables()
                num_entries    INT ); ");
    execute_sql(sql, db_sessions);
 
+/*
+   strcpy(sql, "CREATE TABLE IF NOT EXISTS gm_sessions( \
+                id                INTEGER PRIMARY KEY, \
+                gm_muid           TEXT, \
+                session_muid      TEXT  ); ");
+   execute_sql(sql, db_sessions);
+*/
 
-   // strcpy(sql, "CREATE TABLE IF NOT EXISTS gm_sessions( \
-   //             id                INTEGER PRIMARY KEY, \
-   //             gm_muid           TEXT, \
-   //             session_muid      TEXT  ); ");
-   // execute_sql(sql, db_sessions);
 
 
    strcpy(sql, "CREATE TABLE IF NOT EXISTS gm_sessions( \

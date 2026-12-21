@@ -63749,3 +63749,4 @@ commit and redo
 
 
 
+where do I add gm_sessions
