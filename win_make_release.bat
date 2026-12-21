@@ -1,4 +1,4 @@
-set version=8.0.261220.rc4
+set version=8.0.261221.rc5
 
 mkdir purple_martians_%version%_windows
 mkdir purple_martians_%version%_windows\screenshots

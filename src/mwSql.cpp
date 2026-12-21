@@ -92,16 +92,6 @@ void mwSql::create_tables()
                num_entries    INT ); ");
    execute_sql(sql, db_sessions);
 
-/*
-   strcpy(sql, "CREATE TABLE IF NOT EXISTS gm_sessions( \
-                id                INTEGER PRIMARY KEY, \
-                gm_muid           TEXT, \
-                session_muid      TEXT  ); ");
-   execute_sql(sql, db_sessions);
-*/
-
-
-
    strcpy(sql, "CREATE TABLE IF NOT EXISTS gm_sessions( \
                session_muid      TEXT, \
                gm_muid           TEXT, \
@@ -109,11 +99,6 @@ void mwSql::create_tables()
                FOREIGN KEY (session_muid) REFERENCES sessions(muid) ON DELETE CASCADE, \
                FOREIGN KEY (gm_muid)      REFERENCES       gm(muid) ON DELETE CASCADE     ) WITHOUT ROWID; ");
    execute_sql(sql, db_sessions);
-
-
-
-
-
 
    strcpy(sql, "CREATE TABLE IF NOT EXISTS play_data( \
                id                  INTEGER PRIMARY KEY, \

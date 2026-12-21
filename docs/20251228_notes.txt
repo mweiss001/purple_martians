@@ -63365,8 +63365,6 @@ actually when I rebuild web level icons, I should have everything unlocked
 
 
 
-
-
 commit
 
 lin version
@@ -63748,5 +63746,282 @@ o7040
 commit and redo 
 
 
-
 where do I add gm_sessions
+
+// creates a link from the passed 'session_id' to the current HEADER_muid
+// first checks if the link already exists
+void mwGameMoves::create_gm_session_link(std::string session_muid)
+{
+   //printf("create_gm_session_link(%s\n", session_muid.c_str());
+
+   char sql[500];
+   sprintf(sql, "SELECT COUNT(*) FROM gm_sessions WHERE gm_muid='%s' AND session_muid='%s'", HEADER_muid.c_str(), session_muid.c_str());
+   if (mSql.execute_sql_and_return_one_int(sql, mSql.db_sessions)) printf("link exists: gm_muid: %s session_muid: %s\n", HEADER_muid.c_str(), session_muid.c_str());
+   else
+   {
+      sprintf(sql, "INSERT INTO gm_sessions (gm_muid, session_muid) VALUES('%s', '%s')", HEADER_muid.c_str(), session_muid.c_str());
+
+//      sprintf(sql, "INSERT INTO gm_sessions (id, gm_muid, session_muid) VALUES(NULL, '%s', '%s')", HEADER_muid.c_str(), session_muid.c_str());
+      printf("sql:%s\n", sql);
+      mSql.execute_sql(sql, mSql.db_sessions);
+   }
+
+   //printf("create_gm_session_link end\n");
+
+}
+
+
+run on o7040 and looks good...
+
+can I restore this?
+
+
+
+INSERT INTO gm_sessions VALUES('CGSTZMYHOFTGZXOC','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('CGSTZMYHOFTGZXOC','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('CKVFQCHBFACQBFXE','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('CKVFQCHBFACQBFXE','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('QXNWOLUADHBALLFL','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('QXNWOLUADHBALLFL','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('WLSJSCTCVPMVCOYV','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('WLSJSCTCVPMVCOYV','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('WLSJSCTCVPMVCOYV','QFIIEPVIXMGWFJIU');
+
+
+.mode insert sessions
+SELECT * FROM sessions;
+
+INSERT INTO sessions VALUES('VLDSMRBDHTHJAVTV','2026-12-13T21:18:31','2026-12-13T21:53:35',2104,'96.45.1.53',49806,'D5414','unknown',8847,1,'Player 1',8,4,7,12,1790,209,46,4,6,66778949,31739,12023,8980748,4268,842,92236,43,10,90458,42,11);
+INSERT INTO sessions VALUES('SVOVXMEKXWCIITGI','2026-12-13T21:19:11','2026-12-13T21:42:30',1399,'96.45.1.53',49863,'m36','comm_loss',5731,2,'Player 2',10,3,2,6,1154,155,19,0,9,49617687,35466,11553,6368712,4552,276,64618,46,8,63818,45,4);
+INSERT INTO sessions VALUES('QFIIEPVIXMGWFJIU','2026-12-13T21:42:19','2026-12-13T21:52:05',586,'96.45.1.53',55603,'m36','comm_loss',2593,3,'Player 3',12,1,0,5,596,169,9,3,1,20524314,35024,8423,2667336,4551,276,25520,43,6,26806,45,4);
+
+
+.mode insert gm
+SELECT * FROM gm;
+
+INSERT INTO gm VALUES('CGSTZMYHOFTGZXOC','20261213-152254-[06]-autosave on level done.gm','2026-12-13T21:19:32','2026-12-13T21:22:51',199,6,2249);
+INSERT INTO gm VALUES('CKVFQCHBFACQBFXE','20261213-152718-[10]-autosave on level done.gm','2026-12-13T21:23:16','2026-12-13T21:27:15',239,10,2338);
+INSERT INTO gm VALUES('QXNWOLUADHBALLFL','20261213-154216-[17]-autosave on level done.gm','2026-12-13T21:27:57','2026-12-13T21:42:14',857,17,7138);
+INSERT INTO gm VALUES('WLSJSCTCVPMVCOYV','20261213-155158-[12]-autosave on level done.gm','2026-12-13T21:42:22','2026-12-13T21:51:55',573,12,4897);
+
+
+So I will need the 4 gm files and these inserts
+
+lets try it...
+
+
+the only thing that does not work is showing gm from current session...
+
+
+
+gm','2026-12-13T21:42:22','2026-12-13T21:51:55',573,12,4897);
+sqlite>
+sqlite> INSERT INTO gm_sessions VALUES('CGSTZMYHOFTGZXOC','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('CGSTZMYHOFTGZXOC','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('CKVFQCHBFACQBFXE','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('CKVFQCHBFACQBFXE','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('QXNWOLUADHBALLFL','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('QXNWOLUADHBALLFL','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('WLSJSCTCVPMVCOYV','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('WLSJSCTCVPMVCOYV','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('WLSJSCTCVPMVCOYV','QFIIEPVIXMGWFJIU');
+sqlite> select * from gm_sessions;
+CGSTZMYHOFTGZXOC|SVOVXMEKXWCIITGI
+CGSTZMYHOFTGZXOC|VLDSMRBDHTHJAVTV
+CKVFQCHBFACQBFXE|SVOVXMEKXWCIITGI
+CKVFQCHBFACQBFXE|VLDSMRBDHTHJAVTV
+EGZXXCYNVAJCKDZV|FFJFAOXJLTGUNJVR
+EGZXXCYNVAJCKDZV|JDAHLUGNJRUIAYFN
+EGZXXCYNVAJCKDZV|WHOEQZRVFNOYNMKJ
+QXNWOLUADHBALLFL|SVOVXMEKXWCIITGI
+QXNWOLUADHBALLFL|VLDSMRBDHTHJAVTV
+WLSJSCTCVPMVCOYV|QFIIEPVIXMGWFJIU
+WLSJSCTCVPMVCOYV|SVOVXMEKXWCIITGI
+WLSJSCTCVPMVCOYV|VLDSMRBDHTHJAVTV
+sqlite>
+
+nothing wrong here....they got added to the table
+
+{
+   $sql = "SELECT gm.muid, STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dts, level, duration, filename FROM gm ";
+   if ($view == 1) $title = "All Save Game Files";   
+   if ($view == 0)
+   {
+      $title = "Save Game Files for Current Session";
+      $sql .= "LEFT JOIN gm_sessions ON gm.muid = gm_sessions.gm_muid ";
+      $sql .= "WHERE gm_sessions.session_muid='$currentSessionMUID'";
+   }
+   if ($view == 2)
+   {
+      $title = "Orphaned Save Game Files (no matching session)";
+      $sql .= "LEFT JOIN gm_sessions ON gm.muid = gm_sessions.gm_muid ";
+      $sql .= "WHERE gm_sessions.gm_muid IS NULL";
+   }
+
+   $columnList = array("Start Time", "Duration", "Level", "Players", "Set Current", "Download", "Filename", "muid" );
+   
+
+   SELECT gm.muid, STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dts, level, duration, filename FROM gm 
+   LEFT JOIN gm_sessions ON gm.muid = gm_sessions.gm_muid
+   WHERE gm_sessions.session_muid='$currentSessionMUID'
+
+
+
+
+
+
+INSERT INTO sessions VALUES('VLDSMRBDHTHJAVTV','2026-12-13T21:18:31','2026-12-13T21:53:35',2104,'96.45.1.53',49806,'D5414','unknown',8847,1,'Player 1',8,4,7,12,1790,209,46,4,6,66778949,31739,12023,8980748,4268,842,92236,43,10,90458,42,11);
+INSERT INTO sessions VALUES('SVOVXMEKXWCIITGI','2026-12-13T21:19:11','2026-12-13T21:42:30',1399,'96.45.1.53',49863,'m36','comm_loss',5731,2,'Player 2',10,3,2,6,1154,155,19,0,9,49617687,35466,11553,6368712,4552,276,64618,46,8,63818,45,4);
+INSERT INTO sessions VALUES('QFIIEPVIXMGWFJIU','2026-12-13T21:42:19','2026-12-13T21:52:05',586,'96.45.1.53',55603,'m36','comm_loss',2593,3,'Player 3',12,1,0,5,596,169,9,3,1,20524314,35024,8423,2667336,4551,276,25520,43,6,26806,45,4);
+
+INSERT INTO gm VALUES('CGSTZMYHOFTGZXOC','20261213-152254-[06]-autosave on level done.gm','2026-12-13T21:19:32','2026-12-13T21:22:51',199,6,2249);
+INSERT INTO gm VALUES('CKVFQCHBFACQBFXE','20261213-152718-[10]-autosave on level done.gm','2026-12-13T21:23:16','2026-12-13T21:27:15',239,10,2338);
+INSERT INTO gm VALUES('QXNWOLUADHBALLFL','20261213-154216-[17]-autosave on level done.gm','2026-12-13T21:27:57','2026-12-13T21:42:14',857,17,7138);
+INSERT INTO gm VALUES('WLSJSCTCVPMVCOYV','20261213-155158-[12]-autosave on level done.gm','2026-12-13T21:42:22','2026-12-13T21:51:55',573,12,4897);
+
+INSERT INTO gm_sessions VALUES('CGSTZMYHOFTGZXOC','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('CGSTZMYHOFTGZXOC','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('CKVFQCHBFACQBFXE','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('CKVFQCHBFACQBFXE','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('QXNWOLUADHBALLFL','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('QXNWOLUADHBALLFL','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('WLSJSCTCVPMVCOYV','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES('WLSJSCTCVPMVCOYV','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES('WLSJSCTCVPMVCOYV','QFIIEPVIXMGWFJIU');
+
+I have them backwards!!!
+
+sqlite> select gm_muid, session_muid FROM gm_sessions;
+
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','CGSTZMYHOFTGZXOC');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','CGSTZMYHOFTGZXOC');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','CKVFQCHBFACQBFXE');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','CKVFQCHBFACQBFXE');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','QXNWOLUADHBALLFL');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','QXNWOLUADHBALLFL');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','WLSJSCTCVPMVCOYV');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','WLSJSCTCVPMVCOYV');
+INSERT INTO gm_sessions VALUES('QFIIEPVIXMGWFJIU','WLSJSCTCVPMVCOYV');
+
+OK I think I have this working for now...
+
+should I commit what I have so far?
+
+what do I have?
+
+I have a way to add gm and session data back to the server
+
+copy these files:
+20261213-152254-[06]-autosave on level done.gm
+20261213-152718-[10]-autosave on level done.gm
+20261213-154216-[17]-autosave on level done.gm
+20261213-155158-[12]-autosave on level done.gm
+
+add this to database:
+INSERT INTO sessions VALUES('VLDSMRBDHTHJAVTV','2026-12-13T21:18:31','2026-12-13T21:53:35',2104,'96.45.1.53',49806,'D5414','unknown',8847,1,'Player 1',8,4,7,12,1790,209,46,4,6,66778949,31739,12023,8980748,4268,842,92236,43,10,90458,42,11);
+INSERT INTO sessions VALUES('SVOVXMEKXWCIITGI','2026-12-13T21:19:11','2026-12-13T21:42:30',1399,'96.45.1.53',49863,'m36','comm_loss',5731,2,'Player 2',10,3,2,6,1154,155,19,0,9,49617687,35466,11553,6368712,4552,276,64618,46,8,63818,45,4);
+INSERT INTO sessions VALUES('QFIIEPVIXMGWFJIU','2026-12-13T21:42:19','2026-12-13T21:52:05',586,'96.45.1.53',55603,'m36','comm_loss',2593,3,'Player 3',12,1,0,5,596,169,9,3,1,20524314,35024,8423,2667336,4551,276,25520,43,6,26806,45,4);
+
+INSERT INTO gm VALUES('CGSTZMYHOFTGZXOC','20261213-152254-[06]-autosave on level done.gm','2026-12-13T21:19:32','2026-12-13T21:22:51',199,6,2249);
+INSERT INTO gm VALUES('CKVFQCHBFACQBFXE','20261213-152718-[10]-autosave on level done.gm','2026-12-13T21:23:16','2026-12-13T21:27:15',239,10,2338);
+INSERT INTO gm VALUES('QXNWOLUADHBALLFL','20261213-154216-[17]-autosave on level done.gm','2026-12-13T21:27:57','2026-12-13T21:42:14',857,17,7138);
+INSERT INTO gm VALUES('WLSJSCTCVPMVCOYV','20261213-155158-[12]-autosave on level done.gm','2026-12-13T21:42:22','2026-12-13T21:51:55',573,12,4897);
+
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','CGSTZMYHOFTGZXOC');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','CGSTZMYHOFTGZXOC');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','CKVFQCHBFACQBFXE');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','CKVFQCHBFACQBFXE');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','QXNWOLUADHBALLFL');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','QXNWOLUADHBALLFL');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','WLSJSCTCVPMVCOYV');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','WLSJSCTCVPMVCOYV');
+INSERT INTO gm_sessions VALUES('QFIIEPVIXMGWFJIU','WLSJSCTCVPMVCOYV');
+
+I would like to do another rc and clear the session data
+
+
+
+
+
+do another rc
+
+
+bump version:
+
+8.0.261221.rc5
+
+pm.h
+help files
+lin_make_release
+win_make_release
+
+compile
+
+remove all logs and savegame
+
+test all demos
+
+set all settings to defaults
+reset all level data...
+
+unlock all areas
+rebuild level icons and web icons
+reset all level data...
+
+
+
+commit
+
+lin version
+
+win_copy_to_pmh.bat   git_reclone             192.168.1.142
+win_copy_to_pmh.bat   lin_build_and_release   192.168.1.142
+
+win version
+
+backup sessions on server
+
+mkdir ~/sessions_backup
+cp ~/dev/purple_martians/data/sessions.db ~/sessions_backup/sessions.db
+cp ~/dev/purple_martians/savegame/*.gm ~/sessions_backup/
+
+reclone server from git...
+
+restore sessions on server
+cp ~/sessions_backup/sessions.db ~/dev/purple_martians/data/sessions.db 
+cp ~/sessions_backup/*.gm ~/dev/purple_martians/savegame/
+
+
+all done
+
+
+2026-12-21 07:14:57
+
+level 85 - valentine has a debug door
+does demo still play? yes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
