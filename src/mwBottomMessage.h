@@ -1,5 +1,4 @@
 // mwBottomMessage.h
-#include "mwLog.h"
 
 #define BMSG_MAX_LINES 30
 
@@ -28,20 +27,12 @@ class mwBottomMessage
    int display_timer;
    int display_timer_reset_val;
 
-
-
    int test_mode_list_created;
-
    void create_test_mode_list();
 
    void bmsg_create_bitmaps();
    void initialize();
-
-
    void init_filter_events();
-
-
-   void game_event(int ev, int x, int y, int z1, int z2, int z3, int z4);
 
    void add(int ev, int x, int y, int z1, int z2, int z3, int z4);
    int bmsg_draw(int outline);
@@ -58,11 +49,10 @@ class mwBottomMessage
    ALLEGRO_BITMAP *bmsg_temp;
 
    int bmsg_index;
-   int game_event_retrigger_holdoff[10];
+   int retrigger_holdoff;
 
    void draw_textf(int &xpos, int col, const char *format, ...);
    void draw_text(int &xpos, int col, const char *txt);
-
    void draw_bmp(ALLEGRO_BITMAP *tmp, int &xpos, int xo, int yo);
 
 };

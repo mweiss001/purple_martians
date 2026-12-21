@@ -63360,6 +63360,12 @@ set all settings to defaults
 reset all level data...
 
 rebuild level icons and web icons
+actually when I rebuild web level icons, I should have everything unlocked
+
+
+
+
+
 
 commit
 
@@ -63386,403 +63392,360 @@ cp ~/sessions_backup/*.gm ~/dev/purple_martians/savegame/
 all done
 
 
+2026-12-21 07:14:57
 
+level 85 - valentine has a debug door
+does demo still play? yes
+it was nice that I could set up a headless server fakekey on that level and sometimes they would complete!!
+I'm just going to leave it...
 
+remove the bottom message player shoots...this was just a debug thing...done
 
 
 
 
+---------------------------------------------
+saving sessions and savegame data from server
+---------------------------------------------
+When I erase and redeploy server I want to keep the sessions and savegames.
+I now have a way to do that. I was as simple as saving all the gm files and sessions.db
 
+Now I would like a way to thin that data, remove junk or test sessions.
+Or maybe just keep interesting ones...
+Right now, I will keep everything. Always backup all data and restore it all when reloading server.
 
+I think sessions might be the easier way, I have fewer sessions than saved games
+I could add a column to the table 'sessions' to mark sessions for archive (or for deletion)
 
+I could even make a way to copy all data and backup it up to zip.
+Then have a way to merge.
 
 
+Where am I going to start with that?
 
 
+add a column to tables called archive
+both sessions and gm
 
+make sure everything still works after that
 
+then use that new column to make archives
 
+I could have it do muliple things
 
+0 do nothing
+1 archive
+2 delete
 
+suppose I have a session set to delete...
 
+Should it also delete all links and gm's that refer to that session?
 
+What am I envisioning as the method to filter?
 
+Web based?
 
+I wnat to be able to see the data in visual form like I already do in sessions.
+Or would just the table form also work
 
+if I add 
 
+maybe I could just manually save the muids of sessions that I care about
 
 
+Zaiden and me 20261213 15:18 to 15:52
 
+15:18
+15:19
+15:42
 
+sessions:
+15:18 VLDSMRBDHTHJAVTV
+15:19 SVOVXMEKXWCIITGI
+15:42 QFIIEPVIXMGWFJIU
+gms:
+6 breakable
+10 deadzone
+17 little rocket
+12 bucket of bad
 
 
+make an easy automated way to backup all sessions on server
+copy all gm from 'savegame/*.gm'
+copy data/session.db
 
+do I need play_data?
+I think I do not...I could get that from replaying existing demos
 
+what about level_data.pm?
+I think I get that from the database...
 
+I should probably figure this out and document it...
+for now don't worry about that...
 
+focus on sessions and gms
 
 
+make a windows script like the lin make release one to do that
 
+win_copy_to_pmh.bat lin_get_sessions_and_gm
 
 
 
 
+make a bash script to get the files and tar.gz them
 
 
+date=20261221
 
+fd='sessions_backup_'"$date"
 
+mkdir "$fd"
+cp data/sessions.db "$fd/"
 
+mkdir "$fd"/savegame
+cp savegame/*.gm "$fd/savegame/"
 
+tar -zcvf ./"$fd".tar.gz ./"$fd"/*
 
+I have 4000 gm files????
 
+copy to win...
 
 
 
+win_copy_to_pmh.bat lin_get_sessions_and_gm
 
 
+pscp -pw zaiden m@purplemartians.org:dev/purple_martians/*.tar.gz  c:\pm\
 
 
+get only the few gm's that I want
+erase all after 20261213
+I now have only 4
 
+what about the database?
 
+sqlite> SELECT COUNT(*) FROM sessions;
+51
+sqlite> SELECT COUNT(*) FROM gm;
+4168
+sqlite> SELECT COUNT(*) FROM gm_sessions;
+26775
 
 
+do something like this:
+DELETE from sessions WHERE date > 20261213
 
+first back up db...done
 
+sqlite> SELECT dt_start FROM sessions WHERE dt_start > '2026-12-14T00:00:00';
 
 
+SELECT dt_start FROM sessions WHERE dt_start > '2026-12-13T00:00:00' AND dt_start < '2026-12-14T00:00:00';
 
+remember that they are stored in database with gmt0
 
+this is my local timezone
+15:18 VLDSMRBDHTHJAVTV
+15:19 SVOVXMEKXWCIITGI
+15:42 QFIIEPVIXMGWFJIU
 
+this is gmt0
+sqlite> SELECT dt_start FROM sessions WHERE dt_start > '2026-12-13T00:00:00';
+2026-12-13T21:18:31
+2026-12-13T21:19:11
+2026-12-13T21:42:19
 
+SELECT dt_start, muid FROM sessions WHERE dt_start > '2026-12-13T00:00:00' AND dt_start < '2026-12-14T00:00:00';
 
+2026-12-13T21:01:04|AZKFRUFGURSJAFNA
+2026-12-13T21:18:31|VLDSMRBDHTHJAVTV
+2026-12-13T21:19:11|SVOVXMEKXWCIITGI
+2026-12-13T21:42:19|QFIIEPVIXMGWFJIU
+2026-12-13T21:54:14|YKMMKELCQCUILBET
+2026-12-13T22:59:19|ZMLRHPMUEIORQAIW
+2026-12-13T23:03:00|CCFOKZRECXCRYLYL
+2026-12-13T23:06:04|RSDBTFPYKHOJAUOV
+2026-12-13T23:06:14|TYLPDEHBPFSTWMPN
+2026-12-13T23:12:30|GLTLAJAVGDTNCHRZ
 
 
+06-Breakable
+20261213-152254-[06]-autosave on level done.gm
+CGSTZMYHOFTGZXOC
 
+10-The Dead Zone
+20261213-152718-[10]-autosave on level done.gm
+CKVFQCHBFACQBFXE
 
+17-Little Rocket
+20261213-154216-[17]-autosave on level done.gm
+QXNWOLUADHBALLFL
 
+12-Bucket of Bad
+20261213-155158-[12]-autosave on level done.gm
+WLSJSCTCVPMVCOYV
 
+what is my end goal?
 
+I would like to have these entries in all 3 tables somehow bundled together with the gm files
+and in a format that I could simply restore to the server database when reloading
 
+right now, I will manually remove all other rows
 
 
+SELECT dt_start, muid FROM sessions WHERE muid='VLDSMRBDHTHJAVTV' OR muid='SVOVXMEKXWCIITGI' OR muid='QFIIEPVIXMGWFJIU';
 
 
+sqlite> SELECT dt_start, muid FROM sessions WHERE muid='VLDSMRBDHTHJAVTV' OR muid='SVOVXMEKXWCIITGI' OR muid='QFIIEPVIXMGWFJIU';
+2026-12-13T21:18:31|VLDSMRBDHTHJAVTV
+2026-12-13T21:19:11|SVOVXMEKXWCIITGI
+2026-12-13T21:42:19|QFIIEPVIXMGWFJIU
+sqlite>
 
+SELECT dt_start, muid FROM sessions WHERE muid!='VLDSMRBDHTHJAVTV' AND muid!='SVOVXMEKXWCIITGI' AND muid!='QFIIEPVIXMGWFJIU';
 
+DELETE FROM sessions WHERE muid!='VLDSMRBDHTHJAVTV' AND muid!='SVOVXMEKXWCIITGI' AND muid!='QFIIEPVIXMGWFJIU';
 
+sqlite> DELETE FROM sessions WHERE muid!='VLDSMRBDHTHJAVTV' AND muid!='SVOVXMEKXWCIITGI' AND muid!='QFIIEPVIXMGWFJIU';
+sqlite> SELECT dt_start, muid FROM sessions;
+2026-12-13T21:18:31|VLDSMRBDHTHJAVTV
+2026-12-13T21:19:11|SVOVXMEKXWCIITGI
+2026-12-13T21:42:19|QFIIEPVIXMGWFJIU
 
+now do the same for gm
 
+SELECT dt_start, muid, filename FROM gm WHERE muid ='CGSTZMYHOFTGZXOC';
 
 
+SELECT dt_start, muid, filename FROM gm WHERE muid='CGSTZMYHOFTGZXOC' OR muid='CKVFQCHBFACQBFXE' OR muid='QXNWOLUADHBALLFL' OR muid='WLSJSCTCVPMVCOYV';
 
+DELETE FROM gm WHERE muid!='CGSTZMYHOFTGZXOC' AND muid!='CKVFQCHBFACQBFXE' AND muid!='QXNWOLUADHBALLFL' AND muid!='WLSJSCTCVPMVCOYV';
 
+sqlite> SELECT dt_start, muid, filename FROM gm WHERE muid='CGSTZMYHOFTGZXOC' AND muid='CKVFQCHBFACQBFXE' AND muid='QXNWOLUADHBALLFL' AND muid='WLSJSCTCVPMVCOYV';
+sqlite> SELECT dt_start, muid, filename FROM gm WHERE muid='CGSTZMYHOFTGZXOC' OR muid='CKVFQCHBFACQBFXE' OR muid='QXNWOLUADHBALLFL' OR muid='WLSJSCTCVPMVCOYV';
+2026-12-13T21:19:32|CGSTZMYHOFTGZXOC|20261213-152254-[06]-autosave on level done.gm
+2026-12-13T21:23:16|CKVFQCHBFACQBFXE|20261213-152718-[10]-autosave on level done.gm
+2026-12-13T21:27:57|QXNWOLUADHBALLFL|20261213-154216-[17]-autosave on level done.gm
+2026-12-13T21:42:22|WLSJSCTCVPMVCOYV|20261213-155158-[12]-autosave on level done.gm
+sqlite> DELETE FROM gm WHERE muid!='CGSTZMYHOFTGZXOC' AND muid!='CKVFQCHBFACQBFXE' AND muid!='QXNWOLUADHBALLFL' AND muid!='WLSJSCTCVPMVCOYV';
+sqlite> SELECT dt_start, muid, filename FROM gm;
+2026-12-13T21:19:32|CGSTZMYHOFTGZXOC|20261213-152254-[06]-autosave on level done.gm
+2026-12-13T21:23:16|CKVFQCHBFACQBFXE|20261213-152718-[10]-autosave on level done.gm
+2026-12-13T21:27:57|QXNWOLUADHBALLFL|20261213-154216-[17]-autosave on level done.gm
+2026-12-13T21:42:22|WLSJSCTCVPMVCOYV|20261213-155158-[12]-autosave on level done.gm
+sqlite>
 
+now I would like to remove the links
+any link that does not have a valid link to either gm or session
 
+backup db again
 
+DELETE FROM gm_sessions
+WHERE NOT EXISTS (
+    SELECT 1 FROM sessions WHERE sessions.muid = gm_sessions.session_muid
+)
+OR NOT EXISTS (
+    SELECT 1 FROM gm WHERE gm.muid = gm_sessions.gm_muid
+);
 
 
+sqlite> SELECT COUNT(*) FROM gm_sessions;
+26775
+sqlite> DELETE FROM gm_sessions
+   ...> WHERE NOT EXISTS (
+(x1...>     SELECT 1 FROM sessions WHERE sessions.muid = gm_sessions.session_muid
+(x1...> )
+   ...> OR NOT EXISTS (
+(x1...>     SELECT 1 FROM gm WHERE gm.muid = gm_sessions.gm_muid
+(x1...> );
+sqlite>
+sqlite> SELECT COUNT(*) FROM gm_sessions;
+9
+sqlite> SELECT * FROM gm_sessions;
+6|CGSTZMYHOFTGZXOC|VLDSMRBDHTHJAVTV
+7|CGSTZMYHOFTGZXOC|SVOVXMEKXWCIITGI
+10|CKVFQCHBFACQBFXE|VLDSMRBDHTHJAVTV
+11|CKVFQCHBFACQBFXE|SVOVXMEKXWCIITGI
+14|QXNWOLUADHBALLFL|VLDSMRBDHTHJAVTV
+15|QXNWOLUADHBALLFL|SVOVXMEKXWCIITGI
+19|WLSJSCTCVPMVCOYV|VLDSMRBDHTHJAVTV
+20|WLSJSCTCVPMVCOYV|SVOVXMEKXWCIITGI
+21|WLSJSCTCVPMVCOYV|QFIIEPVIXMGWFJIU
+sqlite>
 
+next
 
+bash
 
+sqlite3 your_database.db << 'EOF' > restore_rows.sql
+.mode insert your_table
+SELECT * FROM your_table WHERE id IN (1, 2, 3);
+EOF
 
+21|WLSJSCTCVPMVCOYV|QFIIEPVIXMGWFJIU
+sqlite> .mode insert
+sqlite> SELECT * FROM gm_sessions;
+INSERT INTO "table" VALUES(6,'CGSTZMYHOFTGZXOC','VLDSMRBDHTHJAVTV');
+INSERT INTO "table" VALUES(7,'CGSTZMYHOFTGZXOC','SVOVXMEKXWCIITGI');
+INSERT INTO "table" VALUES(10,'CKVFQCHBFACQBFXE','VLDSMRBDHTHJAVTV');
+INSERT INTO "table" VALUES(11,'CKVFQCHBFACQBFXE','SVOVXMEKXWCIITGI');
+INSERT INTO "table" VALUES(14,'QXNWOLUADHBALLFL','VLDSMRBDHTHJAVTV');
+INSERT INTO "table" VALUES(15,'QXNWOLUADHBALLFL','SVOVXMEKXWCIITGI');
+INSERT INTO "table" VALUES(19,'WLSJSCTCVPMVCOYV','VLDSMRBDHTHJAVTV');
+INSERT INTO "table" VALUES(20,'WLSJSCTCVPMVCOYV','SVOVXMEKXWCIITGI');
+INSERT INTO "table" VALUES(21,'WLSJSCTCVPMVCOYV','QFIIEPVIXMGWFJIU');
+sqlite>
 
 
+INSERT INTO "table" VALUES(21,'WLSJSCTCVPMVCOYV','QFIIEPVIXMGWFJIU');
+sqlite> .mode insert gm_sessions
+sqlite> SELECT * FROM gm_sessions;
+INSERT INTO gm_sessions VALUES(6,'CGSTZMYHOFTGZXOC','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES(7,'CGSTZMYHOFTGZXOC','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES(10,'CKVFQCHBFACQBFXE','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES(11,'CKVFQCHBFACQBFXE','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES(14,'QXNWOLUADHBALLFL','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES(15,'QXNWOLUADHBALLFL','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES(19,'WLSJSCTCVPMVCOYV','VLDSMRBDHTHJAVTV');
+INSERT INTO gm_sessions VALUES(20,'WLSJSCTCVPMVCOYV','SVOVXMEKXWCIITGI');
+INSERT INTO gm_sessions VALUES(21,'WLSJSCTCVPMVCOYV','QFIIEPVIXMGWFJIU');
+sqlite>
 
+I am getting closer, but I do not want the explicit row number
 
 
 
+CREATE TABLE student_courses (
+    student_id INTEGER NOT NULL,
+    course_id INTEGER NOT NULL,
+    PRIMARY KEY (student_id, course_id),
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+    FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
+) WITHOUT ROWID;
 
+   strcpy(sql, "CREATE TABLE IF NOT EXISTS gm_sessions( \
+               id                INTEGER PRIMARY KEY, \
+               gm_muid           TEXT, \
+               session_muid      TEXT  ); ");
+   execute_sql(sql, db_sessions);
 
+try this:
 
+   strcpy(sql, "CREATE TABLE IF NOT EXISTS gm_sessions( \
+               session_muid      TEXT, \
+               gm_muid           TEXT, \
+               PRIMARY KEY (session_muid, gm_muid), \
+               FOREIGN KEY (session_muid) REFERENCES sessions(muid) ON DELETE CASCADE, \      
+               FOREIGN KEY (gm_muid)      REFERENCES       gm(muid) ON DELETE CASCADE     ) WITHOUT ROWID; ");
+   execute_sql(sql, db_sessions);
 
+do this on what server?
 
+o7040
 
+commit and redo 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 

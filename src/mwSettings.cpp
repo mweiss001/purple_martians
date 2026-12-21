@@ -27,8 +27,12 @@
 #include "mwGameState.h"
 #include "mwHelp.h"
 #include "mwLevelIcons.h"
+#include "mwLog.h"
 #include "mwMain.h"
 #include "mwTransitions.h"
+
+
+
 
 mwSettings mSettings;
 

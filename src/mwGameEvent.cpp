@@ -12,6 +12,17 @@
 
 mwGameEvent mGameEvent;
 
+
+// called from many places in code to add game_events to vector
+void mwGameEvent::add(int ev, int x, int y, int z1, int z2, int z3, int z4)
+{
+   // clients do not add directly to vector
+   if (mNetgame.ima_client) return;
+
+   if (exists(mLoop.frame_num, ev, x, y, z1, z2, z3, z4)) return;
+   else game_events.push_back({ mLoop.frame_num, 0, ev, x, y, z1, z2, z3, z4 });
+}
+
 // check if a matching game_event already exists in the vector
 bool mwGameEvent::exists(int frame, int ev, int x, int y, int z1, int z2, int z3, int z4)
 {
@@ -25,16 +36,6 @@ bool mwGameEvent::exists(int frame, int ev, int x, int y, int z1, int z2, int z3
                         if (gm.z3 == z3)
                            if (gm.z4 == z4) return true;
    return false;
-}
-
-// called many places in code to add game_events to vector
-void mwGameEvent::add(int ev, int x, int y, int z1, int z2, int z3, int z4)
-{
-   // clients do not add directly to vector
-   if (mNetgame.ima_client) return;
-
-   if (exists(mLoop.frame_num, ev, x, y, z1, z2, z3, z4)) return;
-   else game_events.push_back({ mLoop.frame_num, 0, ev, x, y, z1, z2, z3, z4 });
 }
 
 
@@ -149,17 +150,7 @@ void mwGameEvent::process()
 }
 
 
-
-// called by client after receiving state to add game_events to vector
-void mwGameEvent::client_add()
-{
-   // only add if ev != 0 and does not already exist
-   for (int i=0; i<20; i++)
-      if ((last_20[i].ev) && (!exists(last_20[i].frame, last_20[i].ev, last_20[i].x, last_20[i].y, last_20[i].z1, last_20[i].z2, last_20[i].z3, last_20[i].z4)))
-         game_events.push_back({ last_20[i].frame, 0, last_20[i].ev, last_20[i].x, last_20[i].y, last_20[i].z1, last_20[i].z2, last_20[i].z3, last_20[i].z4 });
-}
-
-// called by server to fill last_20 array before sending to client with state
+// called by server to fill last_20 array before sending to client
 void mwGameEvent::fill_last_20()
 {
    // clear
@@ -170,6 +161,16 @@ void mwGameEvent::fill_last_20()
 
    // copies last 20 (or size) elements from vector to array
    std::copy(game_events.end() - count, game_events.end(), std::begin(last_20));
+}
+
+
+// called by client after receiving state to add game_events to vector
+void mwGameEvent::client_add()
+{
+   // only add if ev != 0 and does not already exist
+   for (int i=0; i<20; i++)
+      if ((last_20[i].ev) && (!exists(last_20[i].frame, last_20[i].ev, last_20[i].x, last_20[i].y, last_20[i].z1, last_20[i].z2, last_20[i].z3, last_20[i].z4)))
+         game_events.push_back({ last_20[i].frame, 0, last_20[i].ev, last_20[i].x, last_20[i].y, last_20[i].z1, last_20[i].z2, last_20[i].z3, last_20[i].z4 });
 }
 
 

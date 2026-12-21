@@ -2,14 +2,11 @@
 
 #include "pm.h"
 #include "mwBitmap.h"
-
-#include "mwBitmapTools.h"
 #include "mwFont.h"
 #include "mwBottomMessage.h"
 #include "mwColor.h"
 #include "mwDisplay.h"
 #include "mwEditorMain.h"
-#include "mwEditSelection.h"
 #include "mwVisualLevel.h"
 #include "mwLogo.h"
 #include "mwScreen.h"
@@ -18,20 +15,11 @@
 #include "mwLoop.h"
 #include "mwHelp.h"
 #include "mwLevelIcons.h"
-#include "mwMain.h"
-#include "mwSelectionWindow.h"
-#include "mwTileSets.h"
+#include "mwLog.h"
 
 mwBitmap mBitmap;
 
-mwBitmap::mwBitmap() // default constructor
-{
-
-
-}
-
-
-
+mwBitmap::mwBitmap() {} // default constructor
 
 ALLEGRO_BITMAP * mwBitmap::create_and_clear_bitmap(int x, int y)
 {

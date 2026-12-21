@@ -8,18 +8,31 @@ BUGS!!
 
 
 
+BUG - on sessions page - gm list show gm for current session
+clicking on 'set current' does nothing
+clicking on 'download' works
+
+also add on sessions page - sessions table
+something that you can click on in the table to set current session
+right now the only way to set current session is to click on timeline
+
+
+also make it so that clicking on timeline does not change its current view
+
 
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 TO DO
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
 
 In order of how important I think it is...
 
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+
 make a way to thin sessions
+
 
 
 -------------------------------------
@@ -50,8 +63,6 @@ can linux run saved files with associations like windows
 
 I am pretty happy with the way I have it now...
 
-
-
 can I simply copy the allegro so to a common place?
 
 build a u20 or u22 machine to do linux releases
@@ -61,32 +72,10 @@ figure out how to do clion and cmake on linux
 
 
 
-
-
-
-
-
 ---------------------------------------------
 headless server
 ---------------------------------------------
 
-
-
----------------------------------------------
-saving sessions and savegame data from server
----------------------------------------------
-When I erase and redeploy server I want to keep the sessions and savegames.
-I now have a way to do that. I was as simple as saving all the gm files and sessions.db
-
-Now I would like a way to thin that data, remove junk or test sessions.
-Or maybe just keep interesting ones...
-Right now, I will keep everything. Always backup all data and restore it all when reloading server.
-
-I think sessions might be the easier way, I have fewer sessions than saved games
-I could add a column to the table 'sessions' to mark sessions for archive (or for deletion)
-
-I could even make a way to copy all data and backup it up to zip.
-Then have a way to merge.
 
 
 

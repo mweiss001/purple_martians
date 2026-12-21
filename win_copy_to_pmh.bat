@@ -28,7 +28,6 @@ set html_tmp=%srv_usr%@%srv%:sht
 
 
 
-
 IF [%1]==[lin_release] (
 set used=1
 echo.
@@ -153,9 +152,6 @@ echo %cmd1%
 EXIT /B
 
 
-
-
-
 :SUB_get_targz 
 set cmd1=pscp -pw zaiden %scp_dest%/*.tar.gz C:\pm
 echo %cmd1%
@@ -176,10 +172,9 @@ echo %cmd3%
 set cmd1=pscp -pw zaiden %scp_dest%/*.tar.gz C:\pm
 echo %cmd1%
 %cmd1%
-
-
-
 EXIT /B
+
+
 
 :SUB_lin_build_and_make 
 set cmd4=ssh %srv% "cd ~/dev/purple_martians; ./lin_build_all ./lin_make_release;"
