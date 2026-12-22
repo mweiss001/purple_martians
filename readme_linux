@@ -1,25 +1,26 @@
 The executable is named 'pm'
 
-From a console in the game directory, type './pm'
+From a terminal in the game directory, type './pm'
 
-Requires liballegro_monolith.so.5.2 
+Requires:
+---------
+liballegro_monolith.so.5.2 
+libOpenGL.so.0
+libdumb.so.1
 
-Some distro's are missing: libOpenGL.so.0
-
-Requires libdumb.so.1 for the soundtrack
-
-
-All are included in /linux_libs/
+(all are included in /linux_libs/)
 
 If the libraries are not found automatically...
 
 Option 1:
+---------
 Use the script 'pml' to run the game:
-The contents of pml are: 'LD_LIBRARY_PATH=./linux_libs ./pm "$@"'
+The contents of 'pml' are: 'LD_LIBRARY_PATH=./linux_libs ./pm "$@"'
 
 Option 2:
+---------
 Copy the contents of ./linux_libs to /usr/lib by running the script 'lin_install_libs' like this:
 sudo ./lin_install_libs
+The contents of 'lin_install_libs' are: 'cp ./linux_libs/*  /usr/lib/'
 Then you can run './pm' without needing the script
-
 

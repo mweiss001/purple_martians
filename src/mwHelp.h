@@ -1,5 +1,10 @@
 // mwHelp.h
 
+
+#define PM_HELP_MAX_LINES 5000
+#define PM_HELP_MAX_LINE_LENGTH 200
+
+
 class mwHelp
 {
    public:
@@ -10,22 +15,13 @@ class mwHelp
    private:
    void load_help();
 
+   char help_string[PM_HELP_MAX_LINES][PM_HELP_MAX_LINE_LENGTH];
+   int line_count;
 
-   char help_string[5000][200];
-   int num_lines;
 
    char section_names[80][80];
    int section_first_lines[80];
    int num_sections;
-
-
-
-
-
-
-
-
-
 
 };
 extern mwHelp mHelp;

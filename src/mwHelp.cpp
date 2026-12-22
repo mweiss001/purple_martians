@@ -14,55 +14,49 @@
 #include "mwLoop.h"
 #include "mwScreen.h"
 
+#include <iostream>
+#include <fstream>
 
 mwHelp mHelp;
 
 void mwHelp::load_help()
 {
    char msg[1024];
-   char buff[200];
-   num_lines = 0;
+   line_count = 0;
 
    // --------------------------------------------------------
    // open file and read all lines into: help_string[line]
    // --------------------------------------------------------
+
    char filename[100] = "help/pmhelp.txt";
-   FILE *filepntr;
-   if ((al_filename_exists(filename)) == 0)
+   std::ifstream file(filename);
+
+   if (!file.is_open())
    {
       sprintf(msg, "Failed to load help file from %s\n", filename);
       mInput.m_err(msg);
       return;
    }
-   else
+
+   // Read line by line until EOF or MAX_LINES is reached
+   while (line_count < PM_HELP_MAX_LINES && file.getline(help_string[line_count], PM_HELP_MAX_LINE_LENGTH)) line_count++;
+
+   // Handle edge case where a line exceeds MAX_LEN - 1 characters
+   if (file.fail() && !file.eof())
    {
-      filepntr=fopen(filename,"r");
-      int ch=0;
-      while(ch != EOF)
-      {
-         int loop = 0;
-         ch = fgetc(filepntr);
-         while((ch != '\n') && (ch != EOF))
-         {
-            if (ch != 13)
-            {
-               buff[loop] = ch;
-               loop++;
-            }
-            ch = fgetc(filepntr);
-         }
-         buff[loop] = 0;
-         strcpy(help_string[num_lines], buff);
-         num_lines++;
-      }
-      fclose(filepntr);
+      sprintf(msg, "Warning: Stopped reading %s because line %d exceeded %d characters\n", filename, line_count, PM_HELP_MAX_LINE_LENGTH);
+      mInput.m_err(msg);
+      return;
    }
+
+   file.close();
 
    // --------------------------------------------------------
    // fill section_name[60][80], section_first_lines[60] and num_sections
    // --------------------------------------------------------
+
    num_sections = 0;
-   for (int l=0; l<num_lines; l++)
+   for (int l=0; l<line_count; l++)
       if (strncmp(help_string[l], "<section>", 9) == 0)
       {
          mMiscFnx.chop_first_x_char(help_string[l], 9);        // chop first 9 char to get only section name
@@ -76,12 +70,12 @@ void mwHelp::load_help()
    // add table of contents with section headings to help_string
    // ----------------------------------------------------------
    int toc_size = num_sections * 2;  // size of toc to insert
-   num_lines += toc_size;
+   line_count += toc_size;
 
    int sl = 42;                      // line position to insert toc at
 
    // slide all down
-   for(int x=num_lines; x > (sl-1+toc_size); x--)
+   for(int x=line_count; x > (sl-1+toc_size); x--)
       strcpy(help_string[x], help_string[x-toc_size]);
 
    for (int c=0; c<num_sections; c++)
@@ -208,7 +202,7 @@ void mwHelp::help(const char *topic)
       int dx = mDisplay.SCREEN_W/2 - 320;
       int lpp = (mDisplay.SCREEN_H - 40) / line_height;   // lines per page
 
-      last_pos = num_lines - lpp - 2;
+      last_pos = line_count - lpp - 2;
 
       for (int x=0; x<16; x++)
          al_draw_rectangle(dx+x, x, dx+639-x, mDisplay.SCREEN_H-1-x, mColor.pc[fc+(x*16)], 1);
@@ -563,7 +557,7 @@ void mwHelp::help(const char *topic)
       }
       if (mInput.key[ALLEGRO_KEY_PGDN][3])
       {
-         while ((strncmp(help_string[++line], "<section>", 9) != 0) && (line < num_lines - lpp));
+         while ((strncmp(help_string[++line], "<section>", 9) != 0) && (line < line_count - lpp));
       }
 
       // limits

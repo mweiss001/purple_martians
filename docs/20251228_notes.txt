@@ -63489,10 +63489,7 @@ make a windows script like the lin make release one to do that
 win_copy_to_pmh.bat lin_get_sessions_and_gm
 
 
-
-
 make a bash script to get the files and tar.gz them
-
 
 date=20261221
 
@@ -63511,9 +63508,7 @@ I have 4000 gm files????
 copy to win...
 
 
-
 win_copy_to_pmh.bat lin_get_sessions_and_gm
-
 
 pscp -pw zaiden m@purplemartians.org:dev/purple_martians/*.tar.gz  c:\pm\
 
@@ -63631,7 +63626,7 @@ sqlite> DELETE FROM gm WHERE muid!='CGSTZMYHOFTGZXOC' AND muid!='CKVFQCHBFACQBFX
 sqlite> SELECT dt_start, muid, filename FROM gm;
 2026-12-13T21:19:32|CGSTZMYHOFTGZXOC|20261213-152254-[06]-autosave on level done.gm
 2026-12-13T21:23:16|CKVFQCHBFACQBFXE|20261213-152718-[10]-autosave on level done.gm
-2026-12-13T21:27:57|QXNWOLUADHBALLFL|20261213-154216-[17]-autosave on level done.gm
+2026-12-13T21:27:57|QXNWOLUADHBALLFL|202161213-154216-[17]-autosave on level done.gm
 2026-12-13T21:42:22|WLSJSCTCVPMVCOYV|20261213-155158-[12]-autosave on level done.gm
 sqlite>
 
@@ -63712,7 +63707,6 @@ INSERT INTO gm_sessions VALUES(21,'WLSJSCTCVPMVCOYV','QFIIEPVIXMGWFJIU');
 sqlite>
 
 I am getting closer, but I do not want the explicit row number
-
 
 
 CREATE TABLE student_courses (
@@ -63979,26 +63973,346 @@ win_copy_to_pmh.bat   lin_build_and_release   192.168.1.142
 
 win version
 
-backup sessions on server
-
-mkdir ~/sessions_backup
-cp ~/dev/purple_martians/data/sessions.db ~/sessions_backup/sessions.db
-cp ~/dev/purple_martians/savegame/*.gm ~/sessions_backup/
-
 reclone server from git...
 
 restore sessions on server
-cp ~/sessions_backup/sessions.db ~/dev/purple_martians/data/sessions.db 
-cp ~/sessions_backup/*.gm ~/dev/purple_martians/savegame/
+pscp -pw zaiden c:\temp\*.gm  m@purplemartians.org:dev/purple_martians/savegame/
+
+cd data
+sqlite sessions.db
+
+INSERT INTO sessions VALUES('VLDSMRBDHTHJAVTV','2026-12-13T21:18:31','2026-12-13T21:53:35',2104,'96.45.1.53',49806,'D5414','unknown',8847,1,'Zaiden',10,4,7,12,1790,209,46,4,6,66778949,31739,12023,8980748,4268,842,92236,43,10,90458,42,11);
+INSERT INTO sessions VALUES('SVOVXMEKXWCIITGI','2026-12-13T21:19:11','2026-12-13T21:42:30',1399,'96.45.1.53',49863,'m36','comm_loss',5731,2,'Michael',8,3,2,6,1154,155,19,0,9,49617687,35466,11553,6368712,4552,276,64618,46,8,63818,45,4);
+INSERT INTO sessions VALUES('QFIIEPVIXMGWFJIU','2026-12-13T21:42:19','2026-12-13T21:52:05',586,'96.45.1.53',55603,'m36','comm_loss',2593,3,'Michael',8,1,0,5,596,169,9,3,1,20524314,35024,8423,2667336,4551,276,25520,43,6,26806,45,4);
+
+INSERT INTO gm VALUES('CGSTZMYHOFTGZXOC','20261213-152254-[06]-autosave on level done.gm','2026-12-13T21:19:32','2026-12-13T21:22:51',199,6,2249);
+INSERT INTO gm VALUES('CKVFQCHBFACQBFXE','20261213-152718-[10]-autosave on level done.gm','2026-12-13T21:23:16','2026-12-13T21:27:15',239,10,2338);
+INSERT INTO gm VALUES('QXNWOLUADHBALLFL','20261213-154216-[17]-autosave on level done.gm','2026-12-13T21:27:57','2026-12-13T21:42:14',857,17,7138);
+INSERT INTO gm VALUES('WLSJSCTCVPMVCOYV','20261213-155158-[12]-autosave on level done.gm','2026-12-13T21:42:22','2026-12-13T21:51:55',573,12,4897);
+
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','CGSTZMYHOFTGZXOC');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','CGSTZMYHOFTGZXOC');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','CKVFQCHBFACQBFXE');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','CKVFQCHBFACQBFXE');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','QXNWOLUADHBALLFL');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','QXNWOLUADHBALLFL');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','WLSJSCTCVPMVCOYV');
+INSERT INTO gm_sessions VALUES('QFIIEPVIXMGWFJIU','WLSJSCTCVPMVCOYV');
+
+2026-12-21 12:04:44
+
+done...
+
+now what?
+
+work on making this procedure easier:
+
+something I can run on live server and it will get stuff in a data range
+or
+specify a session muid and get everything related to that
+
+what I want is a file with bundled gm's and the db commands
+
+also
+--------
+can I rename players after the fact?
+where is all that stored?
+some in gm I bet
+rename in sessions
+open gm in game and rename there
+who is who??
+zaiden purple
+dad red and blue
+done!!!
+looks great!!
 
 
-all done
+2026-12-22 06:55:23
+now what?
+jaz played a bit, got stuck in escape rocket made a few tweaks to that level
 
 
-2026-12-21 07:14:57
 
-level 85 - valentine has a debug door
-does demo still play? yes
+
+I want to read lines from file differently...
+this is how I have been doing it since the start:
+
+   // --------------------------------------------------------
+   // open file and read all lines into: help_string[line]
+   // --------------------------------------------------------
+   char filename[100] = "help/pmhelp.txt";
+   FILE *filepntr;
+   if ((al_filename_exists(filename)) == 0)
+   {
+      sprintf(msg, "Failed to load help file from %s\n", filename);
+      mInput.m_err(msg);
+      return;
+   }
+   else
+   {
+      filepntr=fopen(filename,"r");
+      int ch=0;
+      while(ch != EOF)
+      {
+         int loop = 0;
+         ch = fgetc(filepntr);
+         while((ch != '\n') && (ch != EOF))
+         {
+            if (ch != 13)
+            {
+               buff[loop] = ch;
+               loop++;
+            }
+            ch = fgetc(filepntr);
+         }
+         buff[loop] = 0;
+         strcpy(help_string[num_lines], buff);
+         num_lines++;
+      }
+      fclose(filepntr);
+   }
+
+
+I want to try this:
+
+#include <iostream>
+#include <fstream>
+
+int main() {
+    const int MAX_LINES = 100;
+    const int MAX_LEN = 256; // Includes space for the null terminator '\0'
+    
+    char lines[MAX_LINES][MAX_LEN];
+    int lineCount = 0;
+
+    std::ifstream file("example.txt");
+    if (!file.is_open()) {
+        std::cerr << "Error opening file.\n";
+        return 1;
+    }
+
+    // Read line by line until EOF or MAX_LINES is reached
+    while (lineCount < MAX_LINES && file.getline(lines[lineCount], MAX_LEN)) {
+        lineCount++;
+    }
+
+    // Handle edge case where a line exceeds MAX_LEN - 1 characters
+    if (file.fail() && !file.eof()) {
+        std::cerr << "Warning: Stopped reading because a line exceeded " 
+                  << (MAX_LEN - 1) << " characters.\n";
+    }
+
+    file.close();
+
+    // Print the stored lines
+    for (int i = 0; i < lineCount; ++i) {
+        std::cout << i << ": " << lines[i] << '\n';
+    }
+
+    return 0;
+}
+
+
+   
+   line_count = 0;
+
+   char filename[100] = "help/pmhelp.txt";
+   std::ifstream file(filename);
+
+   if (!file.is_open())
+   {
+      char msg[1024];
+      sprintf(msg, "Failed to load help file from %s\n", filename);
+      mInput.m_err(msg);
+      return;
+   }
+      
+   // Read line by line until EOF or MAX_LINES is reached
+   while (line_count < PM_HELP_MAX_LINES && file.getline(help_string[line_count], PM_HELP_MAX_LINE_LENGTH))
+   {
+      line_count++;
+   }
+
+   // Handle edge case where a line exceeds MAX_LEN - 1 characters
+   if (file.fail() && !file.eof())
+   {
+      char msg[1024];
+      sprintf(msg, "Warning: Stopped reading %s because line %d exceeded %d characters\n", filename, line_count, PM_HELP_MAX_LINE_LENGTH);
+      mInput.m_err(msg);
+      return;
+   }
+   
+   file.close();
+
+
+
+2026-12-22 08:21:36
+
+do this... make a way to get all the session and gm info from server
+
+I am kind of floundering here. There are so many ways to do this..
+
+I want to run a script and get all the data currently on the server
+
+just do that and nothing else for now
+
+
+
+there could be a script run on the server to gather all the data and put it in a tar.gz
+
+lin_get_session_data
+
+
+fd=sessions_backup_"$(hostname)"_"$(date +%Y%m%d_%H%M%S)"
+
+mkdir "$fd"
+cp data/sessions.db "$fd/"
+cp data/play_data.db "$fd/"
+cp data/level_data.pm "$fd/"
+
+mkdir "$fd"/savegame
+cp savegame/*.gm "$fd/savegame/"
+
+tar -zcvf ./"$fd".tar.gz ./"$fd"/*
+
+rm -r "$fd"
+
+
+copy this file to server:
+
+pscp -pw zaiden c:\pm\lin_get_session_data  m@purplemartians.org:dev/purple_martians/
+
+also on windows in notepad++ edit->EOL conversion->unix
+
+now make this work from 
+
+win_copy_to_pmh.bat lin_get_session_data purplemartians.org
+
+I think it does...
+
+2026-12-22 09:32:01
+
+now I can backup all stuff from server easily
+
+
+2026-12-22 09:34:16
+
+next I would like to make an automated way to take one of these backups
+specify a date range (gmt??)
+and have it automatically make a subset
+
+the end result will be a group of gm files and sql insert commands
+
+what do I want that to look like?
+a zip or tar.gz archives with one text file and one or more gm files
+
+I suppose I could put them all in a folder on the server
+how do I plan to import them?
+
+what is the easiest and most customizable?
+
+make a folder called session_import??
+
+from the windows machine, copy the db file, modify and copyback??
+
+on the server, have a folder called session_import
+
+put any gm files and text inport files in there that you want to import
+they can be arranged in folders or however you want
+
+have a server script to add everything in this folder to the database
+
+--------------
+so my method will be:
+
+- let the server run and collect data
+- periodically find date ranges of interest and record start and end times
+- backup the database to windows dev machine
+- extract the areas of interest and archive them
+- remove all data from server
+- add back the areas of interest
+- run the script to import
+--------------
+
+or:
+-----------
+have an option in the webpages to download a session
+this would download everything related to a session, including simultaneous sessions
+then I would manually archive this somewhere to restore later
+
+
+or:
+------
+my original thought of having archive column in sessions table
+...
+
+
+
+
+I want to do this:
+----------------------------------------------------------------------
+have an option in the webpages to archive and download a session
+this would download everything related to a session, including simultaneous sessions
+then I would manually archive this somewhere to restore later
+
+
+
+OK start dev on o7040
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

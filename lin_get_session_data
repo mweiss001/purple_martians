@@ -1,0 +1,17 @@
+
+fd=sessions_backup_"$(hostname)"_"$(date +%Y%m%d_%H%M%S)"
+
+mkdir "$fd"
+cp data/sessions.db "$fd/"
+cp data/play_data.db "$fd/"
+cp data/level_data.pm "$fd/"
+
+mkdir "$fd"/savegame
+cp savegame/*.gm "$fd/savegame/"
+
+tar -zcvf ./"$fd".tar.gz ./"$fd"/*
+
+rm -r "$fd"
+
+
+

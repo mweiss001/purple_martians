@@ -7,10 +7,10 @@ BUGS!!
 ------------------------------------------------------------------------------
 
 
-
 BUG - on sessions page - gm list show gm for current session
 clicking on 'set current' does nothing
 clicking on 'download' works
+
 
 also add on sessions page - sessions table
 something that you can click on in the table to set current session
@@ -20,16 +20,19 @@ right now the only way to set current session is to click on timeline
 also make it so that clicking on timeline does not change its current view
 
 
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-TO DO
 
-In order of how important I think it is...
+
 
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
+---   TO DO   (In order of how important I think it is...)
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+
+remove 'D' shortcut from main menu (or make it harder to accidentally use)
+
 
 make a way to thin sessions
 
