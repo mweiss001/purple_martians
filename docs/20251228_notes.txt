@@ -64260,6 +64260,127 @@ then I would manually archive this somewhere to restore later
 OK start dev on o7040
 
 
+I want to make the import stuff work
+
+make a folder called session_import on server
+copy all gm there...
+
+
+make a folder for my first archive:
+C:\Users\m\Desktop\session_import_20261213_zaiden_and_michael
+copy all gm there...
+20261213-152254-[06]-autosave on level done.gm
+20261213-152718-[10]-autosave on level done.gm
+20261213-154216-[17]-autosave on level done.gm
+20261213-155158-[12]-autosave on level done.gm
+
+make a file: insert.sql with this:
+
+INSERT INTO sessions VALUES('VLDSMRBDHTHJAVTV','2026-12-13T21:18:31','2026-12-13T21:53:35',2104,'96.45.1.53',49806,'D5414','unknown',8847,1,'Zaiden',10,4,7,12,1790,209,46,4,6,66778949,31739,12023,8980748,4268,842,92236,43,10,90458,42,11);
+INSERT INTO sessions VALUES('SVOVXMEKXWCIITGI','2026-12-13T21:19:11','2026-12-13T21:42:30',1399,'96.45.1.53',49863,'m36','comm_loss',5731,2,'Michael',8,3,2,6,1154,155,19,0,9,49617687,35466,11553,6368712,4552,276,64618,46,8,63818,45,4);
+INSERT INTO sessions VALUES('QFIIEPVIXMGWFJIU','2026-12-13T21:42:19','2026-12-13T21:52:05',586,'96.45.1.53',55603,'m36','comm_loss',2593,3,'Michael',8,1,0,5,596,169,9,3,1,20524314,35024,8423,2667336,4551,276,25520,43,6,26806,45,4);
+
+INSERT INTO gm VALUES('CGSTZMYHOFTGZXOC','20261213-152254-[06]-autosave on level done.gm','2026-12-13T21:19:32','2026-12-13T21:22:51',199,6,2249);
+INSERT INTO gm VALUES('CKVFQCHBFACQBFXE','20261213-152718-[10]-autosave on level done.gm','2026-12-13T21:23:16','2026-12-13T21:27:15',239,10,2338);
+INSERT INTO gm VALUES('QXNWOLUADHBALLFL','20261213-154216-[17]-autosave on level done.gm','2026-12-13T21:27:57','2026-12-13T21:42:14',857,17,7138);
+INSERT INTO gm VALUES('WLSJSCTCVPMVCOYV','20261213-155158-[12]-autosave on level done.gm','2026-12-13T21:42:22','2026-12-13T21:51:55',573,12,4897);
+
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','CGSTZMYHOFTGZXOC');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','CGSTZMYHOFTGZXOC');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','CKVFQCHBFACQBFXE');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','CKVFQCHBFACQBFXE');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','QXNWOLUADHBALLFL');
+INSERT INTO gm_sessions VALUES('SVOVXMEKXWCIITGI','QXNWOLUADHBALLFL');
+INSERT INTO gm_sessions VALUES('VLDSMRBDHTHJAVTV','WLSJSCTCVPMVCOYV');
+INSERT INTO gm_sessions VALUES('QFIIEPVIXMGWFJIU','WLSJSCTCVPMVCOYV');
+
+This will be my archive format:
+-------------------------------
+- a folder (optional, but nice for organizing and sticking a name on)
+- a text file that ends in .sql with insert statements
+- .gm files
+
+These archives will get manually copied to a folder on the server: 'session_import'
+
+pscp -r -pw zaiden C:\Users\m\Desktop\session_import_20261213_zaiden_and_michael m@192.168.1.138:dev/purple_martians/session_import
+
+
+Then I will manually run a script on the server 'lin_import_sessions'
+
+pscp -pw zaiden c:\pm\lin_import_sessions  m@192.168.1.138:dev/purple_martians/
+
+
+
+
+
+it will:
+
+recursively find all gm files in the 'session_import' folder and copy them to 'savegame'
+
+recursively find all .sql files in the 'session_import' folder and execute them
+
+#!/usr/bin/env bash
+
+path="session_import"
+
+printf "\nProcessing gm files\n"
+find "$path" -type f -name "*.gm" -print0 | while IFS= read -r -d '' file;
+do
+   echo "copying $file\n"
+   cp "$file" savegame/
+done
+
+printf "\nProcessing sql files\n"
+find "$path" -type f -name "*.sql" -print0 | while IFS= read -r -d '' file;
+do
+    echo "Processing sql: $file"
+    sqlite3 data/sessions.db < "$file"
+done
+
+works!!!
+
+when I run it again, I find I forgot to make muid in sessions table the primary key
+
+   strcpy(sql, "CREATE TABLE IF NOT EXISTS sessions( \
+               muid                      TEXT PRIMARY KEY, \
+fixed
+
+
+recommit this and do it again on o7040
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

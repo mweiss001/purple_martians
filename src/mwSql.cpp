@@ -47,7 +47,7 @@ void mwSql::create_tables()
    char sql[2000];
 
    strcpy(sql, "CREATE TABLE IF NOT EXISTS sessions( \
-               muid                      TEXT, \
+               muid                      TEXT PRIMARY KEY, \
                dt_start                  DATETIME, \
                dt_end                    DATETIME, \
                duration                  INT, \

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+path="session_import"
+
+printf "\nProcessing gm files\n"
+find "$path" -type f -name "*.gm" -print0 | while IFS= read -r -d '' file;
+do
+   echo "copying $file\n"
+   cp "$file" savegame/
+done
+
+printf "\nProcessing sql files\n"
+find "$path" -type f -name "*.sql" -print0 | while IFS= read -r -d '' file;
+do
+    echo "Processing sql: $file"
+    sqlite3 data/sessions.db < "$file"
+done
+
+
+
+
+
