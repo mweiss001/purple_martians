@@ -7,37 +7,6 @@ BUGS!!
 ------------------------------------------------------------------------------
 
 
-BUG - on sessions page - gm list show gm for current session
-clicking on 'set current' does nothing
-clicking on 'download' works
-fixed...
-removed set current and filename columns
-now clicking row sets current gm
-done
-
-
-
-also add on sessions page - sessions table
-something that you can click on in the table to set current session
-right now the only way to set current session is to click on timeline
-fixed...now clicking muid will set current session
-done
-
-
-
-BUG time display in current session shows 12H without PM... should be 24
-same as current gm
-fixed both 
-            echo "Start           : "         . date('Y-m-d h:i:s', strtotime($row['dts'])) . "\n";
-            echo "Start           : "         . date('Y-m-d H:i:s', strtotime($row['dts'])) . "\n";
-done
-
-
-
-
-
-
-
 
 
 

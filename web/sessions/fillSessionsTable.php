@@ -8,8 +8,11 @@ function setupColumns()
    global $columnNames;
    global $view;
 
-   $columnDisplayNamesBasic = array("Start Time",                                                     "duration", "Session End Reason", "Player",     "player_name",  "ip", "host",      "cdat", "Session muid"    );
-   $columnNamesBasic        =       "STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dt_start, duration,   endreason,            player_color, player_name,    ip,   hostname,    cdat_rx, muid  "  ;
+//   $columnDisplayNamesBasic = array(       "Start Time",                                                     "duration", "Session End Reason", "Player",     "player_name",  "ip", "host",      "cdat", "Session muid"    );
+//   $columnNamesBasic        =              "STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dt_start, duration,   endreason,            player_color, player_name,    ip,   hostname,    cdat_rx, muid  "  ;
+
+   $columnDisplayNamesBasic = array("Start Time",                                                     "duration", "Session End Reason", "Player",     "player_name",  "ip", "host",      "cdat", "Session muid", "archive"    );
+   $columnNamesBasic        =       "STRFTIME('%Y-%m-%d %H:%M:%S', dt_start, 'localtime') AS dt_start, duration,   endreason,            player_color, player_name,    ip,   hostname,    cdat_rx, muid,           archive"  ;
 
    $columnDisplayNamesBasic2 = array("Date",     "ip", "port", "host",     "endreason", "duration",  "cdat",  "Session muid");
    $columnNamesBasic2        =       "dt_start,   ip,   port,   hostname,   endreason,   duration,    cdat_rx, muid   ";
@@ -96,6 +99,14 @@ if (!$min)
             $res = $GLOBALS['db']->query($sql);
             while ($row = $res->fetch(PDO::FETCH_ASSOC))
             {
+               $muid = '';   
+
+               foreach($row as $col => $val)
+               {
+                  if ($col == 'muid') $muid = $val;
+               }
+
+
                echo '<tr>';
                foreach($row as $col => $val)
                {
@@ -120,6 +131,12 @@ if (!$min)
                   if ($col == 'muid')
                   {
                      echo "<td data-muid=$val>$val</td>";
+                     continue;
+                  }
+
+                  if ($col == 'archive')
+                  {
+                     echo "<td data-archivemuid=$muid>$val</td>";
                      continue;
                   }
 

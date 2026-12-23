@@ -1271,6 +1271,34 @@ async function fetchDataTimeline()
 }
 
 
+
+
+
+async function toggleSessionArchiveAndRefresh(sessionMUID)
+{
+   var url = 'toggleSessionArchive.php?sessionMUID=' + sessionMUID;
+   try
+   {
+      // send the update and wait php to finish
+      const response = await fetch(url);
+
+      if (!response.ok) throw new Error(`Server error: ${response.status}`);
+
+      // wait for the response body to parse (confirms php script completed)
+      const result = await response.json();
+
+      // only now is it safe to refresh the view
+      if (result.success) fetchDataSessionsTable();
+      else console.error('Database update failed:', result.error);
+      
+   }
+   catch (error)
+   {
+      console.error('Request failed:', error);
+   }
+}
+
+
 async function fetchDataSessionsTable()
 {
    var sessionsTable = new mtControls('sessionsTable', fetchDataSessionsTable, 0, 0, 180, ['Default', 'Player', 'Bandwidth', 'All']);
@@ -1283,22 +1311,24 @@ async function fetchDataSessionsTable()
       var html = await response.text();
       document.getElementById("sessionsTableSectionContainer").innerHTML = html;
 
-
       // setup on click listener
       document.querySelector('.sessionsTableTable tbody').addEventListener('click', function(event)
       {
          // find the closest <td>
          const td = event.target.closest('td');
-         if (td && td.dataset.muid)
+          
+         if (td)
          {
-            const id = td.dataset.muid;     
-            if (id)
-            { 
-               setCurrentSessionMUID(id);
+            // muid column clicked, set new current session
+            if (td.dataset.muid)
+            {
+               setCurrentSessionMUID(td.dataset.muid);
                fetchDataCurrentSession();
                fetchDataGmTable();
                fetchDataTimeline();
             }
+            // archive column clicked, toggle archive
+            if (td.dataset.archivemuid) toggleSessionArchiveAndRefresh(td.dataset.archivemuid);
          }
       });
 

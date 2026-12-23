@@ -64312,6 +64312,8 @@ pscp -pw zaiden c:\pm\lin_import_sessions  m@192.168.1.138:dev/purple_martians/
 
 
 
+
+
 it will:
 
 recursively find all gm files in the 'session_import' folder and copy them to 'savegame'
@@ -64528,6 +64530,37 @@ final:
       });
 
 
+
+BUG - on sessions page - gm list show gm for current session
+clicking on 'set current' does nothing
+clicking on 'download' works
+fixed...
+removed set current and filename columns
+now clicking row sets current gm
+done
+
+also add on sessions page - sessions table
+something that you can click on in the table to set current session
+right now the only way to set current session is to click on timeline
+fixed...now clicking muid will set current session
+done
+
+BUG time display in current session shows 12H without PM... should be 24
+same as current gm
+fixed both 
+            echo "Start           : "         . date('Y-m-d h:i:s', strtotime($row['dts'])) . "\n";
+            echo "Start           : "         . date('Y-m-d H:i:s', strtotime($row['dts'])) . "\n";
+done
+
+
+
+
+
+
+
+
+
+
 2026-12-23 06:03:03
 
 now I don't even need the column "set current", any click on row will do that
@@ -64649,6 +64682,284 @@ just do it, add column 'archive' to table 'sessions'
 now fix what broke by doing that
 
 get all changes from o7040 back into project
+
+On the server, copy to tmp folder
+sudo cp -r /var/www/html/* ~/tmp
+
+From the a windows machine, copy from tmp location to project:
+pscp -r -pw zaiden m@192.168.1.138:tmp/* c:\pm\web 
+
+commit
+blow everything away on o7040 and reclone
+seems to work...try to restore
+
+changed sql insert to now have archive column
+
+pscp -r -pw zaiden C:\Users\m\Desktop\session_import_20261213_zaiden_and_michael m@192.168.1.138:dev/purple_martians/session_import
+then run lin_import_sessions on server
+all seems to work
+
+2026-12-23 08:07:35
+now what?
+
+I already have this to get everything:
+
+lin_get_session_data
+
+fd=sessions_backup_"$(hostname)"_"$(date +%Y%m%d_%H%M%S)"
+
+mkdir "$fd"
+cp data/sessions.db "$fd/"
+cp data/play_data.db "$fd/"
+cp data/level_data.pm "$fd/"
+
+mkdir "$fd"/savegame
+cp savegame/*.gm "$fd/savegame/"
+
+tar -zcvf ./"$fd".tar.gz ./"$fd"/*
+
+rm -r "$fd"
+
+
+what I want is to get only what is marked as archive...
+
+I could delete all that are not marked as archive, then get everything
+
+- delete all from sessions that do not have archive set
+- delete all from links that do not have valid session_muid
+- delete all from gm that do not have valid link
+- delete all gm files that do not have valid gm entries
+
+
+-----------------------
+show archive in table..done
+
+make it changeable
+
+similar to other click
+
+make a new php file
+
+toggleSessionArchive(session_muid)
+
+
+
+this statement is valid and works: UPDATE sessions SET archive=1 WHERE muid='UZDVRXNYDHPOTJLP';
+
+
+SQLite version 3.45.1 2024-01-30 16:01:20
+Enter ".help" for usage hints.
+sqlite> UPDATE sessions SET archive=1 WHERE muid='UZDVRXNYDHPOTJLP';
+sqlite> select * from sessions;
+UZDVRXNYDHPOTJLP|1|2026-12-23T14:00:28|2026-12-23T14:01:10|42|192.168.1.102|60414|m36|client_quit|172|1|Player 1|8|1|1|0|28|3|0|0|1|536167|12765|6626|189146|4503|276|1724|41|5|1897|45|4
+VLDSMRBDHTHJAVTV|1|2026-12-13T21:18:31|2026-12-13T21:53:35|2104|96.45.1.53|49806|D5414|unknown|8847|1|Zaiden|10|4|7|12|1790|209|46|4|6|66778949|31739|12023|8980748|4268|842|92236|43|10|90458|42|11
+SVOVXMEKXWCIITGI|1|2026-12-13T21:19:11|2026-12-13T21:42:30|1399|96.45.1.53|49863|m36|comm_loss|5731|2|Michael|8|3|2|6|1154|155|19|0|9|49617687|35466|11553|6368712|4552|276|64618|46|8|63818|45|4
+QFIIEPVIXMGWFJIU|1|2026-12-13T21:42:19|2026-12-13T21:52:05|586|96.45.1.53|55603|m36|comm_loss|2593|3|Michael|8|1|0|5|596|169|9|3|1|20524314|35024|8423|2667336|4551|276|25520|43|6|26806|45|4
+sqlite> UPDATE sessions SET archive= NOT archive WHERE muid='UZDVRXNYDHPOTJLP';
+sqlite> select * from sessions;
+UZDVRXNYDHPOTJLP|0|2026-12-23T14:00:28|2026-12-23T14:01:10|42|192.168.1.102|60414|m36|client_quit|172|1|Player 1|8|1|1|0|28|3|0|0|1|536167|12765|6626|189146|4503|276|1724|41|5|1897|45|4
+VLDSMRBDHTHJAVTV|1|2026-12-13T21:18:31|2026-12-13T21:53:35|2104|96.45.1.53|49806|D5414|unknown|8847|1|Zaiden|10|4|7|12|1790|209|46|4|6|66778949|31739|12023|8980748|4268|842|92236|43|10|90458|42|11
+SVOVXMEKXWCIITGI|1|2026-12-13T21:19:11|2026-12-13T21:42:30|1399|96.45.1.53|49863|m36|comm_loss|5731|2|Michael|8|3|2|6|1154|155|19|0|9|49617687|35466|11553|6368712|4552|276|64618|46|8|63818|45|4
+QFIIEPVIXMGWFJIU|1|2026-12-13T21:42:19|2026-12-13T21:52:05|586|96.45.1.53|55603|m36|comm_loss|2593|3|Michael|8|1|0|5|596|169|9|3|1|20524314|35024|8423|2667336|4551|276|25520|43|6|26806|45|4
+sqlite> UPDATE sessions SET archive= NOT archive WHERE muid='UZDVRXNYDHPOTJLP';
+sqlite> select * from sessions;
+UZDVRXNYDHPOTJLP|1|2026-12-23T14:00:28|2026-12-23T14:01:10|42|192.168.1.102|60414|m36|client_quit|172|1|Player 1|8|1|1|0|28|3|0|0|1|536167|12765|6626|189146|4503|276|1724|41|5|1897|45|4
+VLDSMRBDHTHJAVTV|1|2026-12-13T21:18:31|2026-12-13T21:53:35|2104|96.45.1.53|49806|D5414|unknown|8847|1|Zaiden|10|4|7|12|1790|209|46|4|6|66778949|31739|12023|8980748|4268|842|92236|43|10|90458|42|11
+SVOVXMEKXWCIITGI|1|2026-12-13T21:19:11|2026-12-13T21:42:30|1399|96.45.1.53|49863|m36|comm_loss|5731|2|Michael|8|3|2|6|1154|155|19|0|9|49617687|35466|11553|6368712|4552|276|64618|46|8|63818|45|4
+QFIIEPVIXMGWFJIU|1|2026-12-13T21:42:19|2026-12-13T21:52:05|586|96.45.1.53|55603|m36|comm_loss|2593|3|Michael|8|1|0|5|596|169|9|3|1|20524314|35024|8423|2667336|4551|276|25520|43|6|26806|45|4
+sqlite>
+
+can't get it to work from php
+
+
+<?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+
+I need to somehow let the web user have read write permission to the database
+
+chmod 777 -R data did the trick...
+
+final:
+
+<?php
+include 'database.php';
+$sessionMUID = $_GET['sessionMUID'] ?? null;
+if ($sessionMUID)
+{
+   $stmt = $db->prepare('UPDATE sessions SET archive = NOT archive WHERE muid = :id');
+   $stmt->execute([':id' => $sessionMUID]);
+}
+?>
+
+
+
+
+now I want to update view after db update
+
+
+
+
+<?php
+header('Content-Type: application/json');
+
+// Read incoming JSON
+$data = json_decode(file_get_contents('php://input'), true);
+
+try {
+    // Execute your PDO/MySQLi update synchronously
+    $stmt = $pdo->prepare("UPDATE items SET status = :status WHERE id = :id");
+    $stmt->execute([
+        ':status' => $data['status'],
+        ':id'     => $data['id']
+    ]);
+
+    // If using transactions, commit BEFORE echoing
+    // $pdo->commit();
+
+    // Send confirmation back to JS
+    echo json_encode(['success' => true]);
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+}
+
+
+async function updateDatabaseAndRefresh(payload) {
+  try {
+    // 1. Send the update and WAIT for PHP to finish
+    const response = await fetch('update.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Server error: ${response.status}`);
+    }
+
+    // 2. Wait for the response body to parse (confirms PHP script completed)
+    const result = await response.json();
+
+    if (result.success) {
+      // 3. Only NOW is it safe to refresh the view
+      await refreshView(); 
+    } else {
+      console.error('Database update failed:', result.error);
+    }
+  } catch (error) {
+    console.error('Request failed:', error);
+  }
+}
+
+
+I think I have this working...
+
+can I update just the table without updating DataTables?
+
+           toggleSessionArchiveMUID           
+td.dataset.toggleSessionArchiveMUID
+td.dataset.toggleSessionArchiveMUID
+
+
+2026-12-23 11:13:43
+
+I am thinking of moving the archive column to the end...done
+
+2026-12-23 11:16:59
+
+that might be all that I need to do in the web pages
+
+I can mark archive for sessions
+
+Now I want to make a few scripts:
+
+- remove all that are not archived
+- make a tar.gz of all that are archived
+- make a tar.gz of all
+
+
+will I do this in bash?
+
+yes, for now...
+maybe php later
+I should commit the changes I already have
+
+2026-12-23 11:20:05
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

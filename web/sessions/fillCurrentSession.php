@@ -93,14 +93,6 @@ if ($currentSessionMUID)
                echo "Player Hits     : "      . $row['player_hits']     . "\n";
                echo "Self Hits       : "      . $row['self_hits']       . "\n";
                echo "Purple Coins    : "      . $row['purple_coins']    . "\n";
-               
-
-//               echo "<div style='text-align: right;'>";
-  //             echo "<a class='button currentSession' id='createSessionArchive' >Create Session Archive</a>";
-    //           echo "</div>";
-               
-               
-               
             }
          echo "</div>";
          if ($view > 1)
