@@ -64889,8 +64889,13 @@ I should commit the changes I already have
 
 2026-12-23 11:20:05
 
+get all changes from o7040 back into project
 
+On the server, copy to tmp folder
+sudo cp -r /var/www/html/* ~/tmp
 
+From the a windows machine, copy from tmp location to project:
+pscp -r -pw zaiden m@192.168.1.138:tmp/* c:\pm\web 
 
 
 
