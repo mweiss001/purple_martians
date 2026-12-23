@@ -2,6 +2,7 @@
 
 include 'database.php';
 
+
 function showSessionPlayerIconNameHost($muid, $col, $name, $host, $validId)
 {
    echo "Current Session: ";
@@ -72,8 +73,8 @@ if ($currentSessionMUID)
             echo "hostname        : "         . $row['hostname']                            . "\n";
             echo "ip:port         : "         . $row['ip'] . ":" . $row['port']             . "\n";
             echo $hr;
-            echo "Start           : "         . date('Y-m-d h:i:s', strtotime($row['dts'])) . "\n";
-            echo "End             : "         . date('Y-m-d h:i:s', strtotime($row['dte'])) . "\n";
+            echo "Start           : "         . date('Y-m-d H:i:s', strtotime($row['dts'])) . "\n";
+            echo "End             : "         . date('Y-m-d H:i:s', strtotime($row['dte'])) . "\n";
             echo "Duration        :        "  . secondsToDHMS($row['duration'])             . "\n";
             echo "End Reason      : "         . $row['endreason']                           . "\n";
             if ($view)
@@ -92,6 +93,14 @@ if ($currentSessionMUID)
                echo "Player Hits     : "      . $row['player_hits']     . "\n";
                echo "Self Hits       : "      . $row['self_hits']       . "\n";
                echo "Purple Coins    : "      . $row['purple_coins']    . "\n";
+               
+
+//               echo "<div style='text-align: right;'>";
+  //             echo "<a class='button currentSession' id='createSessionArchive' >Create Session Archive</a>";
+    //           echo "</div>";
+               
+               
+               
             }
          echo "</div>";
          if ($view > 1)

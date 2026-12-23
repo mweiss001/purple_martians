@@ -64312,7 +64312,6 @@ pscp -pw zaiden c:\pm\lin_import_sessions  m@192.168.1.138:dev/purple_martians/
 
 
 
-
 it will:
 
 recursively find all gm files in the 'session_import' folder and copy them to 'savegame'
@@ -64345,52 +64344,311 @@ when I run it again, I find I forgot to make muid in sessions table the primary 
                muid                      TEXT PRIMARY KEY, \
 fixed
 
-
 recommit this and do it again on o7040
 
+OK it is working
+
+2026-12-22 11:19:01
+what next?
+
+do the backup button to create these things...omg, then I could test copying from pmh to o7040
+
+
+2026-12-22 13:03:47
+
+how do I make a link in a table do something?
+
+as far as I can tell, the only one I have that does something is the download link
+
+
+
+
+<?php
+$rowId = 42;
+$userName = "Alice";
+?>
+
+<table>
+    <tr>
+        <td data-id="<?= htmlspecialchars($rowId) ?>" data-user="<?= htmlspecialchars($userName) ?>">
+            Click me
+        </td>
+    </tr>
+</table>
 
 
 
 
 
+document.querySelector('table').addEventListener('click', function(event) {
+    // Find the closest <td> in case the user clicked an element inside the cell
+    const td = event.target.closest('td');
+    
+    if (td && td.dataset.id) {
+        const id = td.dataset.id;       // "42"
+        const user = td.dataset.user;   // "Alice"
+        
+        console.log(`Clicked ID: ${id}, User: ${user}`);
+    }
+});
+
+
+
+      // setup on click listeners
+      const rows = document.querySelectorAll('.gmTableTable tr');
+      rows.forEach(row => {
+         row.addEventListener('click', function() {
+            const id = this.getAttribute('currentGmMUID');
+            if (id)
+            { 
+               setCurrentGmMUID(id);
+               fetchDataCurrentGm();
+               reloadChart();
+            }
+         });
+      });
 
 
 
 
 
+currentGmMUID="<?= htmlspecialchars($rowId) ?>"
+
+
+data-id="<?= htmlspecialchars($rowId) ?>"
+
+
+data-muid="<?= htmlspecialchars($muid) ?>"
 
 
 
 
 
+document.querySelector('table tbody').addEventListener('click', function(event) {
+    // Find the closest <tr> in case the user clicked inside a <td> or <span>
+    const row = event.target.closest('tr');
+    
+    if (row && row.dataset.userId) {
+        console.log("Clicked User ID:", row.dataset.userId);
+    }
+});
 
 
 
 
+      // setup on click listeners
+      const rows = document.querySelectorAll('.gmTableTable tr');
+      rows.forEach(row => {
+         row.addEventListener('click', function() {
+            
+            const id = tr.dataset.muid;     
+            
+//            const id = this.getAttribute('muid');
+            if (id)
+            { 
+               setCurrentGmMUID(id);
+               fetchDataCurrentGm();
+               reloadChart();
+            }
+         });
+      });
 
 
 
+this is the answer:
+
+php: echo "<tr data-muid=$muid>";
 
 
 
+js
+
+this works:
+      const rows = document.querySelectorAll('.gmTableTable tr');
+      rows.forEach(row => {
+         row.addEventListener('click', function() {
+            
+            const id = row.dataset.muid;     
+            
+//            const id = this.getAttribute('muid');
+            if (id)
+            { 
+               setCurrentGmMUID(id);
+               fetchDataCurrentGm();
+               reloadChart();
+            }
+         });
+      });
 
 
 
+this does not:
+            const id = this.getAttribute('muid');
+            const id = row.getAttribute('muid');
+
+
+this works:
+    document.querySelector('.gmTableTable tbody').addEventListener('click', function(event) {
+    // Find the closest <tr> in case the user clicked inside a <td> or <span>
+    const row = event.target.closest('tr');
+
+    if (row && row.dataset.muid) {
+
+            const id = row.dataset.muid;     
+
+            if (id)
+            { 
+               setCurrentGmMUID(id);
+               fetchDataCurrentGm();
+               reloadChart();
+            }
 
 
 
+    }
+});
+
+final:
+
+      // setup on click listener
+      document.querySelector('.gmTableTable tbody').addEventListener('click', function(event)
+      {
+         // find the closest <tr> in case the user clicked inside a <td> or <span>
+         const row = event.target.closest('tr');
+         if (row && row.dataset.muid)
+         {
+            const id = row.dataset.muid;     
+            if (id)
+            { 
+               setCurrentGmMUID(id);
+               fetchDataCurrentGm();
+               reloadChart();
+            }
+         }
+      });
+
+
+2026-12-23 06:03:03
+
+now I don't even need the column "set current", any click on row will do that
 
 
 
+removing that column pops up a datatable error about column 7
+
+needed to remove from column defs also
+
+why am I showing filename? who cares? kill it too
+
+
+2026-12-23 06:12:52
+much better
+
+
+now make sessions table row click work
+
+original:
+
+
+      // setup on click listeners
+      const rows = document.querySelectorAll('#myTable tr');
+      rows.forEach(row => {
+         row.addEventListener('click', function() {
+            const id = this.getAttribute('currentSessionMUID');
+            if (id)
+            {
+               setCurrentSessionMUID(id);
+               fetchDataCurrentSession();
+               fetchDataGmTable();
+               fetchDataTimeline();
+            }
+         });
+      });
 
 
 
+only the muid column has this:
+                  if ($col == 'muid')
+                  {
+                     echo "<td data-muid=$val>$val</td>";
+                     continue;
+                  }
 
 
+      // setup on click listener
+      document.querySelector('.sessionsTableTable tbody').addEventListener('click', function(event)
+      {
+         // find the closest <td>
+         const td = event.target.closest('td');
+         if (td && td.dataset.muid)
+         {
+            const id = td.dataset.muid;     
+            if (id)
+            { 
+               setCurrentSessionMUID(id);
+               fetchDataCurrentSession();
+               fetchDataGmTable();
+               fetchDataTimeline();
+            }
+         }
+      });
+
+2026-12-23 06:35:43
+
+now clicking on muid will set current session
 
 
+now I want to implement the session backup
+
+the table is kind of busy with 4 different sets of columns
+
+what if I just did it in current session?
+
+add a button there "backup session and all related data"
+
+do it fool!!
+
+I have the button...
 
 
+I could do the archive in js or php, I think php is better.
+
+The button cannot call a php function directly...
+
+I think I will need the button to be listened to in js and call a separate php file to do the work...
+
+This seems convoluted:
+
+- create button in php and embed session muid
+- listen for click in js
+- call another php file to do the work
+
+
+-------------
+am I second guessing myself again?
+is all this too complex?
+can it be made simpler?
+
+this backup I am doing is just date ranges
+sessions have date ranges
+
+if I mark sessions with archive:
+I could run function to make an archive with all marked sessions
+I could run function to remove all that are not marked
+
+after a server reload I could restore from archive
+
+just do it, add column 'archive' to table 'sessions'
+
+   strcpy(sql, "CREATE TABLE IF NOT EXISTS sessions( \
+               muid                      TEXT PRIMARY KEY, \
+               archive                   INT, \
+               dt_start                  DATETIME, \
+               dt_end                    DATETIME, \
+
+now fix what broke by doing that
+
+get all changes from o7040 back into project
 
 
 

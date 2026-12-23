@@ -64,8 +64,9 @@ if ($currentSessionMUID)
       $sql .= "WHERE gm_sessions.gm_muid IS NULL";
    }
 
-   $columnList = array("Start Time", "Duration", "Level", "Players", "Set Current", "Download", "Filename", "muid" );
+//   $columnList = array("Start Time", "Duration", "Level", "Players", "Set Current", "Download", "Filename", "muid" );
    
+   $columnList = array("Start Time", "Duration", "Level", "Players", "Download", "muid" );
    
    $frame = 'divSectionContainer';
    if ($min) $frame = 'divSectionContainerMinimized';
@@ -106,7 +107,7 @@ if ($currentSessionMUID)
                   $filename = $row['filename'];
                   $fullpath = "/downloads/$filename";
 
-                  echo "<tr>";
+                  echo "<tr data-muid=$muid>";
 
                      echo "<td>$dts</td>";
                      echo "<td>$duration</td>";
@@ -120,10 +121,10 @@ if ($currentSessionMUID)
                      showPlayerCell($muid);
                      echo "</td>";
 
-                     echo "<td><a href=\"#\">set current</a></td>";
+//                     echo "<td><a href=\"#\">set current</a></td>";
 
                      echo "<td><a href=\"$fullpath\" download=\"$filename\">download</a></td>";
-                     echo "<td style=\"text-align: left;\">$filename</td>";
+//                     echo "<td style=\"text-align: left;\">$filename</td>";
                      echo "<td>$muid</td>";
 
                   echo "</tr>";

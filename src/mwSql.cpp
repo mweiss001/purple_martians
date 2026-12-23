@@ -48,6 +48,7 @@ void mwSql::create_tables()
 
    strcpy(sql, "CREATE TABLE IF NOT EXISTS sessions( \
                muid                      TEXT PRIMARY KEY, \
+               archive                   INT, \
                dt_start                  DATETIME, \
                dt_end                    DATETIME, \
                duration                  INT, \
@@ -81,7 +82,6 @@ void mwSql::create_tables()
                rx_packets_max_per_frame  INT ); ");
    execute_sql(sql, db_sessions);
 
-
    strcpy(sql, "CREATE TABLE IF NOT EXISTS gm( \
                muid           TEXT PRIMARY KEY, \
                filename       TEXT, \
@@ -100,6 +100,8 @@ void mwSql::create_tables()
                FOREIGN KEY (gm_muid)      REFERENCES       gm(muid) ON DELETE CASCADE     ) WITHOUT ROWID; ");
    execute_sql(sql, db_sessions);
 
+
+
    strcpy(sql, "CREATE TABLE IF NOT EXISTS play_data( \
                id                  INTEGER PRIMARY KEY, \
                level               INT,  \
@@ -112,20 +114,6 @@ void mwSql::create_tables()
                coins_collected     INT ); ");
    execute_sql(sql, db_play_data);
 
-
-/*
-   // strcpy(sql, "CREATE TABLE IF NOT EXISTS logs( \
-   //             id              INTEGER PRIMARY KEY, \
-   //             msg_type        INT, \
-   //             sub_type        INT, \
-   //             created         TEXT, \
-   //             agt             REAL, \
-   //             frame_num       INT, \
-   //             player          INT, \
-   //             client          INT, \
-   //             message         TEXT ); ");
-   // execute_sql(sql, db_sessions);
-*/
 
 
    strcpy(sql, "CREATE TABLE IF NOT EXISTS status( \
@@ -140,7 +128,6 @@ void mwSql::create_tables()
                moves         INT, \
                enemies       INT ); ");
    execute_sql(sql, db_server_status);
-
 
    strcpy(sql, "CREATE TABLE IF NOT EXISTS control( \
                id          INTEGER PRIMARY KEY, \

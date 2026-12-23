@@ -100,8 +100,8 @@ if (!$min)
          echo "Filename : "            . $row['filename']         . "\n";
          echo "Level    : "            . $row['level'] . " - "    . $levelName[$row['level']]  . "\n";
          echo "Moves    : "            . $row['num_entries']      . "\n";
-         echo "Start    : "            . date('Y-m-d h:i:s', strtotime($row['dts'])) . "\n";
-         echo "End      : "            . date('Y-m-d h:i:s', strtotime($row['dte'])) . "\n";
+         echo "Start    : "            . date('Y-m-d H:i:s', strtotime($row['dts'])) . "\n";
+         echo "End      : "            . date('Y-m-d H:i:s', strtotime($row['dte'])) . "\n";
          echo "Duration :            " . secondsToHMS($row['duration']) . "\n";
       echo '</div>';
 

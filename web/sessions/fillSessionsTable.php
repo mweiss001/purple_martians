@@ -116,6 +116,13 @@ if (!$min)
                      echo '<td>' . secondsToDHMS($val) . '</td>';
                      continue;
                   }
+
+                  if ($col == 'muid')
+                  {
+                     echo "<td data-muid=$val>$val</td>";
+                     continue;
+                  }
+
                   echo "<td>$val</td>";
                }
                echo '</tr>';

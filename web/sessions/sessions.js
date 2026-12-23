@@ -1283,19 +1283,23 @@ async function fetchDataSessionsTable()
       var html = await response.text();
       document.getElementById("sessionsTableSectionContainer").innerHTML = html;
 
-      // setup on click listeners
-      const rows = document.querySelectorAll('#myTable tr');
-      rows.forEach(row => {
-         row.addEventListener('click', function() {
-            const id = this.getAttribute('currentSessionMUID');
+
+      // setup on click listener
+      document.querySelector('.sessionsTableTable tbody').addEventListener('click', function(event)
+      {
+         // find the closest <td>
+         const td = event.target.closest('td');
+         if (td && td.dataset.muid)
+         {
+            const id = td.dataset.muid;     
             if (id)
-            {
+            { 
                setCurrentSessionMUID(id);
                fetchDataCurrentSession();
                fetchDataGmTable();
                fetchDataTimeline();
             }
-         });
+         }
       });
 
       if (useDatatables)
@@ -1337,19 +1341,23 @@ async function fetchDataGmTable()
       var html = await response.text();
       document.getElementById("gmTableSectionContainer").innerHTML = html;
 
-      // setup on click listeners
-      const rows = document.querySelectorAll('.gmTableTable tr');
-      rows.forEach(row => {
-         row.addEventListener('click', function() {
-            const id = this.getAttribute('currentGmMUID');
+      // setup on click listener
+      document.querySelector('.gmTableTable tbody').addEventListener('click', function(event)
+      {
+         // find the closest <tr> in case the user clicked inside a <td> or <span>
+         const row = event.target.closest('tr');
+         if (row && row.dataset.muid)
+         {
+            const id = row.dataset.muid;     
             if (id)
             { 
                setCurrentGmMUID(id);
                fetchDataCurrentGm();
                reloadChart();
             }
-         });
+         }
       });
+
 
       if (useDatatables)
       {
