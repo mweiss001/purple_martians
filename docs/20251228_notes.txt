@@ -63587,7 +63587,6 @@ and in a format that I could simply restore to the server database when reloadin
 
 right now, I will manually remove all other rows
 
-
 SELECT dt_start, muid FROM sessions WHERE muid='VLDSMRBDHTHJAVTV' OR muid='SVOVXMEKXWCIITGI' OR muid='QFIIEPVIXMGWFJIU';
 
 
@@ -64897,10 +64896,462 @@ sudo cp -r /var/www/html/* ~/tmp
 From the a windows machine, copy from tmp location to project:
 pscp -r -pw zaiden m@192.168.1.138:tmp/* c:\pm\web 
 
+mkdir session_import
+pscp -r -pw zaiden C:\Users\m\Desktop\session_import_20261213_zaiden_and_michael m@192.168.1.138:dev/purple_martians/session_import
+lin_import_sessions on server
+make the database write 
 
 
 
 
+
+
+I already have this to get everything:
+
+lin_get_session_data
+
+fd=sessions_backup_"$(hostname)"_"$(date +%Y%m%d_%H%M%S)"
+
+mkdir "$fd"
+cp data/sessions.db "$fd/"
+cp data/play_data.db "$fd/"
+cp data/level_data.pm "$fd/"
+
+mkdir "$fd"/savegame
+cp savegame/*.gm "$fd/savegame/"
+
+tar -zcvf ./"$fd".tar.gz ./"$fd"/*
+
+rm -r "$fd"
+
+what I want is to get only what is marked as archive...
+
+I could delete all that are not marked as archive, then get everything
+
+- delete all from sessions that do not have archive set
+- delete all from links that do not have valid session_muid
+- delete all from gm that do not have valid link
+- delete all gm files that do not have valid gm entries
+
+
+-----------------------
+
+I want a temp area to copy gm's to
+and a temp db??
+maybe just temp tables in the main one?
+
+I could easily just copy session.db
+
+
+step 1 - copy sessions.db and all save gm files
+think....
+
+
+1 - make tmp folder
+2 - copy session.db there
+3 - open that copy and modify
+4 - copy needed gm files
+
+do this in bash...
+
+lin_sb2:
+
+fd=sessions_backup_"$(hostname)"_"$(date +%Y%m%d_%H%M%S)"
+mkdir "$fd"
+cp data/sessions.db "$fd/"
+
+//open db and run some stuff
+
+DB_FILE="$fd/sessions.db"
+
+echo $DB_FILE;
+
+sqlite3 "$DB_FILE" <<EOF
+
+PRAGMA foreign_keys = ON;
+
+DELETE FROM sessions WHERE archive = 0;
+
+EOF
+
+
+sqlite3 dev/purple_martians/data/sessions.db
+.mode column
+
+SELECT muid, archive FROM sessions;
+SELECT muid, filename FROM gm;
+SELECT * FROM gm_sessions;
+
+sqlite> SELECT muid, archive FROM sessions;
+SELECT muid, filename FROM gm;
+SELECT * FROM gm_sessions;
+muid              archive
+----------------  -------
+VLDSMRBDHTHJAVTV  1
+SVOVXMEKXWCIITGI  1
+QFIIEPVIXMGWFJIU  1
+muid              filename
+----------------  ----------------------------------------------
+CGSTZMYHOFTGZXOC  20261213-152254-[06]-autosave on level done.gm
+CKVFQCHBFACQBFXE  20261213-152718-[10]-autosave on level done.gm
+QXNWOLUADHBALLFL  20261213-154216-[17]-autosave on level done.gm
+WLSJSCTCVPMVCOYV  20261213-155158-[12]-autosave on level done.gm
+session_muid      gm_muid
+----------------  ----------------
+QFIIEPVIXMGWFJIU  WLSJSCTCVPMVCOYV
+SVOVXMEKXWCIITGI  CGSTZMYHOFTGZXOC
+SVOVXMEKXWCIITGI  CKVFQCHBFACQBFXE
+SVOVXMEKXWCIITGI  QXNWOLUADHBALLFL
+VLDSMRBDHTHJAVTV  CGSTZMYHOFTGZXOC
+VLDSMRBDHTHJAVTV  CKVFQCHBFACQBFXE
+VLDSMRBDHTHJAVTV  QXNWOLUADHBALLFL
+VLDSMRBDHTHJAVTV  WLSJSCTCVPMVCOYV
+
+
+
+sqlite3 ~/dev/purple_martians/ssb/sessions.db
+.mode column;
+
+SELECT muid, archive FROM sessions;
+SELECT muid, filename FROM gm;
+SELECT * FROM gm_sessions;
+
+turned off archive for SVOVXMEKXWCIITGI
+
+VLDSMRBDHTHJAVTV|1
+QFIIEPVIXMGWFJIU|1
+CGSTZMYHOFTGZXOC|20261213-152254-[06]-autosave on level done.gm
+CKVFQCHBFACQBFXE|20261213-152718-[10]-autosave on level done.gm
+QXNWOLUADHBALLFL|20261213-154216-[17]-autosave on level done.gm
+WLSJSCTCVPMVCOYV|20261213-155158-[12]-autosave on level done.gm
+QFIIEPVIXMGWFJIU|WLSJSCTCVPMVCOYV
+VLDSMRBDHTHJAVTV|CGSTZMYHOFTGZXOC
+VLDSMRBDHTHJAVTV|CKVFQCHBFACQBFXE
+VLDSMRBDHTHJAVTV|QXNWOLUADHBALLFL
+VLDSMRBDHTHJAVTV|WLSJSCTCVPMVCOYV
+
+the links are gone also!!!
+
+what if I get rid of VLD
+
+SVOVXMEKXWCIITGI|1
+QFIIEPVIXMGWFJIU|1
+CGSTZMYHOFTGZXOC|20261213-152254-[06]-autosave on level done.gm
+CKVFQCHBFACQBFXE|20261213-152718-[10]-autosave on level done.gm
+QXNWOLUADHBALLFL|20261213-154216-[17]-autosave on level done.gm
+WLSJSCTCVPMVCOYV|20261213-155158-[12]-autosave on level done.gm
+QFIIEPVIXMGWFJIU|WLSJSCTCVPMVCOYV
+SVOVXMEKXWCIITGI|CGSTZMYHOFTGZXOC
+SVOVXMEKXWCIITGI|CKVFQCHBFACQBFXE
+SVOVXMEKXWCIITGI|QXNWOLUADHBALLFL
+sqlite>
+
+what if I get rid of VLD and SVO
+
+QFIIEPVIXMGWFJIU|1
+CGSTZMYHOFTGZXOC|20261213-152254-[06]-autosave on level done.gm
+CKVFQCHBFACQBFXE|20261213-152718-[10]-autosave on level done.gm
+QXNWOLUADHBALLFL|20261213-154216-[17]-autosave on level done.gm
+WLSJSCTCVPMVCOYV|20261213-155158-[12]-autosave on level done.gm
+QFIIEPVIXMGWFJIU|WLSJSCTCVPMVCOYV
+sqlite>
+
+looks like I will still manually need to get rid of gm that do not have a valid link
+
+
+DELETE FROM gm_sessions
+WHERE NOT EXISTS (
+    SELECT 1 FROM sessions WHERE sessions.muid = gm_sessions.session_muid
+)
+OR NOT EXISTS (
+    SELECT 1 FROM gm WHERE gm.muid = gm_sessions.gm_muid
+);
+
+
+
+DELETE FROM gm WHERE NOT EXISTS ( SELECT 1 FROM gm_sessions WHERE gm.muid = gm_sessions.gm_muid );
+
+
+
+sqlite3 ~/dev/purple_martians/ssb/sessions.db
+.mode column;
+
+SELECT muid, archive FROM sessions;
+SELECT muid, filename FROM gm;
+SELECT * FROM gm_sessions;
+
+
+QFIIEPVIXMGWFJIU|1
+WLSJSCTCVPMVCOYV|20261213-155158-[12]-autosave on level done.gm
+QFIIEPVIXMGWFJIU|WLSJSCTCVPMVCOYV
+
+OMG I think that's it!!!
+
+now all I need to do it iterate the gm table and copy the files
+
+#fd=sessions_backup_"$(hostname)"_"$(date +%Y%m%d_%H%M%S)"
+
+fd=ssb
+
+rm -rf "$fd"
+
+mkdir "$fd"
+cp data/sessions.db "$fd/"
+
+#open db and run some stuff
+
+DB_FILE="$fd/sessions.db"
+
+sqlite3 "$DB_FILE" <<EOF
+
+PRAGMA foreign_keys = ON;
+
+DELETE FROM sessions WHERE archive = 0;
+
+DELETE FROM gm WHERE NOT EXISTS ( SELECT 1 FROM gm_sessions WHERE gm.muid = gm_sessions.gm_muid );
+
+EOF
+
+
+sqlite3 "$DB_FILE" "SELECT filename FROM gm;" | while IFS= read -r filepath; do
+    if [[ -f "savegame/$filepath" ]]; then
+        cp -v "savegame/$filepath" "$fd/"
+    else
+        echo "Warning: File not found -> $filepath" >&2
+    fi
+done
+
+
+2026-12-23 12:44:17
+this is working great!!!
+
+now how to convert db to inserts
+
+sqlite3 your_database.db << 'EOF' > output.sql
+.mode insert table_one
+SELECT * FROM table_one;
+
+.mode insert table_two
+SELECT * FROM table_two;
+
+.mode insert table_three
+SELECT * FROM table_three;
+EOF
+
+
+
+
+
+
+  GNU nano 7.2                                                                               lin_sb2 *
+# make dir to hold backup
+# -----------------------
+
+#fd=sessions_backup_"$(hostname)"_"$(date +%Y%m%d_%H%M%S)"
+fd=ssb
+
+
+# remove and recreate to ensure it is empty
+rm -rf "$fd"
+mkdir "$fd"
+
+
+# copy sessions database to new folder
+cp data/sessions.db "$fd/"
+
+# copy of db
+DB_FILE="$fd/sessions.db"
+
+
+
+# remove all sessions not marked archive and references to them in other tables
+# -----------------------------------------------------------------------------
+
+# open db
+sqlite3 "$DB_FILE" <<EOF
+
+# enable foreign keys so cascading deletes work properly
+PRAGMA foreign_keys = ON;
+
+# delete all rows in table 'sessions' not marked as archive
+# (this will also automatrically delete rows in table 'gm_sessions' referring to the deleted sessions)
+DELETE FROM sessions WHERE archive = 0;
+
+# delete all rows in table 'gm' that are no longer referenced in have a link in gm_sessions
+DELETE FROM gm WHERE NOT EXISTS ( SELECT 1 FROM gm_sessions WHERE gm.muid = gm_sessions.gm_muid );
+
+EOF
+
+
+# now the database copy only contains sessions marked archive
+# -----------------------------------------------------------
+
+
+# make a file containing INSERT statements that can recreate the database
+# -----------------------------------------------------------------------
+sqlite3 "$DB_FILE" << 'EOF' > "$fd/insert.sql"
+.mode insert sessions
+SELECT * FROM sessions;
+.mode insert gm
+SELECT * FROM gm;
+.mode insert gm_sessions
+SELECT * FROM gm_sessions;
+EOF
+
+
+# copy gm files
+# -------------
+sqlite3 "$DB_FILE" "SELECT filename FROM gm;" | while IFS= read -r filepath; do
+    if [[ -f "savegame/$filepath" ]]; then
+        cp -v "savegame/$filepath" "$fd/"
+    else
+        echo "Warning: File not found -> $filepath" >&2
+    fi
+done
+
+
+
+# delete the modified copy of the db
+rm "$DB_FILE"
+
+
+# make a tar.gz of the folder
+tar -zcvf ./"$fd".tar.gz ./"$fd"/*
+
+# remove the folder
+#rm -rf "$fd"
+
+
+
+2026-12-23 16:30:45
+
+I am thinking of making 2 scripts:
+
+one to get everything (entire data folder and all gm)
+one to get only sessions marked archive
+
+the one I just made is called 'lin_export_session_data'
+
+The other one that gets eveything is called 'lin_get_session_data'
+
+here is what I propose to rename them:
+lin_get_all_session_data
+lin_export_session_data
+
+
+
+2026-12-24 04:46:43
+
+kaileb played with me on pmh
+
+get that session backed up
+
+get it to win machine
+
+win_copy_to_pmh.bat lin_get_session_data purplemartians.org
+
+do it manually...
+
+ULKCAGSGWOPXQJYW player 2 michael purple
+IQRDBZMXYHAVQYWA kaileb red
+
+AGFWKRWLFHDHRJCX 64 escape rocket
+AXWMIULANOSMQSNQ 96 bomb toss 2
+ZXPNABLVTGBGDIBK 21 long one
+TTQKYJPEFNTBCAXQ 106 bomb trainer
+
+sqlite3.exe C:\Users\m\Desktop\sessions_backup_pmh_20261224_045052\sessions.db
+
+INSERT INTO "sessions" VALUES('IQRDBZMXYHAVQYWA',1,'2026-12-23T23:25:31','2026-12-24T10:43:00',40649,'96.45.1.53',62801,'D5414','client_quit',8522,1,'kaileb',10,4,18,15,1903,189,198,1,10,471993021,11611,13869,162783046,4004,734,1678978,41,10,1579019,38,9);
+INSERT INTO "sessions" VALUES('ULKCAGSGWOPXQJYW',1,'2026-12-23T23:25:36','2026-12-23T23:55:32',1796,'96.45.1.53',54216,'m36','client_quit',5982,2,'Player 2',8,4,0,22,1029,142,115,2,7,45948615,25583,12538,8176926,4552,276,74129,41,9,81387,45,4);
+
+INSERT INTO gm VALUES('AGFWKRWLFHDHRJCX','20261223-173601-[64]-autosave on level done.gm','2026-12-23T23:25:45','2026-12-23T23:35:44',599,64,5360);
+INSERT INTO gm VALUES('AXWMIULANOSMQSNQ','20261223-174317-[96]-autosave on level done.gm','2026-12-23T23:36:17','2026-12-23T23:43:16',419,96,2041);
+INSERT INTO gm VALUES('TTQKYJPEFNTBCAXQ','20261223-175511-[106]-autosave on level done.gm','2026-12-23T23:51:41','2026-12-23T23:55:09',208,106,1738);
+INSERT INTO gm VALUES('ZXPNABLVTGBGDIBK','20261223-175114-[21]-autosave on level done.gm','2026-12-23T23:43:52','2026-12-23T23:51:12',440,21,4751);
+
+INSERT INTO gm_sessions VALUES('IQRDBZMXYHAVQYWA','AGFWKRWLFHDHRJCX');
+INSERT INTO gm_sessions VALUES('IQRDBZMXYHAVQYWA','AXWMIULANOSMQSNQ');
+INSERT INTO gm_sessions VALUES('IQRDBZMXYHAVQYWA','ZXPNABLVTGBGDIBK');
+INSERT INTO gm_sessions VALUES('IQRDBZMXYHAVQYWA','TTQKYJPEFNTBCAXQ');
+INSERT INTO gm_sessions VALUES('ULKCAGSGWOPXQJYW','AGFWKRWLFHDHRJCX');
+INSERT INTO gm_sessions VALUES('ULKCAGSGWOPXQJYW','AXWMIULANOSMQSNQ');
+INSERT INTO gm_sessions VALUES('ULKCAGSGWOPXQJYW','ZXPNABLVTGBGDIBK');
+INSERT INTO gm_sessions VALUES('ULKCAGSGWOPXQJYW','TTQKYJPEFNTBCAXQ');
+
+
+
+I have it in a folder:
+
+session_import_20261223_kaileb_and_michael
+copy it to o7040 and test
+
+pscp -r -pw zaiden C:\Users\m\Desktop\session_import_20261223_kaileb_and_michael m@192.168.1.138:dev/purple_martians/session_import
+
+it works
+
+next, modify the end time of kaileb's session
+
+INSERT INTO "sessions" VALUES('IQRDBZMXYHAVQYWA',1,'2026-12-23T23:25:31','2026-12-24T10:43:00',40649,'96.45.1.53',62801,'D5414','client_quit',8522,1,'kaileb',10,4,18,15,1903,189,198,1,10,471993021,11611,13869,162783046,4004,734,1678978,41,10,1579019,38,9);
+INSERT INTO "sessions" VALUES('ULKCAGSGWOPXQJYW',1,'2026-12-23T23:25:36','2026-12-23T23:55:32',1796,'96.45.1.53',54216,'m36','client_quit',5982,2,'Player 2',8,4,0,22,1029,142,115,2,7,45948615,25583,12538,8176926,4552,276,74129,41,9,81387,45,4);
+
+i will need to modify both end time and duration
+
+
+michael
+
+2026-12-23T23:55:32
+2026-12-23T23:25:36
+-------------------
+1796
+
+
+kaileb
+2026-12-24T10:43:00
+2026-12-23T23:25:31
+-------------------
+40649
+
+SELECT 2026-12-24T10:43:00 - 2026-12-23T23:25:31
+
+
+-- Total difference in seconds (40649)
+SELECT unixepoch('2026-12-24T10:43:00') - unixepoch('2026-12-23T23:25:31');
+
+-- Formatted as HH:MM:SS (11:17:29) — works for differences under 24 hours
+SELECT time(unixepoch('2026-12-24T10:43:00') - unixepoch('2026-12-23T23:25:31'), 'unixepoch');
+
+new for kaileb:
+
+SELECT unixepoch('2026-12-23T23:55:35') - unixepoch('2026-12-23T23:25:31');
+
+kaileb
+2026-12-23T23:55:35
+2026-12-23T23:25:31
+-------------------
+1804
+
+
+I have fixed the names and times for the kaileb session
+
+Now make these tools easier to use
+
+after deploying a new server from git some things need to be manually done
+- create the session_import folder 
+- make the database writeable
+
+
+task: rename 'lin_get_session_data' to lin_get_all_session_data
+also in win scp file
+test...
+
+
+
+doc what they do
+
+lin_get_all_session_data
+lin_export_session_data
+lin_import_session_data
 
 
 

@@ -51,19 +51,16 @@ CALL :SUB_lin_build_all
 )
 
 
-IF [%1]==[lin_get_session_data] (
+IF [%1]==[lin_get_all_session_data] (
 set used=1
 echo.
 echo Linux Get Session Data
 echo.
 
-CALL :SUB_lin_get_session_data 
+CALL :SUB_lin_get_all_session_data 
 
 
 )
-
-
-
 
 
 
@@ -195,8 +192,8 @@ EXIT /B
 
 
 
-:SUB_lin_get_session_data
-set cmd3=ssh %srv% "cd ~/dev/purple_martians; ./lin_get_session_data"
+:SUB_lin_get_all_session_data
+set cmd3=ssh %srv% "cd ~/dev/purple_martians; ./lin_get_all_session_data"
 echo %cmd3%
 %cmd3%
 

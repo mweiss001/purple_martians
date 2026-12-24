@@ -286,7 +286,6 @@ void mwConfig::save_config(int type)
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_SWITCH])
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_DOOR])
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_LOCKED_EXIT])
-   asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_SPRING])
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_BOMB])
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_ROCKET])
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_COIN])
@@ -295,10 +294,6 @@ void mwConfig::save_config(int type)
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY])
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_KILLED_ENEMY])
    asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_SHOT_ENEMY])
-
-   asci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_SHOOTS])
-
-
 
    asci(SETTINGS, mSettings.current_page)
    asci(SETTINGS, mSettings.show_advanced)
@@ -557,7 +552,6 @@ void mwConfig::load_config(int type)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_SWITCH], 1)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_DOOR], 1)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_LOCKED_EXIT], 1)
-   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_SPRING], 1)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_BOMB], 1)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_ROCKET], 1)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_COIN], 1)
@@ -566,10 +560,6 @@ void mwConfig::load_config(int type)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_HURT_BY_ENEMY], 1)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_KILLED_ENEMY], 1)
    agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_SHOT_ENEMY], 1)
-
-   agci(BMSG, mBottomMessage.filter_event[PM_GAME_EVENT_PLAYER_SHOOTS], 1)
-
-
 
    agci(OVERLAY, mSettings.number_of_debug_overlay_modes, 2)
    agci(OVERLAY, mSettings.overlay_grid[0][0], 0)

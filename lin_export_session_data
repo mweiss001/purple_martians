@@ -1,0 +1,76 @@
+# make dir to hold backup
+# -----------------------
+
+fd=sessions_backup_"$(hostname)"_"$(date +%Y%m%d_%H%M%S)"
+//fd=ssb
+
+
+# remove and recreate to ensure it is empty
+rm -rf "$fd"
+mkdir "$fd"
+
+
+# copy sessions database to new folder
+cp data/sessions.db "$fd/"
+
+# copy of db
+DB_FILE="$fd/sessions.db"
+
+
+
+# remove all sessions not marked archive and references to them in other tables
+# -----------------------------------------------------------------------------
+
+# open db
+sqlite3 "$DB_FILE" <<EOF
+
+# enable foreign keys so cascading deletes work properly
+PRAGMA foreign_keys = ON;
+
+# delete all rows in table 'sessions' not marked as archive
+# (this will also automatrically delete rows in table 'gm_sessions' referring to the deleted sessions)
+DELETE FROM sessions WHERE archive = 0;
+
+# delete all rows in table 'gm' that are no longer referenced in have a link in gm_sessions
+DELETE FROM gm WHERE NOT EXISTS ( SELECT 1 FROM gm_sessions WHERE gm.muid = gm_sessions.gm_muid );
+
+EOF
+
+
+# now the database copy only contains sessions marked archive
+# -----------------------------------------------------------
+
+
+# make a file containing INSERT statements that can recreate the database
+# -----------------------------------------------------------------------
+sqlite3 "$DB_FILE" << 'EOF' > "$fd/insert.sql"
+.mode insert sessions
+SELECT * FROM sessions;
+.mode insert gm
+SELECT * FROM gm;
+.mode insert gm_sessions
+SELECT * FROM gm_sessions;
+EOF
+
+
+# copy gm files
+# -------------
+sqlite3 "$DB_FILE" "SELECT filename FROM gm;" | while IFS= read -r filepath; do
+    if [[ -f "savegame/$filepath" ]]; then
+        cp -v "savegame/$filepath" "$fd/"
+    else
+        echo "Warning: File not found -> $filepath" >&2
+    fi
+done
+
+
+# delete the modified copy of the db
+rm "$DB_FILE"
+
+# make a tar.gz of the folder
+tar -zcvf ./"$fd".tar.gz ./"$fd"/*
+
+# remove the folder
+rm -rf "$fd"
+
+

@@ -9,6 +9,13 @@ BUGS!!
 
 
 
+ no bmsg handler for event:24
+ no bmsg handler for event:24
+ no bmsg handler for event:24
+ no bmsg handler for event:24
+ no bmsg handler for event:24
+
+
 
 
 
