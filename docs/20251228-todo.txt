@@ -7,7 +7,6 @@ BUGS!!
 ------------------------------------------------------------------------------
 
 
-make it so that clicking on timeline does not change its current view
 
 
 
@@ -20,10 +19,13 @@ make it so that clicking on timeline does not change its current view
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
+make it so that clicking on timeline does not change its current view
+
 remove 'D' shortcut from main menu (or make it harder to accidentally use)
+do something with debug shortcut keys
+disable or make them configurable
 
 
-make a way to thin sessions
 
 
 
@@ -33,6 +35,7 @@ documentation
 help screens
 code descriptions
 videos
+
 
 
 I want the logo docs to be much better
@@ -69,12 +72,9 @@ headless server
 ---------------------------------------------
 
 
-
-
-
+---------------------------------------------
 help screens
-----------------
-
+---------------------------------------------
 
 level editor main menu
 
@@ -104,16 +104,45 @@ enemies?
 all enemies now have common invisible, invincible, skip count....
 
 
-
 Events
 make sure all are listed
 also mention about multiple receivers of same event OK, but not multiple senders!!
 
-
-
 remove log file viewer...
 does it even work??
 holy shit it kinda does...leave it...
+
+
+
+-------------------------------------------
+code documentation
+-------------------------------------------
+update sections:
+game moves: to include new player name game move
+level done: many changes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -240,16 +269,6 @@ add to settings:
 - show level numbers in stats..done
 - debug keyboard shortcuts (documented in docs/HOWTO/Keyboard Shortcuts.txt)
 
-
-
-
-
--------------------------------------------
-code documentation
--------------------------------------------
-update sections:
-game moves: to include new player name game move
-level done: many changes
 
 
 

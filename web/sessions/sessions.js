@@ -1043,7 +1043,7 @@ function reloadChart()
    },
    false );
 
-   setViewRange();
+   //setViewRange();
 }
 
 

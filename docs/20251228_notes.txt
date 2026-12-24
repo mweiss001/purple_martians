@@ -65403,11 +65403,6 @@ unlock all areas
 rebuild level icons and web icons
 reset all level data...
 
-
-
-
-
-
 commit
 
 lin version
@@ -65417,18 +65412,162 @@ win_copy_to_pmh.bat   lin_build_and_release   192.168.1.142
 
 win version
 
+https://github.com/mweiss001/purple_martians
+
+
 reclone server from git...
 
 restore sessions on server
-pscp -pw zaiden c:\temp\*.gm  m@purplemartians.org:dev/purple_martians/savegame/
 
-cd data
-sqlite sessions.db
+pscp -r -pw zaiden C:\Users\m\Desktop\sessions_backup_o7040_20261224_071534 m@purplemartians.org:dev/purple_martians/session_import
 
-INSERT INTO sessions VALUES('VLDSMRBDHTHJAVTV','2026-12-13T21:18:31','2026-12-13T21:53:35',2104,'96.45.1.53',49806,'D5414','unknown',8847,1,'Zaiden',10,4,7,12,1790,209,46,4,6,66778949,31739,12023,8980748,4268,842,92236,43,10,90458,42,11);
+all good
+
+now copy these session backups somewhere...done
+
+2026-12-24 08:57:18
+
+The next thing I want to do is:
+
+make it so that clicking on timeline does not change its current view
+
+setup to do this on o7040
+
+reclone and restore sessions
+
+pscp -r -pw zaiden C:\Users\m\Desktop\sessions_backup_o7040_20261224_071534 m@192.168.1.138:dev/purple_martians/session_import
 
 
 
+notes 
+data range and view range
+
+
+data range
+full - everything
+the actual range is set to the min and max found sessions within the date range
+
+view range
+
+set to hour, then move the slider with the arrow pointer
+this works well
+then you can click on session or gm in timeline and nothing changes
+
+
+what does not work is when the slider bar is resized with the mouse
+then when you click on an item the view dramatically changes
+
+differently than when changing zoom with mouse wheel
+I just re discovered that you can drag the view...
+
+what does clicking on a session or gm do in terms of the view
+
+
+
+
+
+1020
+function reloadChart()
+{
+//   console.log("reloadChart()");
+   var range = getDataRange();
+   if (data.length == 0)
+   {
+      console.log("No data");
+      categoryArray.length = 0;
+   }
+   else
+   {
+      // modify the array, add key-value 'name' and name from value 4
+      data = data.map(obj => { return { name: obj.value[4], ...obj  }; });
+      setCategories();
+      setChartCurrentSelection();
+   }
+
+   myChart.setOption(
+   {
+      yAxis: { data: categoryArray },
+      xAxis: { min: range[0], max: range[1] },
+      series: [ { data: data } ]
+   },
+   false );
+   setViewRange();
+}
+
+
+
+750
+// iterate data and find range
+// returns range array [0]-min [1]-max
+function getDataRange()
+{
+   var min = 0;
+   var max = 0;
+
+   if (data.length)
+   {
+      // initial values are the first in the array
+      var min = data[0].value[0];
+      var max = data[0].value[1];
+     
+      // iterate the rest of the array
+      for (let i = 1; i < data.length; i++)
+      {
+         if (data[i].value[0] < min) min = data[i].value[0];
+         if (data[i].value[1] > max) max = data[i].value[1];
+      }
+   }
+   document.getElementById("dataRangeStart" ).innerHTML = "Start: "   + getDateString(min);
+   document.getElementById("dataRangeEnd"   ).innerHTML = "End: "     + getDateString(max);
+   document.getElementById("dataDuration"   ).innerHTML = "Duration:" + getDuration(min, max);
+   document.getElementById("dataItemCount"  ).innerHTML = "Items: "   + String(data.length);
+   return [min, max];
+}
+
+
+
+
+ 
+
+
+
+
+
+
+what I did to make it better:
+
+don't call setViewRange(); at the end of reloadChart()
+
+
+1020
+function reloadChart()
+{
+//   console.log("reloadChart()");
+   var range = getDataRange();
+   if (data.length == 0)
+   {
+      console.log("No data");
+      categoryArray.length = 0;
+   }
+   else
+   {
+      // modify the array, add key-value 'name' and name from value 4
+      data = data.map(obj => { return { name: obj.value[4], ...obj  }; });
+      setCategories();
+      setChartCurrentSelection();
+   }
+
+   myChart.setOption(
+   {
+      yAxis: { data: categoryArray },
+      xAxis: { min: range[0], max: range[1] },
+      series: [ { data: data } ]
+   },
+   false );
+   // setViewRange();
+}
+
+I like that a whole lot better!!!
 
 
 

@@ -123,10 +123,11 @@ sudo systemctl restart pm
 end of install instructions    -------     extra notes below
 ---------------------------------------------------------------------------------------------------------------
 
+
+
 ----------------------------------------------------------------
 erase all on remote server, reclone from git and compile
 ----------------------------------------------------------------
-
 sudo rm -r /var/www/html/*
 
 cd ~
@@ -153,7 +154,15 @@ cd ~/dev/purple_martians
 
 sudo cp -r ~/dev/purple_martians/web/* /var/www/html
 
+mkdir session_import
+mkdir data
+touch data/sessions.db
+
 sudo systemctl start pm
+
+sudo ./op
+
+
 
 
 
@@ -239,7 +248,6 @@ manually work on the server database
 ----------------------------------------------------------------
 sqlite3 /home/m/purple_martians/data/database.db
 
-
 .mode column
 SELECT * FROM gm;
 SELECT * FROM gm_sessions;
@@ -287,43 +295,6 @@ restore:
 cp -r ~/dev/purple_martians/web/* /var/www/html
 
 
-
-----------------------------------------------------------------
-erase all on remote server, reclone from git and compile
-----------------------------------------------------------------
-sudo rm -r /var/www/html/*
-
-cd ~
-sudo rm -r tmp
-mkdir tmp
-
-sudo systemctl stop pm
-cd ~/dev
-rm -r purple_martians
-
-git clone --depth=1 https://github.com/mweiss001/purple_martians
-cd purple_martians
-
-chmod 777 ./op
-sudo ./op
-
-cd libnet
-make clean
-make lib
-sudo make install
-
-cd ~/dev/purple_martians
-./lin_build_all
-
-sudo cp -r ~/dev/purple_martians/web/* /var/www/html
-
-mkdir session_import
-mkdir data
-touch data/sessions.db
-
-sudo systemctl start pm
-
-sudo ./op
 
 
 
