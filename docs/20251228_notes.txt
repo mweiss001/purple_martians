@@ -65340,11 +65340,33 @@ after deploying a new server from git some things need to be manually done
 - create the session_import folder 
 - make the database writeable
 
+the data folder is not in git, it is created when pm creates it
+could I do that in my install setup?
+also make a dummy sessions.db just so that it is writable?
+test it and see
+
+added this:
+
+mkdir session_import
+mkdir data
+touch data/sessions.db
+
+sudo systemctl start pm
+
+sudo ./op
+
+seems to work
+
 
 task: rename 'lin_get_session_data' to lin_get_all_session_data
 also in win scp file
 test...
 
+
+pscp -r -pw zaiden C:\Users\m\Desktop\session_import_20261213_zaiden_and_michael m@192.168.1.138:dev/purple_martians/session_import
+pscp -r -pw zaiden C:\Users\m\Desktop\session_import_20261223_kaileb_and_michael m@192.168.1.138:dev/purple_martians/session_import
+
+lin_import_session_data
 
 
 doc what they do
@@ -65353,131 +65375,57 @@ lin_get_all_session_data
 lin_export_session_data
 lin_import_session_data
 
+2026-12-24 07:45:11 done
 
+I think I want to deploy this to the main server
 
+do I have any web changes? no...I have been recloning a lot, any of those would have wiped out any changes....
 
+bump version:
 
+8.0.261224.rc6
 
+pm.h
+help files
+lin_make_release
+win_make_release
 
+compile
 
+remove all logs and savegame
 
+test all demos
 
+set all settings to defaults
+reset all level data...
 
+unlock all areas
+rebuild level icons and web icons
+reset all level data...
 
 
 
 
 
 
+commit
 
+lin version
 
+win_copy_to_pmh.bat   git_reclone             192.168.1.142
+win_copy_to_pmh.bat   lin_build_and_release   192.168.1.142
 
+win version
 
+reclone server from git...
 
+restore sessions on server
+pscp -pw zaiden c:\temp\*.gm  m@purplemartians.org:dev/purple_martians/savegame/
 
+cd data
+sqlite sessions.db
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+INSERT INTO sessions VALUES('VLDSMRBDHTHJAVTV','2026-12-13T21:18:31','2026-12-13T21:53:35',2104,'96.45.1.53',49806,'D5414','unknown',8847,1,'Zaiden',10,4,7,12,1790,209,46,4,6,66778949,31739,12023,8980748,4268,842,92236,43,10,90458,42,11);
 
 
 

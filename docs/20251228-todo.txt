@@ -7,23 +7,7 @@ BUGS!!
 ------------------------------------------------------------------------------
 
 
-
-
- no bmsg handler for event:24
- no bmsg handler for event:24
- no bmsg handler for event:24
- no bmsg handler for event:24
- no bmsg handler for event:24
-
-
-
-
-
-also make it so that clicking on timeline does not change its current view
-
-
-
-
+make it so that clicking on timeline does not change its current view
 
 
 

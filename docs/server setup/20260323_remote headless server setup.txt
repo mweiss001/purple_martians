@@ -317,7 +317,14 @@ cd ~/dev/purple_martians
 
 sudo cp -r ~/dev/purple_martians/web/* /var/www/html
 
+mkdir session_import
+mkdir data
+touch data/sessions.db
+
 sudo systemctl start pm
+
+sudo ./op
+
 
 
 ----------------------------------------------------------------
@@ -338,19 +345,71 @@ server session tools
 ----------------------------------------------------------------
 get all from data folder and all gm files
 ----------------------------------------------------------------
+win_copy_to_pmh.bat lin_get_all_session_data purplemartians.org
 
-win_copy_to_pmh.bat lin_get_session_data purplemartians.org
+this copies everything from data folder and all gm files
+bundles them in a tar.gz file and copies to windows dev machine
 
 
 
 ----------------------------------------------------------------
 import session data to server
 ----------------------------------------------------------------
+There needs to be a folder on the server called 'session_import'
+
+In that folder put all gm files and text files with sql insert statements.
+
+From a window machine copy them like this:
+
+pscp -r -pw zaiden C:\Users\m\Desktop\session_import_20261213_zaiden_and_michael m@192.168.1.138:dev/purple_martians/session_import
+pscp -r -pw zaiden C:\Users\m\Desktop\session_import_20261223_kaileb_and_michael m@192.168.1.138:dev/purple_martians/session_import
+
+pscp -r -pw zaiden C:\Users\m\Desktop\sessions_backup_o7040_20261224_071534 m@192.168.1.138:dev/purple_martians/session_import
 
 
+Then on the server run: 
+
+lin_import_session_data
 
 
+----------------------------------------------------------------
+erase all session data on server
+----------------------------------------------------------------
+#truncate sessions.db
+: > ~/dev/purple_martians/data/sessions.db
 
+# recreate the database
+sudo systemctl restart pm
+
+#remove all gm files
+rm ~/dev/purple_martians/savegame/*.gm
+
+#remove all session imports
+rm -rf ~/dev/purple_martians/session_import/*
+
+
+----------------------------------------------------------------
+export session data on server
+----------------------------------------------------------------
+On the web page 'sessions' in "Sessions Table" mark sessions with the column 'archive'
+
+then run: 
+
+win_copy_to_pmh.bat lin_export_session_data 192.168.1.138
+
+
+----------------------------------------------------------------
+to change names of exported sessions
+----------------------------------------------------------------
+edit the insert sql files to change the 'player_name' in sessions table
+open the gm file in demo record and change there
+
+to change session times:
+
+edit the insert sql files to change 'dt_start' 'dt_end' 'duration' in sessions table
+
+to get duration use this sqlite3 command:
+SELECT unixepoch('2026-12-23T23:55:35') - unixepoch('2026-12-23T23:25:31');
 
 
 

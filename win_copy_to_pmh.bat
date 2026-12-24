@@ -62,6 +62,21 @@ CALL :SUB_lin_get_all_session_data
 
 )
 
+IF [%1]==[lin_export_session_data] (
+set used=1
+echo.
+echo Linux Export Session Data
+echo.
+
+CALL :SUB_lin_export_session_data 
+
+
+)
+
+
+
+
+
 
 
 
@@ -201,6 +216,21 @@ set cmd1=pscp -pw zaiden %scp_dest%/*.tar.gz C:\pm
 echo %cmd1%
 %cmd1%
 EXIT /B
+
+
+:SUB_lin_export_session_data
+set cmd3=ssh %srv% "cd ~/dev/purple_martians; ./lin_export_session_data"
+echo %cmd3%
+%cmd3%
+
+set cmd1=pscp -pw zaiden %scp_dest%/*.tar.gz C:\pm
+echo %cmd1%
+%cmd1%
+EXIT /B
+
+
+
+
 
 
 
