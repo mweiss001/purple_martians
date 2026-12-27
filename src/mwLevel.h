@@ -73,17 +73,6 @@ struct overworld_area
    int time_average;
    int time_total;
 
-
-
-
-
-
-
-
-
-
-
-
 };
 
 
@@ -94,6 +83,7 @@ class mwLevel
 
    int instance = 0;
 
+   int l2_drawn = 0;
 
    mwItem mItem;
    mwEnemy mEnemy;
@@ -105,7 +95,6 @@ class mwLevel
 
    mwShot mShot;
 
-
    mwLevel() : mItem(*this), mEnemy(*this), mLift(*this), mPlayer(*this), mShot(*this){}
 
    ALLEGRO_BITMAP *level_background = nullptr;
@@ -114,7 +103,6 @@ class mwLevel
    void create_bitmaps();
 
    void draw_level_centered_on_player_pos(float screen_x, float screen_y, float scale_factor);
-
 
    void draw_scaled_level_buffer_centered_on_pos(float screen_x, float screen_y, float level_x, float level_y, float scale_factor);
 

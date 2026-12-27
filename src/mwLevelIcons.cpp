@@ -7,9 +7,49 @@
 #include "mwFont.h"
 #include "mwColor.h"
 
-
 mwLevelIcons mLevelIcons;
 
+void mwLevelIcons::create_title_icons()
+{
+   // printf("mwLevelIcons::create_title_icons()\n");
+   t0 = al_get_time();
+
+   // iterate all level icons and create framed title bitmaps for each
+
+   for (const auto& level_icon : level_icons)
+   {
+      int level_num = level_icon.level_num;
+      int status = mLevel.data[level_num].status;
+      int color = mLevel.level_status_color[status];
+      char name[80];
+      if (mLevel.level_stats_show_level_number) sprintf(name, "%d %s", level_num, mLevel.data[level_num].level_name);
+      else strcpy(name, mLevel.data[level_num].level_name);
+
+      // get text dimensions
+      int bx, by, bw, bh;
+      mFont.mw_get_text_dimensions(mFont.pixl, name, bx, by, bw, bh);
+
+      // make bitmap larger to accommodate frame
+      bw += 4;
+      bh += 4;
+
+      // destroy and create bitmap
+      al_destroy_bitmap(title[level_num]);
+      title[level_num] = al_create_bitmap(bw, bh);
+
+      // set target bitmap and clear
+      al_set_target_bitmap(title[level_num]);
+      al_clear_to_color(al_map_rgb(0, 0, 0));
+
+      // draw frame
+      al_draw_rectangle(0.5, 0.5, bw, bh, mColor.pc[color], 1);
+
+      // draw text
+      al_draw_textf(mFont.pixl, mColor.pc[15], +2, -2, 0, "%s", name);
+
+   }
+   //printf("mwLevelIcons::::create_title_icons() - %3.2fms\n", (al_get_time()- t0)*1000);
+}
 
 
 // only called from set overworld barriers, and only if local player or server (not headless)
@@ -268,9 +308,7 @@ int mwLevelIcons::load_icons_to_tilemap()
          level_icons.push_back({i, lev_num });
 
       }
-
       reload(); // copy M_tilemap to tilemap
-
    }
    return num_files;
 }
@@ -301,6 +339,9 @@ void mwLevelIcons::reload()
 
    al_set_target_bitmap(tilemap);
    al_draw_bitmap(M_tilemap, 0, 0, 0);
+
+   // fully create or recreate title bitmaps
+   create_title_icons();
 
    // restore original target bitmap
    al_set_target_bitmap(original);

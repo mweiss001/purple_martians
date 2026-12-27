@@ -273,6 +273,41 @@ void mwScreen::draw_framed_text(int xc, int y, int round, ALLEGRO_FONT *f, int f
    al_draw_filled_rectangle(       x1, fy1, x2, fy2, mColor.pc[0]);      // clear background
    al_draw_rounded_rectangle(      x1, fy1, x2, fy2, round, round, mColor.pc[fc], 1); // frame
    al_draw_textf(f, mColor.pc[tc], xc, tfy, ALLEGRO_ALIGN_CENTER, "%s", txt);
+
+
+   // version with profiling
+   // int bx, by, bw, bh;
+   //
+   // double t0 = al_get_time();
+   // mFont.mw_get_text_dimensions(f, txt, bx, by, bw, bh);
+   // mLevel.mItem.tmr_tally[1]+= al_get_time() - t0;
+   //
+   // int xs = bw/2 + 2;
+   // int x1 = xc-xs;
+   // int x2 = xc+xs;
+   //
+   // float tfy = y-by+2;
+   // float fy1 = y+0.5;
+   // float fy2 = y+bh+3.5;
+   //
+   // t0 = al_get_time();
+   // al_draw_filled_rectangle(       x1, fy1, x2, fy2, mColor.pc[0]);      // clear background
+   // mLevel.mItem.tmr_tally[2]+= al_get_time() - t0;
+   //
+   // t0 = al_get_time();
+   // al_draw_rounded_rectangle(      x1, fy1, x2, fy2, round, round, mColor.pc[fc], 1); // frame
+   // mLevel.mItem.tmr_tally[3]+= al_get_time() - t0;
+   //
+   // t0 = al_get_time();
+   // al_draw_textf(f, mColor.pc[tc], xc, tfy, ALLEGRO_ALIGN_CENTER, "%s", txt);
+   // mLevel.mItem.tmr_tally[4]+= al_get_time() - t0;
+
+
+
+
+
+
+
 }
 
 

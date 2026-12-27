@@ -81,7 +81,6 @@ void mwLoop::initialize()
 
 
 
-
    top_menu_sel = 0;
    main_loop_exit = 0;
 
@@ -99,7 +98,7 @@ void mwLoop::initialize()
    frame_num = 0;
    speed_control_lock = 1;
    reset_frame_speed_at_program_start = 1;
-   eco_draw = 0;
+
 }
 
 

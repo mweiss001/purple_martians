@@ -316,29 +316,24 @@ void mwEnemy::proc_enemy_collision_with_pshot(int e)
 
 void mwEnemy::move_enemies()
 {
-   double tmr_tally[100][2] = {0};
+   // init profile timer tally
+   double tmr_tally[100][2] = {};
 
-   num_enemy = 0; // count enemies
+   // init enemy count
+   num_enemy = 0;
+
    for (int e=0; e<100; e++)
       if (Ei[e][0])
       {
+         // profile timer initial value for this enemy
          double t0 = al_get_time();
 
-         int enemy_type = Ei[e][0];
+         int type = Ei[e][0];
 
-         //num_enemy++; // enemy count
-         if (!(Ei[e][2] & PM_ENEMY_FLAG_SKIP_COUNT) && !(Ei[e][2] & PM_ENEMY_FLAG_SKIP_COUNT_UNTIL_CLONED))  num_enemy++; // enemy count
+         // enemy count
+         if (!(Ei[e][2] & PM_ENEMY_FLAG_SKIP_COUNT) && !(Ei[e][2] & PM_ENEMY_FLAG_SKIP_COUNT_UNTIL_CLONED)) num_enemy++;
 
-
-///         if (Ei[e][2] & PM_ENEMY_FLAG_SKIP_COUNT) printf("found enemy:%d  type:%d  with skip_count\n", e, enemy_type);
-
-//         if (Ei[e][2] & PM_ENEMY_FLAG_SKIP_COUNT_UNTIL_CLONED) printf("found enemy:%d  type:%d  with skip_count_until_cloned\n", e, enemy_type);
-
-
-
-
-
-         if (enemy_type < 50) proc_enemy_collision_with_pshot(e);
+         if (type < 50) proc_enemy_collision_with_pshot(e);
 
          // check for time to live
          int ttl = Ei[e][27];
@@ -356,14 +351,10 @@ void mwEnemy::move_enemies()
             Ei[e][27]--;
          }
 
-
          // check for out of bounds
-         if ((Ef[e][0] < 0) || (Ef[e][0] > 1980)) Ei[e][0]=0;
-         if ((Ef[e][1] < 0) || (Ef[e][1] > 1980)) Ei[e][0]=0;
+         if ((Ef[e][0] < 0) || (Ef[e][0] > 1980) || (Ef[e][1] < 0) || (Ef[e][1] > 1980)) Ei[e][0]=0;
 
-
-
-         switch (enemy_type)
+         switch (type)
          {
             case 1:   move_bouncer(e);     break;
             case 2:   move_cannon(e);      break;
@@ -377,8 +368,11 @@ void mwEnemy::move_enemies()
             case 19:  move_crew(e);        break;
             case 99:  enemy_deathcount(e); break;
          }
-         tmr_tally[enemy_type][0]++;                  // tally number of enemies of this type
-         tmr_tally[enemy_type][1]+= al_get_time()-t0; // tally proc time for enemies of this type
+         if (mLog.log_types[LOG_TMR_move_enem].action)
+         {
+            tmr_tally[type][0]++;                    // tally number of enemies of this type
+            tmr_tally[type][1]+= al_get_time() - t0; // tally proc time for enemy type
+         }
       }
 
    if (mLog.log_types[LOG_TMR_move_enem].action) // build log entry
@@ -388,28 +382,12 @@ void mwEnemy::move_enemies()
          if (tmr_tally[i][1] > 0)
          {
             char m[256];
-            sprintf(m, " m-%s:[%0.4f]", enemy_name[i][1], tmr_tally[i][1]*1000);
+            sprintf(m, "m-%s:[%0.4f]", enemy_name[i][1], tmr_tally[i][1]*1000);
             tmp += m;
+            if (i) tmp += " ";
          }
       tmp += "\n";
       mLog.add_tmr(LOG_TMR_move_enem, tmp.c_str());
-
-
-
-//            mLog.log_append_textf(LOG_TMR_move_enem, "m-%s:[%0.4f] ", enemy_name[i][1], tmr_tally[i][1]*1000); // total time per enemy type
-//      mLog.log_append_text(LOG_TMR_move_enem, "\n");
-
-
-
-      // mLog.add_tmr(LOG_TMR_move_enem, "");
-      //  for (int i=0; i<100; i++)
-      //     if (tmr_tally[i][1] > 0)
-      //        mLog.log_append_textf(LOG_TMR_move_enem, "m-%s:[%0.4f] ", enemy_name[i][1], tmr_tally[i][1]*1000); // total time per enemy type
-      //  mLog.log_append_text(LOG_TMR_move_enem, "\n");
-
-
-
-
    }
 }
 

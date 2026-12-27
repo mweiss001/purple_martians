@@ -201,6 +201,14 @@ void mwInput::serial_key_check(int key)
 
    if ((serial_key_test("test")) || (serial_key_test("TEST"))) printf("test matched!!!\n");
 
+
+   if (serial_key_test("ecodraw"))
+   {
+      mLoop.eco_draw = !mLoop.eco_draw;
+   }
+
+
+
    if ((serial_key_test("ijkl c")) || (serial_key_test("IJKL C")))
    {
       set_controls_to_custom_sets(4);
@@ -215,13 +223,6 @@ void mwInput::serial_key_check(int key)
       printf("fake keypress mode:%d\n", mLevel.mPlayer.loc[mLevel.mPlayer.active_local_player].fake_keypress_mode);
    }
 
-   if (serial_key_test("win800"))
-   {
-      mDisplay.disp_w_wind = 800;
-      mDisplay.disp_h_wind = 600;
-      mDisplay.set_windowed();
-      mDisplay.proc_display_change();
-   }
 
    if (serial_key_test("devset"))
    {
@@ -319,8 +320,13 @@ void mwInput::serial_key_check(int key)
 
 
 
-
-
+   if (serial_key_test("win800"))
+   {
+      mDisplay.disp_w_wind = 800;
+      mDisplay.disp_h_wind = 600;
+      mDisplay.set_windowed();
+      mDisplay.proc_display_change();
+   }
 
    if (serial_key_test("win1024"))
    {

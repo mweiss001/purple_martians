@@ -2245,11 +2245,14 @@ You can add more sections if needed
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> [Stationary:Fall:Carry]
 
-<l15>  - Does the item fall, or is it stationary, or carryable?
+<l09> [] Stationary<l15>          - Does the item obey gravity?
+
+<l09> [] Carry<l15>               - Can the item be picked up and carried?
+
+<l09> [] Carry Through Door<l15>  - Can the item be taken through doors?
 
 
 <l09> Start Index:[0-9]
@@ -2329,11 +2332,14 @@ You can add more sections if needed
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> [Stationary:Fall:Carry]
 
-<l15>  - Does the item fall, or is it stationary, or carryable?
+<l09> [] Stationary<l15>          - Does the item obey gravity?
+
+<l09> [] Carry<l15>               - Can the item be picked up and carried?
+
+<l09> [] Carry Through Door<l15>  - Can the item be taken through doors?
 
 
 <l09> Enemy Count Lock
@@ -2451,11 +2457,15 @@ You can add more sections if needed
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> [Stationary:Fall:Carry]
 
-<l15>  - Does the item fall, or is it stationary, or carryable?
+<l09> [] Stationary<l15>          - Does the item obey gravity?
+
+<l09> [] Carry<l15>               - Can the item be picked up and carried?
+
+<l09> [] Carry Through Door<l15>  - Can the item be taken through doors?
+
 
 
 <l09> Set Type to Linked Item | Set Type to Exit Only
@@ -2543,12 +2553,13 @@ You can add more sections if needed
 
 <b15>
 
-<l04>    Buttons:
+
+<l04>    Controls:
 
 
-<l09> Fall:[On or Off]
+<l09> [] Stationary
 
-<l15>  - Does the item obey gravity or is it stationary?
+<l15>  - Does the item obey gravity?
 
 
 <l09> Color:
@@ -2620,7 +2631,7 @@ You can add more sections if needed
 
 <l15> Other objects can use these events as inputs to trigger some action.
 
-<l15> Some examples are: Lifts, Block Damage, Block Manip...
+<l15> Some examples are: Lifts, Damage Area, Alter Tiles...
 
 <b15>
 
@@ -2647,11 +2658,14 @@ You can add more sections if needed
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> [Stationary:Fall:Carry]
 
-<l15>  - Does the item fall, or is it stationary, or carryable?
+<l09> [] Stationary<l15>          - Does the item obey gravity?
+
+<l09> [] Carry<l15>               - Can the item be picked up and carried?
+
+<l09> [] Carry Through Door<l15>  - Can the item be taken through doors?
 
 
 <l09> Change Rotation
@@ -2665,6 +2679,7 @@ You can add more sections if needed
 
 
 <l09> The 4 'Set Event...' sliders let you specify the event number.
+
 <l15>  - The better way to set them is by automatically linking from
 <l15>    an object that takes an event trigger input.
 
@@ -2699,7 +2714,7 @@ You can add more sections if needed
 <b15>
 
 <l15> Other objects can use events as inputs to trigger some action.
-<l15> Some examples are: Lifts, Block Damage, Block Manip
+<l15> Some examples are: Lifts, Damage Area, Alter Tiles
 
 <b15>
 
@@ -2722,7 +2737,7 @@ The rectangular trigger area can be hidden or shown in various colors.
 
 
 <l09> [Players, Enemies, Items, Player's Shots, Enemy's Shots]
-<l15>  - Toggles triggering for each object individually.
+<l15>  - Toggles detection of each object type.
 
 
 <l09> The 4 'Set Event...' sliders let you specify the event number.
@@ -2732,7 +2747,7 @@ The rectangular trigger area can be hidden or shown in various colors.
 
 <l09> Follows lift
 <l15>  - The Damage Field can follow the motion of a lift.
-<l15>    Set the lift number of the lift to follow.
+<l15>    Sets the lift number of the lift to follow.
 <l15>    There are options for aligning to the lift in the X and Y axis.
 
 <b15>
@@ -2757,7 +2772,7 @@ The rectangular trigger area can be hidden or shown in various colors.
 
 <l15>Other objects can use these events as inputs to trigger some action.
 
-<l15>Some examples are: Cloners, Lifts, Block Damage, Block Manip...
+<l15>Some examples are: Cloners, Lifts, Damage Area, Alter Tile...
 
 <b15>
 
@@ -2848,20 +2863,20 @@ The actual shape <s987> is only visible in the level editor.
 
 <l04>    Description:
 
-<l15> Specifies a rectangular area for block manipulation.
+<l15> Specifies a rectangular area for altering tiles.
 
 <l15> Needs to be triggered by another object that emits trigger events.
 <l15> Some examples are Trigger and Orb.
 
-<l15> When triggered, it changes blocks in the specified area.
+<l15> When triggered, it changes tiles in the specified area.
 
 <l15> - Mode: Set all to block 1.
 <l15> - Mode: Set all block 2 to block 1
-<l15> - Mode: Toggle block 2 to block 1
-<l15> - Mode: Copy Area
+<l15> - Mode: Cycle 2 blocks
 <l15> - Mode: Cycle 3 blocks
 <l15> - Mode: Cycle 4 blocks
 <l15> - Mode: Cycle 4 blocks (no loop)
+<l15> - Mode: Copy Area
 
 <b15>
 
@@ -2879,15 +2894,18 @@ The Alter Tiles area can be hidden or shown in various colors.
 <l12>    (shown on the map as a blue rectangle)
 
 
-<l09> Draw Area: [ON|OFF]
-<l15>  - Shows or hides the Block Manip Field and lets you select the color. 
+<l09> Area Color:
+<l15>  - Choose the area color (black is hidden) 
 
 
-<l09> Block 1 and Block 2
-<l15>  - Prompts you to set the block for Block 1 or Block 2
+<l09> Blocks 1 - 4 (only in cycle modes)
+  - Prompts you to set Blocks 1-4 (only in cycle modes)
+  - You can pick a tile from the level or press 'T' to pick from tilemap
+  - When you hover over the chosen block, its flags are displayed
+  - You can hold [CTRL] then edit the flag checkboxes  
 
 
-<l09> Set Copy Source
+<l09> Set Copy Source (only in copy area mode)
 <l15>  - Prompts you to select the position of the copy source
 
 
@@ -2914,49 +2932,67 @@ The Alter Tiles area can be hidden or shown in various colors.
 
 <l04>    Description:
 
-<l15> Specifies an area that destroys or causes damage to certain 
-<l15> specified types of objects.
-
-<l15> Can be always on, or triggered by another object that emits events,
-<l15> like Timers, Triggers, Orbs....
+ An area that damages certain types of objects.
 
 <b15>
 
-<l15> These object types can be individually toggled on or off.
+ These object types can be individually toggled on or off.
 
-<l15> - Players
-<l15> - Enemies
-<l15> - Items
-<l15> - Player's Shots
-<l15> - Enemy's Shots
+ - Players
+
+ - Enemies
+
+ - Items
+
+ - Player's Shots
+
+ - Enemy's Shots
+
+<b15>
+
+ For Items, Enemies and Shots, the object will be destroyed.
+
+
+ For Players, the Player can either be killed instantly,
+
+ or lose (or gain!) a specified amount of health.
 
 <b15>
 
-<l15> For Items, Enemies and Shots, the object will be destroyed.
-
-<l15> For Players, the Player can either be killed instantly, or
-<l15> lose (or gain!) a specified amount of health.
-
-<b15>
 
 <l09> Damage Area Modes:
 
-<l09> - Always ON
-<l15>   The Damage Area is always active.
 
-<l09> - Mode: Toggle
-<l15>   When triggered the Damage Area toggles ON and OFF.
-<l15>   In this mode the only trigger type that makes sense is a toggle.
-<l15>   If you choose a constant trigger, it will toggle every frame.
-<l15>   (Which is probably not what you want)
+ The Damage area can be always on, or triggered by another
+
+ object that emits events, like Timers, Triggers, Orbs....
+
+
+
+<l09> - Always ON
+
+   The Damage Area is always ON.
+
 
 <l09> - Mode: ON until triggered
-<l15>   In this mode, the Damage Area is normally ON.
-<l15>   When triggered, it turns OFF.
+
+   The Damage Area is normally ON.  When triggered, it turns OFF.
+
 
 <l09> - Mode: OFF until triggered
-<l15>   In this mode, the Damage Area is normally OFF.
-<l15>   When triggered, it turns ON.
+
+   The Damage Area is normally OFF.  When triggered, it turns ON.
+
+
+<l09> - Mode: Toggle
+
+   When triggered the Damage Area toggles between ON and OFF.
+
+   In this mode the only trigger type that makes sense is a toggle.
+
+   If you choose a constant trigger, it will toggle every frame.
+
+   (Which is probably not what you want)
 
 
 <b15>
@@ -2971,24 +3007,38 @@ The Damage Area can be hidden or shown in various ways.
 <l04>    Buttons:
 
 <l09> Get New Damage Area
-<l15>  - Prompts you to draw a new Damage Area.
+
+  - Prompts you to draw a new Damage Area.
+
 <l10>    (shown on the map as a red rectangle)
 
 
-<l09> Draw Type: [None|Red Rectangle|Spikey Floor]
-<l15>  - Cycles through the draw types.
+<l09> Draw Type: 
+
+  - There are many different draw types.
 
 
 <l09> The 'Event Trigger:' slider lets you specify the event number.
-<l15>  - The better way to set it is by clicking the button 'Set Event Trigger'
-<l15>    which will prompt you to choose a trigger item, then automatically
-<l15>    find an unused event and set it for both objects.
+
+  - The better way to set it is by clicking the button 'Set Event Trigger'
+
+    which will prompt you to choose a trigger item, then automatically
+
+    find an unused event and set it for both objects.
 
 
-<l09> Follows lift
-<l15>  - The Damage Area can follow the motion of a lift.
-<l15>    Set the lift number of the lift to follow.
-<l15>    There are options for aligning to the lift in the X and Y axis.
+<l09> Follows Lift: ON|OFF
+
+  - The Damage Area can follow the motion of a lift.
+
+  - Set the lift number of the lift to follow.
+
+
+<l09> Mirror Lift: ON|OFF
+
+  - The Damage Area can mirror the exact geometry of a lift.
+
+  - If Mirror is off there are options for aligning to the lifts x or y.
 
 <b15>
 
@@ -3012,14 +3062,17 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
-
-<l09> [Stationary:Fall:Carry]
-
-<l15>  - Does the item fall, or is it stationary, or carryable?
+<l04>    Controls:
 
 
-<l09> Mine Damage:
+<l09> [] Stationary<l15>          - Does the item obey gravity?
+
+<l09> [] Carry<l15>               - Can the item be picked up and carried?
+
+<l09> [] Carry Through Door<l15>  - Can the item be taken through doors?
+
+
+<l09> Damage:
 
 <l15>  - Sets amount of Health that is lost while touching it.
 
@@ -3044,11 +3097,14 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> [Stationary:Fall:Carry]
 
-<l15>  - Does the item fall, or is it stationary, or carryable?
+<l09> [] Stationary<l15>          - Does the item obey gravity?
+
+<l09> [] Carry<l15>               - Can the item be picked up and carried?
+
+<l09> [] Carry Through Door<l15>  - Can the item be taken through doors?
 
 
 <l09> Health Bonus:
@@ -3063,7 +3119,13 @@ The Damage Area can be hidden or shown in various ways.
 
 <l04>    Description:
 
-<l15> Gives the player a collectible purple coin.
+<l15> A collectible purple coin.
+
+
+<l04>    Controls:
+
+
+<l09> [] Stationary<l15>          - Does the item obey gravity?
 
 
 
@@ -3112,11 +3174,15 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> [Stationary:Fall:Carry]
 
-<l15>  - Does the item fall, or is it stationary, or carryable?
+<l09> [] Stationary<l15>          - Does the item obey gravity?
+
+<l09> [] Carry<l15>               - Can the item be picked up and carried?
+
+<l09> [] Carry Through Door<l15>  - Can the item be taken through doors?
+
 
 
 <l09> [Fuse Timer | Remote Detonator]
@@ -3138,7 +3204,7 @@ The Damage Area can be hidden or shown in various ways.
 
 <l15>  - The size of the blast area.
 
-<l14>   (shown on the map as a yellow rectangle)
+<l14>   (shown on the map as a yellow circle)
 
 
 <b15>
@@ -3158,22 +3224,24 @@ The Damage Area can be hidden or shown in various ways.
 
 <l04>    Description:
 
-<l15> When touched by a player, the rocket ignites and starts accelerating.
+ When touched by a player, the rocket ignites and starts accelerating.
 
-<l15> When it collides with a solid block, it explodes just like a bomb.
+ When it collides with a solid block, it explodes just like a bomb.
 
-<l15> Players hold on and ride can ride rockets by holding the [FIRE] button
+ Players can hold on and ride rockets by holding the [FIRE] button.
 
-<l15> and can steer the rocket with [LEFT] and [RIGHT].
+ While riding, players can steer the rocket with [LEFT] and [RIGHT].
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
 
-<l09> Fall:[On or Off]
+<l09> [] Stationary<l15> - Does the unactivated rocket obey gravity?
 
-<l15>  - Does the unactivated rocket obey gravity or is it stationary?
+<l09> [] Player Ride<l15> - Can players ride the rocket?
+
+<l09> [] Ride Through Door<l15> - Can the rocket be ridden through a door?
 
 
 <l09> Set New Direction:
@@ -3238,11 +3306,14 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> [Stationary:Fall:Carry]
 
-<l15>  - Does the item fall, or is it stationary, or carryable?
+<l09> [] Stationary<l15>          - Does the item obey gravity?
+
+<l09> [] Carry<l15>               - Can the item be picked up and carried?
+
+<l09> [] Carry Through Door<l15>  - Can the item be taken through doors?
 
 
 <l09> Color selections:
@@ -3280,11 +3351,14 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> [Stationary:Fall:Carry]
 
-<l15>  - Does the item fall, or is it stationary, or carryable?
+<l09> [] Stationary<l15>          - Does the item obey gravity?
+
+<l09> [] Carry<l15>               - Can the item be picked up and carried?
+
+<l09> [] Carry Through Door<l15>  - Can the item be taken through doors?
 
 
 <l09> Sproingieness[40-200]:
@@ -3301,6 +3375,115 @@ The Damage Area can be hidden or shown in various ways.
 
 
 
+<section>Gate Viewer
+
+
+<h14>    Gate
+<s940>
+<b15>
+
+<l04>    Description:
+
+ Used only on overworld level as gates to start other levels.
+
+ This should only be used in code, not manually added. 
+
+<b15>
+
+<l04>    Controls:
+
+
+<l09> Draw Mode: Legacy|Gold|Wooden|Metal|Portcullis
+
+  - Sets the draw mode.
+
+
+<l09> Level
+
+  - The level the gate links to.
+
+
+<l09> Level Icon size
+
+  - The size of the level icon.
+
+
+<l09> Hover Level Icon size
+
+  - The size of the hovered level icon.
+
+
+<b15>
+
+<l04>    Level Editor Debug Only:
+
+
+<l09> Show|Hide Hover Info Pages
+
+  - Hides or shows the info pages
+
+
+<l09> Gate Info Pages
+
+  - The get info page number
+
+
+
+<section>Hider Viewer
+
+
+<h14>    Hider
+<s476>
+<b15>
+
+<l04>    Description:
+
+ Hides a rectangular area on the level by erasing it.
+ 
+<b15>
+
+<l04>    Controls:
+
+<l09> Get New Area
+
+  - Prompts you to draw a new Hider Area.
+
+<l10>    (shown on the map as a red rectangle)
+
+
+<l09> Mode
+
+ - Always Show
+
+ - Always Hide
+ 
+ - Show Until Triggered
+
+ - Hide Until Triggered
+
+ - Toggle When Triggered
+ 
+ - Show Only When Triggered
+
+ 
+<l09> The 'Event Trigger:' slider lets you specify the event number.
+
+  - The better way to set it is by clicking the button 'Set Event Trigger'
+
+    which will prompt you to choose a trigger item, then automatically
+
+    find an unused event and set it for both objects.
+
+
+<b15>
+
+<l04>   Map Controls:
+
+<l15> - Move the area by dragging from the upper left corner on the map.
+
+<l15> - Re-size the area by dragging from the lower right corner on the map.
+ 
+
 <section>ArchWagon Viewer
 
 
@@ -3314,7 +3497,17 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
+
+<l09> [] Skip Count<l15> (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
+
 
 <l09> X - Speed:[0.7-9]
 <l15>  - horizontal speed
@@ -3322,8 +3515,8 @@ The Damage Area can be hidden or shown in various ways.
 <l09> Y - Speed:[0.7-16]
 <l15>  - vertical speed (for jump and fall)
 
-<l09> Direction:[Right:Left]
-<l15>  - The direction of the Archwagon.
+<l09> Initial Direction:[Right:Left]
+<l15>  - The initial direction of the Archwagon.
 
 <l09> [Bounce Mode:Follow Mode]
 <l15>  - bounce off walls, or blindly follow player
@@ -3354,7 +3547,7 @@ The Damage Area can be hidden or shown in various ways.
 <l15>  - Players within the Shot Proximity circle will be fired on.
 <l14>    (shown on the map as a yellow circle)
 
-<l09> Shot Retrigger Time:[1-200]
+<l09> Retrigger Time:[1-200]
 <l15>  - The delay between firing successive arrows.
 
 <b15>
@@ -3392,7 +3585,17 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
+
+<l09> [] Skip Count<l15> (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
+
 
 <l09> X - Speed:[0.5-10]
 <l15>  - horizontal speed
@@ -3400,8 +3603,8 @@ The Damage Area can be hidden or shown in various ways.
 <l09> Y - Speed:[0.5-10]
 <l15>  - vertical speed
 
-<l09> Set Initial Direction
-<l15>  - Toggles initial direction.
+<l09> Initial Direction
+<l15>  - Cycles 8 different initial directions.
 
 <l09> Drop Mode:[On:Off]
 <l15>  - when the Trakbot is on a ceiling, drop on players below.
@@ -3415,7 +3618,7 @@ The Damage Area can be hidden or shown in various ways.
 <l15>  - Players within Shot Proximity will be fired on.
 <l14>    (shown on the map as a yellow circle)
 
-<l09> Shot Retrigger Time:[1-200]
+<l09> Retrigger Time:[1-200]
 <l15>  - The delay between firing successive shots.
 
 <b15>
@@ -3451,13 +3654,23 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> X-Speed (Jump):[0.7-12.0]
-<l15>  - jump speed
+<l09> [] Skip Count<l15> (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
+
 
 <l09> X-Speed (Ground):[1/1 to 1/12]
 <l15>  - ground speed (1/1 is the fastest, 1/2 is half...etc.)
+
+<l09> X-Speed (Jump):[0.7-12.0]
+<l15>  - jump speed
 
 <l09> Y - Speed:[0.4-9.0]
 <l15>  - vertical speed
@@ -3514,17 +3727,27 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> Set Initial Direction
-<l15>  - prompts you to set a new initial direction.  The spot you pick on
-<l15>    the screen is where the Bouncer will aim for initially.
+<l09> [] Skip Count<l15> (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
+
 
 <l09> Speed:[0-12]
 <l15>  - speed of the Bouncer.
 
-<l09> Seek Count:[0-100]
+<l12> Seek Count:[0-100]
 <l15>  - number of bounces before seek.
+
+<l12> Set Initial Direction
+<l15>  - prompts you to set a new initial direction.  The spot you pick on
+<l15>    the screen is where the Bouncer will aim for initially.
 
 <l09> Main Shape:[click to toggle shape]
 <l15>  - The shape used when in bounce mode.
@@ -3563,17 +3786,27 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> Set Initial Direction
-<l15>  - prompts you to set the new direction.  The spot you pick on
-<l15>    the screen is where the Cannon will aim for initially.
+<l09> [] Skip Count<l15> (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
+
 
 <l09> Speed:[0-12]
-<l15>  - The speed of the Cannon.
+<l15>  - speed of the Bouncer.
 
-<l09> Seek Count:[0-100]
-<l15>  - Number of bounces before seek.
+<l12> Seek Count:[0-100]
+<l15>  - number of bounces before seek.
+
+<l12> Set Initial Direction
+<l15>  - prompts you to set a new initial direction.  The spot you pick on
+<l15>    the screen is where the Bouncer will aim for initially.
 
 <b15>
 
@@ -3589,7 +3822,7 @@ The Damage Area can be hidden or shown in various ways.
 <l15>  - Players within Shot Proximity will be fired on.
 <l14>    (shown on the map as a yellow circle)
 
-<l09> Shot Retrigger Time:[1-200]
+<l09> Retrigger Time:[1-200]
 <l15>  - The delay between firing successive shots.
 
 <b15>
@@ -3627,10 +3860,16 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> Invincible: Not Invincible
-<l15>  - If invincible the Cloner cannot be destroyed.
+<l09> [] Skip Count<l15> (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
 
 <b15>
 
@@ -3652,11 +3891,11 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l10> Get New Source Area
-<l10>  - Prompts you to draw a new Source Area.
+<l11> Get New Source Area
+<l11>  - Prompts you to draw a new Source Area.
 
-<l11> Set Destination
-<l11>  - Prompts you to position the Destination Area.
+<l10> Set Destination
+<l10>  - Prompts you to position the Destination Area.
 
 <b15>
 
@@ -3720,27 +3959,41 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> X Speed:<l13>[0.5 - 8.0]
+<l09> [] Skip Count<l15> (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
+
+
+<l12> X Speed:<l15>[0.5 - 8.0]
 <l15>  - maximum horizontal speed
 
-<l09> X Accel:<l13>[0.01 - 2.0]
+<l12> X Accel:<l15>[0.01 - 2.0]
 <l15>  - horizontal acceleration
 
-<l09> Initial Direction:<l13>[LEFT | RIGHT]
+<l12> Initial Direction:<l15>[LEFT | RIGHT]
 <l15>  - the initial direction the flapper is facing
 
-<l09> Y Speed:<l13>[0.0 - 5.0]
+<l13> Y Speed:<l15>[0.0 - 5.0]
 <l15>  - vertical speed when seeking player
 
-<l09> Y Flap:<l13>[0.0 - 4.0]
+<l13> Flap Speed:<l15>[0.5 - 8.0]
+<l15>  - speed of flaps
+
+<l13> Flap Height:<l15>[0 - 80]
 <l15>  - vertical movement with each flap
 
-<l09> Height Above Player<l13>[-1000 to +1000]
-<l15>  - the distance above (or below if negative) that the
-<l15>    flapper will try to maintain in respect to the player
-
+<l13> Height Above Player<l15>[-1000 to +1000]
+  - the distance above (or below if negative) that the
+    flapper will try to maintain in respect to the player
+<l10>    (shown on the map as a red line)
+    
 <b15>
 
 <l09> Shot Speed:[0.8-20]
@@ -3750,7 +4003,7 @@ The Damage Area can be hidden or shown in various ways.
 <l15>  - Players within Shot Proximity will be fired on.
 <l14>    (shown on the map as a yellow circle)
 
-<l09> Shot Retrigger Time:[1-200]
+<l09> Retrigger Time:[1-200]
 <l15>  - The delay between firing successive shots.
 
 <b15>
@@ -3789,7 +4042,16 @@ The Damage Area can be hidden or shown in various ways.
  
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
+
+<l09> [] Skip Count<l15> (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
 
 <b15>
 
@@ -3916,7 +4178,17 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
+
+<l09> [] Skip Count<l15> (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
+
 
 <l09> X - Speed:[0.7-9]
 <l15>  - horizontal speed
@@ -3967,6 +4239,67 @@ The Damage Area can be hidden or shown in various ways.
 <l04> Health Decrement:[0-10] (default:2.5)
 <l15>  - The amount to subtract from player's Health
 <l15>    when player is in the Collision Box.
+
+
+<section>Crew Viewer
+
+
+<h14>    Crew
+<a56>
+<b15>
+
+<l04>    Description:
+
+<l15> NPC crew or child that gets rescued in Escape Rocket
+
+<b15>
+
+<l04>    Controls:
+
+<l09> [] Skip Count<l15> (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
+
+
+<l09> X - Speed:[0.7-9]
+<l15>  - horizontal speed
+
+<l09> Y - Speed:[0.7-9]
+<l15>  - vertical speed (for jump and fall)
+
+<l09> Initial Direction:[Right:Left]
+<l15>  - The initial direction of the BlokWalk.
+
+<l09> [Bounce Mode:Follow Mode]
+<l15>  - bounce off walls, or blindly follow player
+
+<b15>
+
+<l07> Turn Before Hole:[0-100](0 = Off)
+<l15>  - Turns around at the specified distance before falling in a hole.
+
+<l07> Jump Before Hole:[0-100](0 = Off)
+<l15>  - Attempts to jump at the specified distance before falling in a hole.
+
+<l07> Jump Before Wall:[0-100](0 = Off)
+<l15>  - Attempts to jump at the specified distance before an hitting a wall.
+
+<l07> Jump Under Width:[0-600](0 = Off)
+<l15>  - When the BlokWalk is under a player (+/- width) a jump is attempted.
+
+<l07> Jump Wait:[0-500](0 = Off)
+<l15>  - waits for the specified number of frames, then attempts to jump
+
+<b15>
+
+<l04> Select Crew Color<l15> - sets the color
+
+<l04> Scale<l15> - sets the scale
 
 
 <section>Lift Viewer
@@ -4115,14 +4448,16 @@ The Damage Area can be hidden or shown in various ways.
 
 <b15>
 
-Some objects can emit events and some objects can listen for events.
+Some objects emit events and some objects listen for events.
+
 Some objects can do both.
 
 <b15>
 
-Example:
+For example:
 
 A Orb configured to emit event 5 if a player touches it.
+
 A Cloner is configured to initiate a clone when it detects event 5.
 
 <b15>
@@ -4132,9 +4467,9 @@ A Cloner is configured to initiate a clone when it detects event 5.
 
 Cloner       - Listens for event then initiates clone action.
 
-Block Damage - Listens for event then alters damage rectangle.
+Damage Area  - Listens for event then alters damage rectangle.
 
-Block Manip  - Listens for event then manipulates blocks in rectangle.
+Alter Tiles  - Listens for event then manipulates blocks in rectangle.
 
 Lift         - Waits at lift step for event before continuing.
 
@@ -4161,7 +4496,27 @@ Vinepod - Emits event when extended.
 
 <b15>
 
-<c09>See the help screens for each of these object types for more details.
+<l09>Multiples
+
+
+An event transmitter can be connected to multiple receivers.
+
+For example a Trigger can be connected to multiple Alter and/or Damage.
+
+
+An event receiver CANNOT be connected to multiple transmitters.
+
+It will not work.
+
+For a specific event number, there can only be one transmitter.
+
+This is because transmitters always clear the event before setting it.
+
+And if more than one transmitter does this, the results are undefined.
+
+<b15>
+
+<c09>See the help screens for each object type for more details.
 
 
 

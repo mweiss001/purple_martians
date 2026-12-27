@@ -11,6 +11,7 @@
 #include "mwSolid.h"
 #include "mwDemoMode.h"
 #include "mwDemoRecord.h"
+#include "mwLog.h"
 
 
 void mwItem::initialize()
@@ -94,33 +95,26 @@ void mwItem::set_initial_positons()
          itemf[x][0] = item[x][4];
          itemf[x][1] = item[x][5];
       }
-
 }
-
 
 
 void mwItem::draw_items()
 {
    for (int i=0; i<500; i++)
-      if (item[i][0])
-      {
-         if (!((item[i][0] == PM_ITEM_TYPE_MESSAGE) && (!strncmp(mMessageText.get_text(i).c_str(), "Level Statistics", 16)))) // skip drawing level stats message here, do it later
-            draw_item(i, 0, 0, 0);
-      }
+      if (item[i][0]) draw_item(i, 0, 0, 0);
 }
 
-void mwItem::draw_item(int i, int custom, int cx, int cy)
+void mwItem::draw_item(int i, int custom, int x, int y)
 {
    int type = item[i][0];
    int shape = item[i][1];                               // get shape
    if (shape > 999) shape = mBitmap.zz[0][shape-1000];   // ans
-   int x = itemf[i][0];
-   int y = itemf[i][1];
-   if (custom)
+   if (!custom)
    {
-      x = cx;
-      y = cy;
+      x = itemf[i][0];
+      y = itemf[i][1];
    }
+
    int drawn = 0;
    if (type == PM_ITEM_TYPE_DOOR)         drawn = draw_door         (i, x, y, custom);
    if (type == PM_ITEM_TYPE_BONUS)        drawn = draw_bonus        (i, x, y, shape);
@@ -139,13 +133,17 @@ void mwItem::draw_item(int i, int custom, int cx, int cy)
    if (type == PM_ITEM_TYPE_LIT_ROCKET)   drawn = draw_rocket       (i, x, y, shape);
    if (type == PM_ITEM_TYPE_LIT_BOMB)     drawn = draw_lit_bomb     (i);
    if (type == PM_ITEM_TYPE_GATE)         drawn = draw_gate         (i, x, y, custom);
-//   if (type == PM_ITEM_TYPE_GATE)     drawn = 1;
-
+   if (type == PM_ITEM_TYPE_MESSAGE)
+   {
+      // skip drawing level stats message here, do it later
+      if (strncmp(mMessageText.get_text(i).c_str(), "Level Statistics", 16) == 0) drawn = 1;
+      else                                drawn = draw_pmsg         (i, x, y, custom);
+   }
 
    // default draw if nothing else has drawn it up to now
    if (!drawn) al_draw_bitmap(mBitmap.sprite[shape], x, y, 0);
 
-   //if item is expiring show how many seconds left it has
+   // if item is expiring show how many seconds left it has
    if (!mLoop.level_editor_running)
    {
       if ((item[i][14]>10) && (type != PM_ITEM_TYPE_TRIGGER) && (type != PM_ITEM_TYPE_TIMER) && (type != PM_ITEM_TYPE_ALTERTILES) && (type != PM_ITEM_TYPE_DAMAGEAREA))

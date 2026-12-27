@@ -903,7 +903,7 @@ void mwLift::draw_lift(int l, mwRect<float> lr)
    if ((draw_mode) || (mLoop.level_editor_running))
    {
       // in eco draw mode, force mode to plain rect
-      if (mLoop.eco_draw) draw_mode = 2;
+      if (mLoop.eco_draw) draw_mode = 3;
 
       int s = cur[l].current_step;
       int col = stp[l][s].color;
@@ -1188,12 +1188,42 @@ void mwLift::move_lifts(int ignore_prox)
                mTriggerEvent.event[stp[l][s].val] = 0;
 
          int frozen = 0;
-         if (cur[l].mode == 1) // prox run and reset mode
+         // if (cur[l].mode == 1) // prox run and reset mode
+         // {
+         //    if (is_player_riding_lift(l,p)) cur[l].mode_countdown_timer = cur[l].mode_reset_value; // reset timer
+         //    else
+         //    {
+         //       frozen = 1;
+         //       if (--cur[l].mode_countdown_timer < 0)
+         //       {
+         //          cur[l].mode_countdown_timer = cur[l].mode_reset_value; // reset timer
+         //          set_lift_to_step(l, 0);
+         //       }
+         //    }
+         // }
+         // if (cur[l].mode == 2) // prox reset mode
+         // {
+         //    if (is_player_riding_lift(l,p)) cur[l].mode_countdown_timer = cur[l].mode_reset_value; // reset timer
+         //    else
+         //    {
+         //       if (--cur[l].mode_countdown_timer < 0)
+         //       {
+         //          cur[l].mode_countdown_timer = cur[l].mode_reset_value; // reset timer
+         //          set_lift_to_step(l, 0);
+         //       }
+         //    }
+         // }
+
+
+
+         if (cur[l].mode) // reset mode ( 1 and 2)
          {
             if (is_player_riding_lift(l,p)) cur[l].mode_countdown_timer = cur[l].mode_reset_value; // reset timer
             else
             {
-               frozen = 1;
+               // in mode 1, also freeze lift in place while timer runs down
+               if (cur[l].mode == 1) frozen = 1; // prox run and reset mode
+
                if (--cur[l].mode_countdown_timer < 0)
                {
                   cur[l].mode_countdown_timer = cur[l].mode_reset_value; // reset timer
@@ -1201,18 +1231,8 @@ void mwLift::move_lifts(int ignore_prox)
                }
             }
          }
-         if (cur[l].mode == 2) // prox reset mode
-         {
-            if (is_player_riding_lift(l,p)) cur[l].mode_countdown_timer = cur[l].mode_reset_value; // reset timer
-            else
-            {
-               if (--cur[l].mode_countdown_timer < 0)
-               {
-                  cur[l].mode_countdown_timer = cur[l].mode_reset_value; // reset timer
-                  set_lift_to_step(l, 0);
-               }
-            }
-         }
+
+
 
          if (!frozen)
          {

@@ -1336,6 +1336,8 @@ async function fetchDataSessionsTable()
       {
          new DataTable("#mySessionsTable",
          {
+            stateSave: true,
+            stateDuration: -1,
             colReorder: true,
             columnDefs: [ {  className: 'dt-head-center dt-body-center', targets: '_all' } ],
             order: [  [0, 'desc'] ]
@@ -1393,6 +1395,8 @@ async function fetchDataGmTable()
       {
          new DataTable("#myGmTable",
          {
+            stateSave: true,
+            stateDuration: -1,
             colReorder: true,
             columnDefs: [ {  className: 'dt-head-center dt-body-center', targets: '_all' } ],
             order: [  [0, 'desc'] ]

@@ -2120,12 +2120,12 @@ void mwObjectViewer::ov_title(int x1, int x2, int y1, int y2, int color)
          break;
          case PM_ENEMY_TYPE_CANNON:
             num_legend_lines = 3;
-            sprintf(lmsg[2],"Bullet Proximity");
+            sprintf(lmsg[2],"Shot Proximity");
             legend_line_highlight == 2 ? legend_color[2] = mColor.flash_color : legend_color[2] = 14;
          break;
          case PM_ENEMY_TYPE_ARCHWAGON:
             num_legend_lines = 3;
-            sprintf(lmsg[2],"Bullet Proximity");
+            sprintf(lmsg[2],"Shot Proximity");
             legend_line_highlight == 2 ? legend_color[2] = mColor.flash_color : legend_color[2] = 14;
          break;
          case PM_ENEMY_TYPE_BLOCKWALK:
@@ -2134,7 +2134,7 @@ void mwObjectViewer::ov_title(int x1, int x2, int y1, int y2, int color)
          break;
          case PM_ENEMY_TYPE_FLAPPER:
             num_legend_lines = 4;
-            sprintf(lmsg[2],"Bullet Proximity");
+            sprintf(lmsg[2],"Shot Proximity");
             sprintf(lmsg[3],"Height Above Player");
             legend_line_highlight == 2 ? legend_color[2] = mColor.flash_color : legend_color[2] = 14;
             legend_line_highlight == 3 ? legend_color[3] = mColor.flash_color : legend_color[3] = 10;
@@ -2164,7 +2164,7 @@ void mwObjectViewer::ov_title(int x1, int x2, int y1, int y2, int color)
          break;
          case PM_ENEMY_TYPE_TRAKBOT:
             num_legend_lines = 3;
-            sprintf(lmsg[2],"Bullet Proximity");
+            sprintf(lmsg[2],"Shot Proximity");
             legend_line_highlight == 2 ? legend_color[2] = mColor.flash_color : legend_color[2] = 14;
          break;
          case PM_ENEMY_TYPE_CLONER:

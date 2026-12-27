@@ -21,13 +21,16 @@ public:
    void create_regular_level_icons();
    void create_webpage_level_icons();
 
+   void create_title_icons();
+   ALLEGRO_BITMAP * title[400] = {nullptr};
+
 
 private:
    bool profile = false;
    double t0;
 
    int regular_level_icon_size = 200;
-   int regular_level_icon_last_level = 400;
+   int regular_level_icon_last_level = 192;
 
    int webpage_level_icon_size = 200;
    int webpage_level_icon_last_level = 150;
@@ -36,6 +39,8 @@ private:
    int load_icons_to_tilemap();
    int get_level_num_from_filepath(const char* fn);
    bool find_level_icon_index(int &index, int level);
+
+
 
 
    ALLEGRO_BITMAP * tilemap = nullptr;
@@ -49,16 +54,29 @@ extern mwLevelIcons mLevelIcons;
 
 
 /*
-used to draw level icons on gates
-used in visual level select
+
+title bitmaps
+-------------
+because it takes too long (relatively) to draw the framed text level name title, I pre draw them on their own bitmap
+
+
 
 regular level_icons
 -------------------
+used to draw level icons on gates
+used in visual level select
+
 There is a png file for each level in 'bitmaps/level_icons' lev001.png etc...
 These are not saved in git or supplied with release, they are dynamically created when needed
 
 int regular_level_icon_size = 200; // determines their size
 int regular_level_icon_last_level = 400; // determines the max level
+
+normally regular_level_icon_last_level is 198
+if you are playing around with levels above 200 (pretty rare) increase to 400
+on acer 4230 if left at 400 you will get this error:
+Error loading level icons - failed creating video bitmap 2000 x 3200
+
 
 in initial setup, 'load()' is called
 it must be after bitmaps are all created and level data has been setup
@@ -101,9 +119,6 @@ whenever draw is called, if the tilemap needs reloading it is done
 void mwLevelIcons::draw_level_icon(int x, int y, int draw_size, int level)
 {
    if (reload_needed) reload();
-
-
-
 
 
 

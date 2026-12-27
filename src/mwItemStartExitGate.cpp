@@ -358,21 +358,36 @@ void mwItem::draw_level_icon(int i)
    int status = mLevel.data[level].status;
    int color = mLevel.level_status_color[status];
 
+   // profile timer
+   double t0 = al_get_time();
+
+
    // clear background
-   al_draw_filled_rectangle(   lx1,   ly1,   lx2, ly2, mColor.pc[0]);
+   t0 = al_get_time();
+   //al_draw_filled_rectangle(   lx1,   ly1,   lx2, ly2, mColor.pc[0]);
+   tmr_tally[1]+= al_get_time() - t0;
 
    // draw level icon
+   t0 = al_get_time();
    mLevelIcons.draw_level_icon(level, lx1, ly1, size);
+   tmr_tally[2]+= al_get_time() - t0;
 
    // draw frame
+   t0 = al_get_time();
    al_draw_rectangle(          lx1,   ly1-0.5,   lx2+1, ly2+0.5, mColor.pc[color], 1);
+   tmr_tally[3]+= al_get_time() - t0;
 
-   // draw and frame the level name
-   int xc = item[i][4] + 10; // x center of gate tile
-   char name[80];
-   strcpy(name, mLevel.data[level].level_name);
-   if (mLevel.level_stats_show_level_number) sprintf(name, "%d %s", level, mLevel.data[level].level_name);
-   mScreen.draw_framed_text(xc, ly1-9, 0, mFont.pixl, color, 15, name);
+
+   // draw the level name title bitmap
+
+   // x center of gate tile, minus half of title bitmap width
+   int xc = item[i][4] + 10 - al_get_bitmap_width(mLevelIcons.title[level]) / 2;;
+
+   t0 = al_get_time();
+   al_draw_bitmap(mLevelIcons.title[level], xc, ly1-9, 0);
+   tmr_tally[4]+= al_get_time() - t0;
+
+
 }
 
 
@@ -406,6 +421,9 @@ void mwItem::get_gate_tile_index_and_seq(int i, int &gate_tile_index, int &seq)
 
 void mwItem::draw_gate_tile(int i, int size)
 {
+   // profile timer initial value
+   double t0 = al_get_time();
+
    int gate_tile_index = 0;
    int seq = 0;
    get_gate_tile_index_and_seq(i, gate_tile_index, seq);
@@ -416,6 +434,11 @@ void mwItem::draw_gate_tile(int i, int size)
    if (size == 1) al_draw_scaled_bitmap(mBitmap.gate_tile[gate_tile_index][seq], 0, 0, 40, 60,  x-10,  y-39,  40, 60,  0); // full size
    if (size == 2) al_draw_scaled_bitmap(mBitmap.gate_tile[gate_tile_index][seq], 0, 0, 40, 60,  x,     y-9,   20, 30,  0); // half size
    if (size == 3) al_draw_scaled_bitmap(mBitmap.gate_tile[gate_tile_index][seq], 0, 0, 40, 60,  x-5,   y-24,  30, 45,  0); // 3/4 size
+
+
+   tmr_tally[0]+= al_get_time() - t0; // tally draw time
+
+
 }
 
 
@@ -467,24 +490,23 @@ void mwItem::draw_gate_hover_info(int i, int page)
    int status = mLevel.data[level].status;
    int color = mLevel.level_status_color[status];
 
+   mScreen.draw_framed_text(xc, y+21, 0, mFont.pixl, color, 15, " UP - Start Level ");
+   mScreen.draw_framed_text(xc, y+31, 0, mFont.pixl, color, 15, " DOWN - Cycle Info ");
+   if (page == 0) show_page(i,  0, xc, bs, by); // level icon map
+
    if (status == 1) // ready (not completed)
    {
-      mScreen.draw_framed_text(xc, y+21, 0, mFont.pixl, color, 15, " UP - Start Level ");
-      mScreen.draw_framed_text(xc, y+31, 0, mFont.pixl, color, 15, " DOWN - Cycle Info ");
-      if (page == 0) show_page(i,  0, xc, bs, by); // level icon map
       if (page == 1) show_page(i,  7, xc, bs, by); // general (not completed)
       if (page == 2) show_page(i, 12, xc, bs, by); // demo
    }
    if (status > 1) // completed
    {
-      mScreen.draw_framed_text(xc, y+21, 0, mFont.pixl, color, 15, " UP - Start Level ");
-      mScreen.draw_framed_text(xc, y+31, 0, mFont.pixl, color, 15, " DOWN - Cycle Info ");
-      if (page == 0) show_page(i,  0, xc, bs, by); // level icon map
       if (page == 1) show_page(i,  1, xc, bs, by); // general (completed)
       if (page == 2) show_page(i,  2, xc, bs, by); // times
       if (page == 3) show_page(i,  3, xc, bs, by); // purple coins
       if (page == 4) show_page(i, 12, xc, bs, by); // demo
    }
+
 
    // draw the gate tile on top
    if (page != 0) draw_gate_tile(i, 1);
@@ -513,21 +535,25 @@ void mwItem::draw_level_icon_direct_to_screen(int i)
 
    int level = item[i][6];
 
-   // draw from loaded l2 - this should always draw
-   if (l2.valid_level_loaded && l2.last_level_loaded == level)
-   {
-      l2.draw_level3(NULL, level, ex1, ey1, esize, 1, 1, 1, 1, 0, 0 );
-   }
-   // if l2 does not have the level we want, try mLevel
-   else if (mLevel.valid_level_loaded && mLevel.last_level_loaded == level)
-   {
-      mLevel.draw_level2(NULL, ex1, ey1, esize, 1, 1, 1, 1, 0, 0 );
-   }
-   // last resort, draw from stored level icons (low res)
+
+   // in eco draw, draw from stored level icons (low res)
+   if (mLoop.eco_draw) mLevelIcons.draw_level_icon(level, ex1, ey1, esize);
    else
    {
-      mLevelIcons.draw_level_icon(level, ex1, ey1, esize);
+      // draw from loaded l2 - this should always draw
+      if (l2.valid_level_loaded && l2.last_level_loaded == level)
+      {
+         l2.draw_level3(NULL, level, ex1, ey1, esize, 1, 1, 1, 1, 0, 0 );
+      }
+      // if l2 does not have the level we want, try mLevel
+      else if (mLevel.valid_level_loaded && mLevel.last_level_loaded == level)
+      {
+         mLevel.draw_level2(NULL, ex1, ey1, esize, 1, 1, 1, 1, 0, 0 );
+      }
+      // last resort, draw from stored level icons (low res)
+      else mLevelIcons.draw_level_icon(level, ex1, ey1, esize);
    }
+
 
    // draw gate icon on top
    float gx1 = item[i][4] - 10;

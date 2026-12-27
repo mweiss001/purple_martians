@@ -60,6 +60,8 @@ void mwLog::init_log_types()
    i = LOG_TMR_move_enem;          log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_move_enem");
    i = LOG_TMR_draw_tot;           log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_draw_tot");
    i = LOG_TMR_draw_all;           log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_draw_all");
+   i = LOG_TMR_draw_gate;          log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_draw_gate");
+
    i = LOG_TMR_bmsg_add;           log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_bmsg_add");
    i = LOG_TMR_bmsg_draw;          log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_bmsg_draw");
    i = LOG_TMR_scrn_overlay;       log_types[i].group = 2;   strcpy(log_types[i].name, "LOG_TMR_scrn_overlay");

@@ -34,6 +34,8 @@ class mwInput
    void set_controls_to_custom_sets(int s);
 
 
+   int enable_dev_keyboard_shortcuts;
+
    int function_key_fullscreen;
    int function_key_text_double;
    int function_key_debug_overlay;

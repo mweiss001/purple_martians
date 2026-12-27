@@ -812,11 +812,11 @@ int mwVisualLevel::visual_level_select(int max_level)
          quit = 1;
       }
 
-      if (mInput.key[ALLEGRO_KEY_END][3]) // start level editor
-      {
-         mLevel.set_start_level(selected_level);
-         quit = 3;
-      }
+      // if (mInput.key[ALLEGRO_KEY_END][3]) // start level editor
+      // {
+      //    mLevel.set_start_level(selected_level);
+      //    quit = 3;
+      // }
 
       if (mInput.mouse_b[2][0])
       {

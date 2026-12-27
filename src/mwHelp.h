@@ -1,7 +1,7 @@
 // mwHelp.h
 
 
-#define PM_HELP_MAX_LINES 5000
+#define PM_HELP_MAX_LINES 10000
 #define PM_HELP_MAX_LINE_LENGTH 200
 
 

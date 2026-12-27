@@ -259,6 +259,20 @@ void mwGlobalLevelTool::execute()
       mLevel.load_level_by_number(le[x], 1, 1);
 
 
+      // for (int l=0; l<NUM_LIFTS; l++)
+      //    if (mLevel.mLift.cur[l].active)
+      //    {
+      //       printf("lev:%d lift:%d mode:%d \n", le[x], l, mLevel.mLift.cur[l].mode);
+      //    }
+
+
+
+
+
+
+
+
+
 
       // for (int xx=0; xx<100; xx++)
       //    for (int y=0; y<100; y++)

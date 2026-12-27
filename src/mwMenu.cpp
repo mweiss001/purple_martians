@@ -243,19 +243,22 @@ int mwMenu::zmenu(int menu_num, int menu_pos)
       }
       if ( (!(mInput.key[ALLEGRO_KEY_UP][0])) && (!(mLevel.mPlayer.syn[0].up))) up_held = 0;
 
-      if (menu_num == 1) // classic mode
+      if (mInput.enable_dev_keyboard_shortcuts)
       {
-         // shortcut keys
-         if (mInput.key[ALLEGRO_KEY_L][0])                                    return 6; // level editor
-         if (mInput.key[ALLEGRO_KEY_O][0] && mInput.SHFT() && mInput.CTRL() ) return 5; // settings
-         if (mInput.key[ALLEGRO_KEY_D][0])                                    return 66; // demo record
-         if (mInput.key[ALLEGRO_KEY_H][0]&& mInput.SHFT() && mInput.CTRL())   return 8; // help
-      }
-      if (menu_num == 2) // story mode
-      {
-         // shortcut keys
-         if (mInput.key[ALLEGRO_KEY_O][0] && mInput.SHFT() && mInput.CTRL() ) return 3; // settings
-         if (mInput.key[ALLEGRO_KEY_Q][0])                                    return 6; // level editor
+         if (menu_num == 1) // classic mode
+         {
+            // shortcut keys
+            if (mInput.key[ALLEGRO_KEY_L][0])                                    return 6; // level editor
+            if (mInput.key[ALLEGRO_KEY_O][0] && mInput.SHFT() && mInput.CTRL() ) return 5; // settings
+            if (mInput.key[ALLEGRO_KEY_D][0])                                    return 66; // demo record
+            if (mInput.key[ALLEGRO_KEY_H][0]&& mInput.SHFT() && mInput.CTRL())   return 8; // help
+         }
+         if (menu_num == 2) // story mode
+         {
+            // shortcut keys
+            if (mInput.key[ALLEGRO_KEY_O][0] && mInput.SHFT() && mInput.CTRL() ) return 3; // settings
+            if (mInput.key[ALLEGRO_KEY_Q][0])                                    return 6; // level editor
+         }
       }
       if (mInput.key[ALLEGRO_KEY_PGDN][0])   highlight = last_list_item;
       if (mInput.key[ALLEGRO_KEY_PGUP][0])   highlight = 0;

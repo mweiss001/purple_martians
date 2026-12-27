@@ -2162,7 +2162,6 @@ void mwBitmapTools::copy_tiles()
          while (mInput.key[ALLEGRO_KEY_C][0]) mEventQueue.proc(1);
          mGlobalLevelTool.countTiles();
          al_set_target_backbuffer(mDisplay.display);
-
       }
 
 

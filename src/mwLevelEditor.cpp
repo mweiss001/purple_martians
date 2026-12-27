@@ -490,24 +490,24 @@ void mwLevelEditor::process_keypress()
    if (mode == 2) mEditSelection.process_keypress();
    if (mode == 4) mObjectViewer.process_keypress();
 
-   if (mInput.key[ALLEGRO_KEY_H][0]) set_mode(9); // tile Helper
-   if (mInput.key[ALLEGRO_KEY_Q][3]) mBitmapTools.copy_tiles();
-   if (mInput.key[ALLEGRO_KEY_F][3]) mBitmapTools.edit_tile_flags();
-   if (mInput.key[ALLEGRO_KEY_E][3])
+   if (mInput.enable_dev_keyboard_shortcuts)
    {
-      mwTileEditor te;
-      te.edit_tile(0);
+      if (mInput.key[ALLEGRO_KEY_H][0]) set_mode(9); // tile Helper
+      if (mInput.key[ALLEGRO_KEY_Q][3]) mBitmapTools.copy_tiles();
+      if (mInput.key[ALLEGRO_KEY_F][3]) mBitmapTools.edit_tile_flags();
+      if (mInput.key[ALLEGRO_KEY_E][3])
+      {
+         mwTileEditor te;
+         te.edit_tile(0);
+      }
+      if (mInput.key[ALLEGRO_KEY_T][3])
+      {
+         mEditorMain.show_template_overlays = !mEditorMain.show_template_overlays;
+         mBitmap.rebuild_bitmaps();
+         mLevel.init_level_background();
+         al_set_target_backbuffer(mDisplay.display);
+      }
    }
-
-   if (mInput.key[ALLEGRO_KEY_T][3])
-   {
-      mEditorMain.show_template_overlays = !mEditorMain.show_template_overlays;
-      mBitmap.rebuild_bitmaps();
-      mLevel.init_level_background();
-      al_set_target_backbuffer(mDisplay.display);
-   }
-
-
 
    while (mInput.key[ALLEGRO_KEY_ESCAPE][0])
    {

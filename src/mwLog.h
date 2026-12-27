@@ -64,6 +64,8 @@
 
 #define LOG_TMR_draw_tot           80
 #define LOG_TMR_draw_all           81
+#define LOG_TMR_draw_gate          82
+
 #define LOG_TMR_bmsg_add           84
 #define LOG_TMR_bmsg_draw          85
 #define LOG_TMR_scrn_overlay       87

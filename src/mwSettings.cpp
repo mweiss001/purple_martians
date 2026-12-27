@@ -1906,7 +1906,7 @@ void mwSettings::page_info()
 // ---------------------------------------------------------------
 int mwSettings::page_log()
 {
-   int line_spacing = 6;
+   int line_spacing = 5;
    //line_spacing +=  mLoop.pct_y;
    int xa = cfp_x1 + 10;
    int xb = cfp_x2 - 10;
@@ -2005,8 +2005,9 @@ int mwSettings::page_log()
 
    // last section
    xa = cfp_x1 + 10; // restore xa
-   ya = 352;         // static y pos
+   ya = 355;         // static y pos
    ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
+   ya += 1;
 
    if (log_group == 2)
    {
@@ -2022,6 +2023,7 @@ int mwSettings::page_log()
    }
 
    ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
+   ya += 1;
 
    if (mWidget.mButton(5, cfp_txc, 20,   ya, 16,    1, 2, 0, 1,   12, 0, 15, 0, 0, "Start Single Player Game",    0))
    {
@@ -2096,6 +2098,10 @@ void mwSettings::page_misc()
    mWidget.mCheckBox(1, xa, xb, 1, ya, bts, 0, mBitmapTools.make_backup_on_save_bitmap, "Make backup when saving bitmaps", 15, 15, 0);
    ya+=bts+4;
    mWidget.mCheckBox(1, xa, xb, 1, ya, bts, 0, mEditorMain.level_editor_quit_confirmation_dialog, "Level editor quit confirmation dialog", 15, 15, 0);
+   ya+=bts+4;
+   mWidget.mCheckBox(1, xa, xb, 1, ya, bts, 0, mInput.enable_dev_keyboard_shortcuts, "Enable dev keyboard shortcuts", 15, 15, 0);
+   ya+=bts+4;
+   mWidget.mCheckBox(1, xa, xb, 1, ya, bts, 0, mLoop.eco_draw, "Enable eco draw mode (for old hardware)", 15, 15, 0);
    ya+=bts+4;
 
    ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);

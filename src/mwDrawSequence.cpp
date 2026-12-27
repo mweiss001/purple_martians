@@ -85,18 +85,33 @@ void mwDrawSequence::ds_draw(int setup_only, int flip)
    if (setup_only) ds_add_names(i, "d-lift", "draw_lifts");
    else { mLevel.mLift.draw_lifts();  ds_add(i); }
 
-//      if (RA[i-1].avg*1000 > 5) mLoop.eco_draw = 1;
+   // if (RA[i-1].avg*1000 > 5) mLoop.eco_draw = 1;
 
    if (packet_check) mPacketBuffer.check_for_packets();
 
+
    if (setup_only) ds_add_names(i, "d-item", "draw_items");
-   else { mLevel.mItem.draw_items(); ds_add(i); }
+   else
+   {
+      // reset profile tally timer
+      memset(mLevel.mItem.tmr_tally, 0, sizeof(mLevel.mItem.tmr_tally));
+
+      mLevel.mItem.draw_items(); ds_add(i);
+
+      if (mLog.log_types[LOG_TMR_draw_gate].action) // build log entry
+      {
+         mLog.add_tmrf(LOG_TMR_draw_gate, "gico:[%0.4f] libk:[%0.4f] libm:[%0.4f] lifr:[%0.4f] litx:[%0.4f]\n", mLevel.mItem.tmr_tally[0]*1000, mLevel.mItem.tmr_tally[1]*1000, mLevel.mItem.tmr_tally[2]*1000, mLevel.mItem.tmr_tally[3]*1000, mLevel.mItem.tmr_tally[4]*1000);
+      }
+
+
+
+   }
 
 
    if (packet_check) mPacketBuffer.check_for_packets();
 
    if (setup_only) ds_add_names(i, "d-enem", "draw_enemies");
-   else { mLevel.mEnemy.draw_enemies(); ds_add(i); }
+      else { mLevel.mEnemy.draw_enemies(); ds_add(i); }
 
    if (packet_check) mPacketBuffer.check_for_packets();
 

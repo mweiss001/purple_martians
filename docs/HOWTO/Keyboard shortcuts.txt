@@ -1,23 +1,29 @@
 
+
+mInput.enable_dev_keyboard_shortcuts
+
+
 Game Menu
 ---------
 
 in mwMenu.cpp -> zmenu()
 
-
-      if (menu_num == 1) // classic mode
+      if (mInput.enable_dev_keyboard_shortcuts)
       {
-         // shortcut keys
-         if (mInput.key[ALLEGRO_KEY_L][0])                                    return 6; // level editor
-         if (mInput.key[ALLEGRO_KEY_O][0] && mInput.SHFT() && mInput.CTRL() ) return 5; // settings
-         if (mInput.key[ALLEGRO_KEY_D][0])                                    return 66; // demo record
-         if (mInput.key[ALLEGRO_KEY_H][0]&& mInput.SHFT() && mInput.CTRL())   return 8; // help
-      }
-      if (menu_num == 2) // story mode
-      {
-         // shortcut keys
-         if (mInput.key[ALLEGRO_KEY_O][0] && mInput.SHFT() && mInput.CTRL() ) return 3; // settings
-         if (mInput.key[ALLEGRO_KEY_Q][0])                                    return 6; // level editor
+         if (menu_num == 1) // classic mode
+         {
+            // shortcut keys
+            if (mInput.key[ALLEGRO_KEY_L][0])                                    return 6; // level editor
+            if (mInput.key[ALLEGRO_KEY_O][0] && mInput.SHFT() && mInput.CTRL() ) return 5; // settings
+            if (mInput.key[ALLEGRO_KEY_D][0])                                    return 66; // demo record
+            if (mInput.key[ALLEGRO_KEY_H][0]&& mInput.SHFT() && mInput.CTRL())   return 8; // help
+         }
+         if (menu_num == 2) // story mode
+         {
+            // shortcut keys
+            if (mInput.key[ALLEGRO_KEY_O][0] && mInput.SHFT() && mInput.CTRL() ) return 3; // settings
+            if (mInput.key[ALLEGRO_KEY_Q][0])                                    return 6; // level editor
+         }
       }
 
 
@@ -28,24 +34,24 @@ Level Editor
 
 in mLevelEditor.process_keypress()
 
-
-   if (mInput.key[ALLEGRO_KEY_H][0]) set_mode(9); 
-   if (mInput.key[ALLEGRO_KEY_Q][3]) mBitmapTools.copy_tiles();
-   if (mInput.key[ALLEGRO_KEY_F][3]) mBitmapTools.edit_tile_flags();
-   if (mInput.key[ALLEGRO_KEY_E][3])
+   if (mInput.enable_dev_keyboard_shortcuts)
    {
-      mwTileEditor te;
-      te.edit_tile(0);
+      if (mInput.key[ALLEGRO_KEY_H][0]) set_mode(9); // tile Helper
+      if (mInput.key[ALLEGRO_KEY_Q][3]) mBitmapTools.copy_tiles();
+      if (mInput.key[ALLEGRO_KEY_F][3]) mBitmapTools.edit_tile_flags();
+      if (mInput.key[ALLEGRO_KEY_E][3])
+      {
+         mwTileEditor te;
+         te.edit_tile(0);
+      }
+      if (mInput.key[ALLEGRO_KEY_T][3])
+      {
+         mEditorMain.show_template_overlays = !mEditorMain.show_template_overlays;
+         mBitmap.rebuild_bitmaps();
+         mLevel.init_level_background();
+         al_set_target_backbuffer(mDisplay.display);
+      }
    }
-
-   if (mInput.key[ALLEGRO_KEY_T][3])
-   {
-      mEditorMain.show_template_overlays = !mEditorMain.show_template_overlays;
-      mBitmap.rebuild_bitmaps();
-      mScreen.init_level_background();
-      al_set_target_backbuffer(mDisplay.display);
-   }
-
 
 
 Copy Tiles
@@ -56,11 +62,10 @@ S - used for many custom things, manually set in code
 
 
 
-
-
-
 Visual Level Select
 -------------------
+int mwVisualLevel -> visual_level_select(int max_level)
+
 if (mInput.key[ALLEGRO_KEY_END][3]) // start level editor
 {
    mLevel.set_start_level(selected_level);

@@ -712,16 +712,39 @@ void mwLevel::draw_level2(ALLEGRO_BITMAP *b, int mx, int my, int ms, int blocks,
    al_draw_scaled_bitmap(level_buffer, 0, 0, 2000, 2000, mx, my, ms, ms, 0);
 }
 
+
+
 int mwLevel::draw_level3(ALLEGRO_BITMAP *b, int level, int mx, int my, int ms, int blocks, int items, int enemies, int lifts, int players, int shots)
 {
+   // checks if level is already loaded to prevent reloading
    if (load_level_l2(level))
    {
-      draw_level2(b, mx, my, ms, blocks, items, enemies, lifts, players, shots);
+      // checks if level is already drawn to prevent redrawing
+      if (!l2_drawn)
+      {
+         if (!valid_level_loaded) return 0;
+
+         // sets its own level_buffer before drawing
+         al_set_target_bitmap(level_buffer);
+         al_clear_to_color(al_map_rgb(0,0,0));
+
+         if (blocks)  get_new_background();
+         if (lifts)   mLift.draw_lifts();
+         if (items)   mItem.draw_items();
+         if (enemies) mEnemy.draw_enemies();
+         if (players) mPlayer.draw_players(1);
+         if (shots)   mShot.draw_eshots();
+         if (shots)   mShot.draw_pshots();
+
+         l2_drawn = 1;
+      }
+      if (b == NULL) al_set_target_backbuffer(mDisplay.display);
+      else al_set_target_bitmap(b);
+      al_draw_scaled_bitmap(level_buffer, 0, 0, 2000, 2000, mx, my, ms, ms, 0);
       return 1;
    }
    return 0;
 }
-
 
 // this is used to load l2 only, skips stuff that normal load does
 int mwLevel::load_level_l2(int level)
@@ -751,7 +774,6 @@ int mwLevel::load_level_l2(int level)
          l2.mPlayer.syn[p].color = mLevel.mPlayer.syn[p].color;
          l2.mPlayer.syn[p].active = mLevel.mPlayer.syn[p].active;
       }
-
 
       // copy the level_display_region variable from mLevel to l2
       // this is needed to make the transition final variables match what happens when next level is actually loaded
@@ -850,6 +872,8 @@ int mwLevel::find_level_number_from_filename(std::string filename)
 int mwLevel::load_level(const char* filename, int load_only, int fail_silently)
 {
    valid_level_loaded = 0;
+   l2_drawn = 0;
+
 
    //printf("\nmwLevel::load_level_filename(filename:%s, load_only:%d, fail_silently:%d)\n", filename, load_only, fail_silently);
    char msg[1024];
@@ -905,7 +929,6 @@ int mwLevel::load_level(const char* filename, int load_only, int fail_silently)
          if (!mMain.headless_server) init_level_background(); // draw blocks on level_background
          mPlayer.init_player(0, 2);
          mItem.set_player_start_pos(0);
-         mLoop.eco_draw = 0;
       }
       return 1;
    }

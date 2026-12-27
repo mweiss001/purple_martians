@@ -141,6 +141,9 @@ void mwConfig::save_config(int type)
    asci(GAME, mLoop.speed_control_lock)
    asci(GAME, mLoop.frame_speed)
    asci(GAME, mLoop.reset_frame_speed_at_program_start)
+   asci(GAME, mLoop.eco_draw)
+
+
 
    if ((type == 0) || (type == PM_CFG_SAVE_SHOT_CONFIG))
    {
@@ -170,6 +173,9 @@ void mwConfig::save_config(int type)
    asci(FUNCTIONKEYS, mInput.function_key_init_background)
    asci(FUNCTIONKEYS, mInput.function_key_speed_dec)
    asci(FUNCTIONKEYS, mInput.function_key_speed_inc)
+
+   asci(FUNCTIONKEYS, mInput.enable_dev_keyboard_shortcuts)
+
 
 
    if ((type == 0) || (type == PM_CFG_SAVE_DISPLAY))
@@ -232,6 +238,7 @@ void mwConfig::save_config(int type)
    asci(LOGGING, mLog.log_types[LOG_TMR_move_enem].action)
    asci(LOGGING, mLog.log_types[LOG_TMR_draw_tot].action)
    asci(LOGGING, mLog.log_types[LOG_TMR_draw_all].action)
+   asci(LOGGING, mLog.log_types[LOG_TMR_draw_gate].action)
    asci(LOGGING, mLog.log_types[LOG_TMR_bmsg_add].action)
    asci(LOGGING, mLog.log_types[LOG_TMR_bmsg_draw].action)
    asci(LOGGING, mLog.log_types[LOG_TMR_scrn_overlay].action)
@@ -427,6 +434,8 @@ void mwConfig::load_config(int type)
    agci(GAME, mGameState.player_vs_player_shot_damage, 5)
    agci(GAME, mGameState.player_vs_self_shots, 1)
 
+   agci(GAME, mLoop.eco_draw, 0)
+
    if (mLoop.reset_frame_speed_at_program_start) mLoop.frame_speed = 40;
    else
    {
@@ -452,6 +461,9 @@ void mwConfig::load_config(int type)
    agci(FUNCTIONKEYS, mInput.function_key_init_background, 0)
    agci(FUNCTIONKEYS, mInput.function_key_speed_dec,       ALLEGRO_KEY_F7)
    agci(FUNCTIONKEYS, mInput.function_key_speed_inc,       ALLEGRO_KEY_F8)
+
+   agci(FUNCTIONKEYS, mInput.enable_dev_keyboard_shortcuts, 0)
+
 
    agci(SOUND, mSound.sound_on, 1)
    agci(SOUND, mSound.se_scaler, 3)
@@ -506,6 +518,7 @@ void mwConfig::load_config(int type)
    agci(LOGGING, mLog.log_types[LOG_TMR_move_enem].action, 0)
    agci(LOGGING, mLog.log_types[LOG_TMR_draw_tot].action, 0)
    agci(LOGGING, mLog.log_types[LOG_TMR_draw_all].action, 0)
+   agci(LOGGING, mLog.log_types[LOG_TMR_draw_gate].action, 0)
    agci(LOGGING, mLog.log_types[LOG_TMR_bmsg_add].action, 0)
    agci(LOGGING, mLog.log_types[LOG_TMR_bmsg_draw].action, 0)
    agci(LOGGING, mLog.log_types[LOG_TMR_scrn_overlay].action, 0)

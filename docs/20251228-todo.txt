@@ -6,9 +6,24 @@ BUGS!!
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
+sessions table keep state when clicking archive column
+
+add this 
+
+    stateSave: true,
+    stateDuration: -1,
+
+
+new DataTable('#example', {
+    stateSave: true
+});
 
 
 
+
+
+
+level 64 can get stuck in red square
 
 
 ------------------------------------------------------------------------------
@@ -19,15 +34,6 @@ BUGS!!
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
-make it so that clicking on timeline does not change its current view
-
-remove 'D' shortcut from main menu (or make it harder to accidentally use)
-do something with debug shortcut keys
-disable or make them configurable
-
-
-
-
 
 -------------------------------------
 documentation
@@ -37,14 +43,42 @@ code descriptions
 videos
 
 
+---------------------------------------------
+help screens
+---------------------------------------------
+
+level editor main menu
+
+
+viewers:
+lifts will have a lot of changes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-------------------------------------------
+code documentation web pages
+-------------------------------------------
+update sections:
+game moves: to include new player name game move
+level done: many changes
+
 
 I want the logo docs to be much better
 with lots of diagrams, text just does not cut it...
 
 
-what do I really need to do before release?
-test the netgame and server stuff more
-find a windows 7 machine to test on
+
 
 
 ----------------------------------------------------
@@ -55,10 +89,7 @@ figure out linux version
 - appimage?
 can linux have desktop launcher icon?
 can linux run saved files with associations like windows
-
 I am pretty happy with the way I have it now...
-
-can I simply copy the allegro so to a common place?
 
 build a u20 or u22 machine to do linux releases
 
@@ -67,59 +98,13 @@ figure out how to do clion and cmake on linux
 
 
 
----------------------------------------------
-headless server
----------------------------------------------
-
-
----------------------------------------------
-help screens
----------------------------------------------
-
-level editor main menu
 
 
 
-viewers:
-
-all items with stat fall carry
-
-damage - new draw areas and maybe more like clone lift geom
-
-alter - better description of modes..and color
-
-timer...maybe good
-
-trigger..mostly good but maybe lift geo clone
-
-start...now has trigger input also
-
-hider??
-
-gate??
-
-lifts will have a lot of changes
-
-enemies?
-all enemies now have common invisible, invincible, skip count....
-
-
-Events
-make sure all are listed
-also mention about multiple receivers of same event OK, but not multiple senders!!
-
-remove log file viewer...
-does it even work??
-holy shit it kinda does...leave it...
 
 
 
--------------------------------------------
-code documentation
--------------------------------------------
-update sections:
-game moves: to include new player name game move
-level done: many changes
+
 
 
 
@@ -171,16 +156,11 @@ does not work, If they are not in an area they will not show in overworld
 
 
 
-----------------------------------------------------------------------
-web pages to do:
-nothing at the moment....
-----------------------------------------------------------------------
 
 
----------------------------------------------------------------------
-check that viewport has more sensible settings, to reduce vertigo
-might be good...
-----------------------------------------------------------------------
+
+
+
 
 
 
@@ -217,6 +197,7 @@ things I do not want them to be able to change:
 - shot config
 
 
+
 ---------------------------
 more creators
 like cloner trigger pair
@@ -239,7 +220,6 @@ Make much more complex tile replace controls
 show each alt and what it does
 can I even click on the screen to change alt modes?
 
-
 - replace tools in tilehelper
 make more options to do alt blocks, especially with single lines
 
@@ -261,17 +241,6 @@ replace_helper_90_frame(struct tileSet ts, int lv, int type)...to do
 --------------------------------------------------
 settings
 --------------------------------------------------
-
-add to settings:
-- prompt to save when quitting level editor..done
-- make backup when saving level..done
-- make backup when saving tilemaps..done
-- show level numbers in stats..done
-- debug keyboard shortcuts (documented in docs/HOWTO/Keyboard Shortcuts.txt)
-
-
-
-
 
 
 --------------------------------------------
@@ -305,9 +274,6 @@ none of this really matters...fuck it
 
 -----------------------------------------------------------------------------
 
-
-
-
 ----------------------------------
 what if this gmInfo I am generating is saved in a database?
 that was where i was going with the stats thing anyway, was I not?
@@ -323,44 +289,9 @@ test all possible fire directions to see if any would hit an enemy that was not 
 What if I made servers that had leaderboards and best records?
 they would not be able to be gamed, they would have to be played live on the server to count
 
+
 What if I had a server that could host multiple servers? Would each need a separate IP?
 
-----------------------------------------------
-
-
-
-------------------------------------------------------------------------------
-
-
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-sessions to do:
-------------------------------------------------------------------------------
-
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-
-------------------------------------------------------------------------------
-Big things:
-- logging
-- server control/monitoring from web
-- level stats to use database
-- rearrange levels again (too many crappy ones polluting the good/great ones)
-- sessions timeline
-
-
-
-------------------------------------------------------------------------------
-
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-
-------------------------------------------------------------------------------
-
-------------------------------------------------------------------------------
-
-------------------------------------------------------------------------------
 
 ------------------------------------------------------------------------------
 make a way to change settings on remote server
@@ -370,62 +301,12 @@ edit it and send it back
 how big is it? settings.pm is 8K
 why am i scared of 8K? I do server client file transfer all the time
 
-make copy tiles main bitmap scroll down and up if taller than screen height..done
 
 in level editor, when loading new level and cancelling, new level is loaded anyway
 don't know if it is possible to fix, I think the visual preview loads the level...
 
-could I make a way of loading the level without overwriting all the structures?
-
-could I double them all?
-
-could I load them into something like ft?
-
-all this time I have been assuming there is only one l100 item enemy list etc...
-there could be an array
-
-- I could use this for loading levels without overwriting the current one
-- I could use it for ft stuff
-
-I already have almost exactly that with states, do I not ??
 
 
-I had 3 clients sessions running for almost 10 days.
-One day they all showed 'lost server connection'
-in sessions they all still show as open
-2026-01-25 16:49:18	9 13:12:57	825177	192.168.1.155	e6430	open
-2026-01-25 19:19:14	9 10:43:01	816181	192.168.1.113	4230h	open
-2026-01-28 04:59:06	7 01:03:09	608589	192.168.1.153	asp3	open
-
-I have been having some problems playing back server games....
-My thoughts:
-they seem to occur when playing with a bunch of fakekey players...
-things to check...
-when starting new level, is health carried over from previous level?
-when do they join, instantly?? when do they joining when playing back?
-changed it so that next level resets player health to 100...
-now I need to test....did one test good...do some more...did a second one... all good
-
-2026-03-08 07:03:44
-started new server last night around 11
-lev 16, fakekey many clients
-all gms in timeline show as 2H long, or 1H longer than they should
-DST happened, but does not full explain wtf
-actually the wrong durations are only in timeline, they look fine in gm table
-WTF is happening with purple coin counter in multiplayer, it is usually wrong!!
-
-
-right now the main pmh server is running a version that is not compatible with the version on github...multiplayer on main server is broken
-hurry up and fix it!!!
-I think I will just deploy the test version
-
-bump version 7.24.6161_beta
-make release...
-put same version on server
-
-I think I can kill all on server pmh...
-
-all I really need to do is get the latest version on pmh...i think...
 
 I want to make my own custom file dialogs
 especially for load, I want to see what I am loading, visually
@@ -438,31 +319,7 @@ I need some sub areas:
 
 
 
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-even if I change servers, I want to always keep all the sessions and games files
-never lose them!!
 
-
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -484,6 +341,30 @@ never lose them!!
 ------------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+add to settings:
+- prompt to save when quitting level editor..done
+- make backup when saving level..done
+- make backup when saving tilemaps..done
+- show level numbers in stats..done
+- debug keyboard shortcuts (documented in docs/HOWTO/Keyboard Shortcuts.txt)...done
+
+
+
+
+
+make copy tiles main bitmap scroll down and up if taller than screen height..done
+
+make copy tiles main bitmap scroll down and up if taller than screen height..done
+
+
+
+
+---------------------------------------------------------------------
+check that viewport has more sensible settings, to reduce vertigo
+good enough...
+----------------------------------------------------------------------
 
 
 

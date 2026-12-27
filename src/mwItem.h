@@ -28,6 +28,9 @@ class mwItem
    char item_name[30][40];
    int item_tile[30];
 
+   // profile tally timer
+   double tmr_tally[5] = {};
+
 
    mwMessageText mMessageText;
 

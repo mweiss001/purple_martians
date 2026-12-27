@@ -65570,5 +65570,614 @@ function reloadChart()
 I like that a whole lot better!!!
 
 
+pscp -r -pw zaiden m@192.168.1.138:tmp/* c:\pm\web 
+
+
+
+2026-12-24 10:12:36
+make it so that clicking on timeline does not change its current view...done!!!!
+
+
+now do this:
+
+remove 'D' shortcut from main menu (or make it harder to accidentally use)
+do something with debug shortcut keys
+disable or make them configurable
+in what class will I have this variable?
+
+mInput.enable_dev_keyboard_shortcuts;
+
+add to config..done
+add to settings misc...done
+
+respect the setting in:
+zmenu..done 
+mwLevelEditor::process_keypress()..done
+visual level..disabled permanently
+copy tiles...no changes
+
+
+done!!
+
+2026-12-24 10:32:37
+
+
+
+
+find a windows 7 machine to test on
+
+test on an old acer travelmate 4230 laptop...
+failed creating video bitmap 2000x3200
+   int regular_level_icon_size = 200;
+   int regular_level_icon_last_level = 400;
+
+changed to 
+   int regular_level_icon_last_level = 198;
+
+also overworld has almost 100% cpu, I'm willing to bet it is overworld gates
+
+size 200
+80%cpu
+170%cpu when hovering gate
+
+size 100
+80%cpu
+170%cpu when hovering gate
+
+level 2 20%
+
+well its not the icon size
+
+how can I profile this?
+
+I will need to do it little differently
+
+to profile each gate draw I will need to have a tally
+or I could iterate and draw them all in their own loop
+
+   double tmr_tally[100][2] = {0};
+
+         tmr_tally[enemy_type][0]++;                  // tally number of enemies of this type
+         tmr_tally[enemy_type][1]+= al_get_time()-t0; // tally proc time for enemies of this type
+
+
+   if (mLog.log_types[LOG_TMR_move_enem].action) // build log entry
+   {
+      std::string tmp;
+      for (int i=0; i<100; i++)
+         if (tmr_tally[i][1] > 0)
+         {
+            char m[256];
+            sprintf(m, " m-%s:[%0.4f]", enemy_name[i][1], tmr_tally[i][1]*1000);
+            tmp += m;
+         }
+      tmp += "\n";
+      mLog.add_tmr(LOG_TMR_move_enem, tmp.c_str());
+
+
+
+make a new profile log type draw_gate
+added in mwLog.h
+created in void mwLog::init_log_types()
+load and save in mwConfig
+now the list is settings for log profile is slightly too long..fixed
+
+
+now, somewhere I want to do tally for gate
+
+I think I would need the tally timer to be visible in more than one function
+mItem.
+   // profile tally timer
+   double tmr_tally[2] = {};
+
+
+after looking at the profile, clearing the background takes massive amount of time
+
+at least 10 times more than everything else combined
+
+[60][0][21]tmst gico:[0.0675] licr:[0.6295] lico:[0.0903] licf:[0.0471]
+[60][0][22]tmst gico:[0.0666] licr:[0.6323] lico:[0.0892] licf:[0.0475]
+[60][0][23]tmst gico:[0.0657] licr:[0.6254] lico:[0.0885] licf:[0.0457]
+[60][0][24]tmst gico:[0.0656] licr:[0.6292] lico:[0.0888] licf:[0.0458]
+[60][0][25]tmst gico:[0.0733] licr:[0.6470] lico:[0.0930] licf:[0.0534]
+[60][0][26]tmst gico:[0.0663] licr:[0.6309] lico:[0.0894] licf:[0.0453]
+[60][0][27]tmst gico:[0.0660] licr:[0.6306] lico:[0.0881] licf:[0.0451]
+[60][0][28]tmst gico:[0.0651] licr:[0.6270] lico:[0.0896] licf:[0.0461]
+[60][0][29]tmst gico:[0.0684] licr:[0.6331] lico:[0.0898] licf:[0.0455]
+[60][0][30]tmst gico:[0.0675] licr:[0.6322] lico:[0.0899] licf:[0.0462]
+
+with background off cpu on acer is only 15% 
+till gate hover, then 150...
+
+
+wait, I think I was doing it all wrong.....
+
+m36 profile
+[60][0][28]tmst gico:[0.0668] libk:[0.0460] libm:[0.0895] lifr:[0.0450]
+[60][0][29]tmst gico:[0.0662] libk:[0.0454] libm:[0.0884] lifr:[0.0455]
+[60][0][30]tmst gico:[0.0659] libk:[0.0455] libm:[0.0877] lifr:[0.0445]
+
+
+now I can't get anywhere near .6ms
+
+test on acer
+
+[60][0][22]tmst gico:[2.0338] libk:[1.7042] libm:[3.5175] lifr:[3.2921]
+[60][0][23]tmst gico:[3.2354] libk:[1.6673] libm:[3.2059] lifr:[1.7874]
+[60][0][24]tmst gico:[1.9247] libk:[1.6858] libm:[3.1942] lifr:[2.5302]
+[60][0][25]tmst gico:[1.9291] libk:[2.5123] libm:[2.4557] lifr:[2.1760]
+[60][0][26]tmst gico:[2.2740] libk:[1.8311] libm:[2.4526] lifr:[1.8742]
+[60][0][27]tmst gico:[2.6854] libk:[2.5031] libm:[2.5370] lifr:[1.7566]
+[60][0][28]tmst gico:[2.6441] libk:[1.7221] libm:[2.4520] lifr:[2.5142]
+[60][0][29]tmst gico:[2.6940] libk:[2.5148] libm:[2.4969] lifr:[1.7270]
+[60][0][30]tmst gico:[1.9469] libk:[3.0586] libm:[2.4483] lifr:[1.7443]
+[60][0][31]tmst gico:[2.6620] libk:[1.6710] libm:[2.7137] lifr:[1.8478]
+[60][0][32]tmst gico:[1.9241] libk:[2.3165] libm:[2.4668] lifr:[2.4963]
+100 cpu
+
+
+now test with not erasing background
+
+m36
+[60][0][24]tmst gico:[0.0649] libk:[0.0030] libm:[0.0681] lifr:[0.0452]
+[60][0][25]tmst gico:[0.0643] libk:[0.0026] libm:[0.0669] lifr:[0.0463]
+[60][0][26]tmst gico:[0.0650] libk:[0.0021] libm:[0.0676] lifr:[0.0451]
+[60][0][27]tmst gico:[0.0658] libk:[0.0024] libm:[0.0682] lifr:[0.0488]
+[60][0][28]tmst gico:[0.0648] libk:[0.0018] libm:[0.0690] lifr:[0.0467]
+[60][0][29]tmst gico:[0.0657] libk:[0.0022] libm:[0.0670] lifr:[0.0449]
+[60][0][30]tmst gico:[0.0643] libk:[0.0027] libm:[0.0682] lifr:[0.0457]
+[60][0][31]tmst gico:[0.0644] libk:[0.0021] libm:[0.0666] lifr:[0.0466]
+
+acer
+[60][0][35]tmst gico:[2.5339] libk:[0.1096] libm:[2.6207] lifr:[1.8465]
+[60][0][36]tmst gico:[1.8939] libk:[0.1072] libm:[2.5450] lifr:[1.7726]
+[60][0][37]tmst gico:[1.9204] libk:[0.1084] libm:[3.2859] lifr:[1.7936]
+[60][0][38]tmst gico:[1.9032] libk:[0.1072] libm:[2.1625] lifr:[1.8785]
+[60][0][39]tmst gico:[1.9087] libk:[0.1109] libm:[2.4698] lifr:[1.7708]
+[60][0][40]tmst gico:[2.5542] libk:[0.1047] libm:[2.6324] lifr:[1.7738]
+[60][0][41]tmst gico:[1.9512] libk:[0.1102] libm:[1.8829] lifr:[3.2102]
+[60][0][42]tmst gico:[2.5117] libk:[0.1109] libm:[2.5505] lifr:[1.7966]
+[60][0][43]tmst gico:[2.5906] libk:[0.1090] libm:[1.8724] lifr:[1.8028]
+[60][0][44]tmst gico:[2.3842] libk:[0.1121] libm:[1.9056] lifr:[1.7855]
+[60][0][45]tmst gico:[1.8761] libk:[0.1084] libm:[1.8749] lifr:[2.9656]
+80 cpu
+
+better...
+
+I think I am skipping the draw framed title text, profile that too...
+
+
+
+m36
+[60][0][23]tmst gico:[0.0661] libk:[0.0034] libm:[0.0668] lifr:[0.0426] litx:[0.5428]
+[60][0][24]tmst gico:[0.0653] libk:[0.0028] libm:[0.0685] lifr:[0.0436] litx:[0.5393]
+[60][0][25]tmst gico:[0.0647] libk:[0.0026] libm:[0.0680] lifr:[0.0440] litx:[0.5409]
+[60][0][26]tmst gico:[0.0655] libk:[0.0029] libm:[0.0682] lifr:[0.0438] litx:[0.5400]
+[60][0][27]tmst gico:[0.0678] libk:[0.0020] libm:[0.0710] lifr:[0.0441] litx:[0.5402]
+[60][0][28]tmst gico:[0.0661] libk:[0.0019] libm:[0.0691] lifr:[0.0436] litx:[0.5425]
+[60][0][29]tmst gico:[0.0726] libk:[0.0048] libm:[0.0713] lifr:[0.0551] litx:[0.5692]
+[60][0][30]tmst gico:[0.0656] libk:[0.0028] libm:[0.0690] lifr:[0.0440] litx:[0.5440]
+[60][0][31]tmst gico:[0.0657] libk:[0.0028] libm:[0.0684] lifr:[0.0445] litx:[0.5435]
+[60][0][32]tmst gico:[0.0674] libk:[0.0023] libm:[0.0684] lifr:[0.0452] litx:[0.5464]
+acer
+[60][0][28]tmst gico:[2.2185] libk:[0.1133] libm:[1.8989] lifr:[1.7560] litx:[7.6257]
+[60][0][29]tmst gico:[2.0196] libk:[0.1102] libm:[1.9229] lifr:[1.9592] litx:[7.7211]
+[60][0][30]tmst gico:[1.9204] libk:[0.1035] libm:[1.8835] lifr:[1.9210] litx:[7.7532]
+[60][0][31]tmst gico:[1.8976] libk:[0.1084] libm:[1.8866] lifr:[1.7615] litx:[7.8874]
+[60][0][32]tmst gico:[2.0048] libk:[0.1041] libm:[1.8632] lifr:[1.7504] litx:[7.5937]
+[60][0][33]tmst gico:[1.8903] libk:[0.1121] libm:[1.9266] lifr:[2.0079] litx:[7.6060]
+[60][0][34]tmst gico:[1.9309] libk:[0.1102] libm:[1.8810] lifr:[1.7732] litx:[7.6934]
+[60][0][35]tmst gico:[2.0529] libk:[0.1047] libm:[1.8705] lifr:[1.7591] litx:[7.8653]
+
+omg! there it is...that is huge!!
+
+   mScreen.draw_framed_text(xc, ly1-9, 0, mFont.pixl, color, 15, name);
+
+
+void mwScreen::draw_framed_text(int xc, int y, int round, ALLEGRO_FONT *f, int fc, int tc, const char* txt)
+{
+   int bx, by, bw, bh;
+   mFont.mw_get_text_dimensions(f, txt, bx, by, bw, bh);
+
+   int xs = bw/2 + 2;
+   int x1 = xc-xs;
+   int x2 = xc+xs;
+
+   float tfy = y-by+2;
+   float fy1 = y+0.5;
+   float fy2 = y+bh+3.5;
+
+   al_draw_filled_rectangle(       x1, fy1, x2, fy2, mColor.pc[0]);      // clear background
+   al_draw_rounded_rectangle(      x1, fy1, x2, fy2, round, round, mColor.pc[fc], 1); // frame
+   al_draw_textf(f, mColor.pc[tc], xc, tfy, ALLEGRO_ALIGN_CENTER, "%s", txt);
+}
+
+
+
+2026-12-25 08:28:27
+why does this take so long to draw?
+it is called 4 times and always with round 0
+
+
+I could profile this and see what part is taking the longest
+
+[60][0][27]tmst gico:[0.0682] dft0:[0.0892] dft1:[0.0306] dft2:[0.0327] dft3:[0.4143]
+[60][0][28]tmst gico:[0.0650] dft0:[0.0873] dft1:[0.0296] dft2:[0.0304] dft3:[0.4072]
+[60][0][29]tmst gico:[0.0668] dft0:[0.0881] dft1:[0.0292] dft2:[0.0314] dft3:[0.4110]
+[60][0][30]tmst gico:[0.0649] dft0:[0.0884] dft1:[0.0301] dft2:[0.0313] dft3:[0.4055]
+[60][0][31]tmst gico:[0.0630] dft0:[0.0869] dft1:[0.0289] dft2:[0.0306] dft3:[0.4057]
+[60][0][32]tmst gico:[0.0652] dft0:[0.0870] dft1:[0.0292] dft2:[0.0308] dft3:[0.4056]
+[60][0][33]tmst gico:[0.0656] dft0:[0.0870] dft1:[0.0289] dft2:[0.0304] dft3:[0.4043]
+[60][0][34]tmst gico:[0.0696] dft0:[0.0926] dft1:[0.0359] dft2:[0.0366] dft3:[0.4084]
+[60][0][35]tmst gico:[0.0653] dft0:[0.0863] dft1:[0.0290] dft2:[0.0332] dft3:[0.4044]
+
+
+this is the worst:
+   al_draw_textf(f, mColor.pc[tc], xc, tfy, ALLEGRO_ALIGN_CENTER, "%s", txt);
+
+then this:
+   mFont.mw_get_text_dimensions(f, txt, bx, by, bw, bh);
+
+
+I could try to predraw some things...
+level icon title frame and text?
+
+why not?
+
+I would need an array of bitmaps, one for each level
+
+   ALLEGRO_BITMAP * title[400] = {nullptr};
+
+
+then function to create them:
+   void create_title_icons();
+   void recreate_title_icons();
+
+how long does it take to do that?
+
+mwLevelIcons::::create_title_icons() - 24.75ms
+mwLevelIcons::::create_title_icons() - 3.27ms
+mwLevelIcons::::create_title_icons() - 6.03ms
+mwLevelIcons::::create_title_icons() - 6.08ms
+
+when do I want to do this?
+
+when checking achievements to change colors?
+when setting overworld barriers?
+when changing show level num in settings?
+did not do any of those, yet they all work!!
+test on acer
+cpu 60
+
+Ok. I would like to finalize this...make it permament
+
+2026-12-25 10:00:50
+
+Then there is the issue of gate hover taking a lot of time to draw
+
+
+2026-12-26 07:16:23
+
+revisiting the normal gate tile draw
+
+m36 all gates 
+[60][0][143]tmst gico:[0.0754] libk:[0.0037] libm:[0.0770] lifr:[0.0532] litx:[0.0941]
+[60][0][144]tmst gico:[0.0742] libk:[0.0022] libm:[0.0772] lifr:[0.0586] litx:[0.1010]
+[60][0][145]tmst gico:[0.0682] libk:[0.0031] libm:[0.0693] lifr:[0.0471] litx:[0.0901]
+[60][0][146]tmst gico:[0.0676] libk:[0.0022] libm:[0.0685] lifr:[0.0471] litx:[0.0877]
+[60][0][147]tmst gico:[0.0677] libk:[0.0020] libm:[0.0711] lifr:[0.0472] litx:[0.0910]
+[60][0][148]tmst gico:[0.0684] libk:[0.0018] libm:[0.0709] lifr:[0.0481] litx:[0.0926]
+[60][0][149]tmst gico:[0.0692] libk:[0.0027] libm:[0.0702] lifr:[0.0482] litx:[0.0922]
+
+
+acer
+[60][0][148]tmst gico:[1.9118] libk:[0.1078] libm:[2.2210] lifr:[1.7578] litx:[2.7852]
+[60][0][149]tmst gico:[2.1514] libk:[0.1102] libm:[2.0362] lifr:[2.1754] litx:[2.8098]
+[60][0][150]tmst gico:[2.2475] libk:[0.1084] libm:[2.0627] lifr:[1.7628] litx:[2.8197]
+[60][0][151]tmst gico:[1.9297] libk:[0.1066] libm:[1.8681] lifr:[1.7658] litx:[3.2736]
+[60][0][152]tmst gico:[2.2475] libk:[0.1096] libm:[1.8662] lifr:[1.7708] litx:[2.8258]
+[60][0][153]tmst gico:[1.9383] libk:[0.1059] libm:[1.8841] lifr:[1.8139] litx:[2.8560]
+[60][0][154]tmst gico:[2.2826] libk:[0.1090] libm:[1.8730] lifr:[1.9198] litx:[2.8535]
+
+
+what I do not understand is why drawing the title text bitmap takes longer that the gate icon or level icon
+
+how does locking a bitmap work? would that help?
+I do a lot of drawing to level background do I not?
+
+2026-12-26 07:30:33
+
+
+I think I want to move on to hovered...that seems to take a lot...
+
+it looks like hovered redraws everything, every frame
+
+I want to make it able to know that it already has something drawn in l2
+
+this could be a lot worse if muliple players were hovering, could I do this only for local?
+
+
+2026-12-26 07:45:21
+
+what if I add eco_draw to config and settings?
+and maybe a hotkey or serial key to test...
+
+
+do it
+
+   if (serial_key_test("eco"))
+   {
+      mLoop.eco_draw = !mLoop.eco_draw; 
+   }
+
+
+where is it used?
+
+- drawing circles at the end of lift lines
+- draw lift, force to plain rect
+
+where else can I use it?
+
+what if I force hover to do better?
+
+I still want hover to not redraw everytime
+
+How can I tell that l2.level buffer has a good copy?
+
+
+
+class mwLevel
+{
+   public:
+
+   int l2_drawn = 0;
+
+set it to 0 when level is loaded
+
+int mwLevel::load_level(const char* filename, int load_only, int fail_silently)
+{
+   valid_level_loaded = 0;
+   l2_drawn = 0;
+
+then when I draw with 
+
+int mwLevel::draw_level3(ALLEGRO_BITMAP *b, int level, int mx, int my, int ms, int blocks, int items, int enemies, int lifts, int players, int shots)
+{
+   // checks if level is already loaded to prevent reloading
+   if (load_level_l2(level))
+   {
+      // checks if level is already drawn to prevent redrawing
+      if (!l2_drawn)
+      {
+         if (!valid_level_loaded) return 0;
+
+         // sets its own level_buffer before drawing
+         al_set_target_bitmap(level_buffer);
+         al_clear_to_color(al_map_rgb(0,0,0));
+
+         if (blocks)  get_new_background();
+         if (lifts)   mLift.draw_lifts();
+         if (items)   mItem.draw_items();
+         if (enemies) mEnemy.draw_enemies();
+         if (players) mPlayer.draw_players(1);
+         if (shots)   mShot.draw_eshots();
+         if (shots)   mShot.draw_pshots();
+
+         l2_drawn = 1;
+      }
+      if (b == NULL) al_set_target_backbuffer(mDisplay.display);
+      else al_set_target_bitmap(b);
+      al_draw_scaled_bitmap(level_buffer, 0, 0, 2000, 2000, mx, my, ms, ms, 0);
+      return 1;
+   }
+   return 0;
+}
+
+I think this is a big improvement...
+
+2026-12-26 08:23:44
+
+BUG - There is an extra exit in level 16!!!..fixed and tested all demos
+
+
+now do all the things work nicely on acer?
+join server netgame with other player and have them all stand on gates
+added eco check to not draw high res hover level icon...now client only gets to 80 cpu in eco and acer !!!
+call it done....
+then I should add eco draw to setting...
+this is all done...
+
+should I do another release?
+these are non breaking changes...could do later
+
+2026-12-26 09:15:13
+
+do events in help screens....done
+all items with stat fall carry
+all items with stat fall carry..done
+damage - new draw areas and maybe more like clone lift geom..done
+alter - better description of modes..and color..done
+timer...maybe good
+trigger..mostly good but maybe lift geo clone
+start...now has trigger input also
+hider..done
+gate..done
+
+all items done!!!
+
+2026-12-26 11:52:35
+
+next
+
+enemies?
+all enemies now have common invisible, invincible, skip count....
+
+
+<l04>    Controls:
+
+<l09> [] Skip Count <l15>- (for exit counts)
+<l09> [] Invisible  <l15>- Don't draw
+<l09> [] Invincible Shots <l15>- Invincible to shots.
+<l09> [] Invincible Bombs <l15>- Invincible to explosions.
+<l09> [] Invincible Damage <l15>- Invincible to Damage Areas.
+<l09> [] Skip Count Until Cloned <l15>- Skip Count Until Cloned.
+<l09> [] Invisible Until Cloned <l15>- Invisible Until Cloned.
+<l09> [] Invincible Until Cloned <l15>- Invincible Until Cloned.
+
+<l09> [] Skip Count <l15>- (for exit counts)
+<l09> [] Invisible
+<l09> [] Invincible Shots
+<l09> [] Invincible Bombs
+<l09> [] Invincible Damage
+<l09> [] Skip Count Until Cloned
+<l09> [] Invisible Until Cloned
+<l09> [] Invincible Until Cloned
+all enemies done
+
+in viewer legend change bullet prox to shot prox...done
+
+
+2026-12-26 12:54:50
+
+lifts..what needs to change?
+
+
+draw mode
+
+the other mode
+prox run and reset
+prox reset
+what does it even do? I don't know
+lets find out...
+
+         {  0,  "Mode:Normal"  },
+         {  1,  "Mode:Prox Run and Reset" },
+         {  2,  "Mode:Prox Reset" }
+
+
+I think the only difference is mode 2 keeps moving
+mode 1 freezes if player leaves
+both run down the timer and reset the same
+
+anything else?
+
+get ready for some multiplayer!!!
+
+2026-12-27 05:30:00
+
+
+did some awesome multiplayer with linzie, zaiden, kaileb and me!
+
+step 1 - back up everything
+win_copy_to_pmh.bat lin_get_all_session_data purplemartians.org
+
+step 2
+mark for archive and backup only recent
+win_copy_to_pmh.bat lin_export_session_data purplemartians.org
+
+step 3
+test restoring them to o7040
+
+first do a commit...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
