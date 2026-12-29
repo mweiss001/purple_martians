@@ -108,12 +108,12 @@ Each object has 8 history states.
 
 This is a trade off between the amount of memory used and the number of saved states.
 
-8 * 8 * 112384 = 7,192,576 bytes
+8 * 8 * 164660 = 10,538,240 bytes
 </mh3>    
 
 <pre><code class="language-cpp">
 #define NUM_HISTORY_STATES 8
-#define STATE_SIZE 112384
+#define STATE_SIZE 164660
 class mwStateHistory
 {
    char history_state[NUM_HISTORY_STATES][STATE_SIZE];
@@ -220,46 +220,57 @@ This is how the server rewinds state and replays back to current frame.
 
 void mwStateHistory::apply_rewind_state(int frame_num)
 {
-   if (frame_num < 1) return;
-
-   // how many frames to rewind and replay
-   int ff = mPlayer.loc[0].rewind = mLoop.frame_num - frame_num;
-
-   // if same frame as current frame, do nothing
-   if (ff == 0)
+   // if frame_num < 1  or frame_num == current frame, log and do nothing
+   if ((frame_num < 1) || (frame_num == mLoop.frame_num))
    {
-      mLog.addf(LOG_NET_stdf, 0, "stdf rewind [none]\n");
+      mLog.add(LOG_NET_DIF_REWIND, 0, -1, frame_num, 0);
       return;
    }
 
-   // find index of matching frame
+   // search for frame in history
    int indx = -1;
-   for (int i=0; i < NUM_HISTORY_STATES; i++) if (frame_num == history_state_frame_num[i]) indx = i;
+   for (int i=0; i< NUM_HISTORY_STATES; i++) if (frame_num == history_state_frame_num[i]) indx = i;
 
+
+   // frame not found in history
    if (indx == -1)
    {
-      mLog.addf(LOG_NET_stdf, 0, "stdf rewind [%d] not found - ", frame_num);
+      // try to use oldest state
       indx = oldest_state_index;
-      if (indx == -1) mLog.app(LOG_NET_stdf, "oldest frame not valid\n");
-      else mLog.appf(LOG_NET_stdf, "using oldest frame [%d]\n", history_state_frame_num[indx]);
+
+      // oldest state not valid
+      if (indx == -1)
+      {
+         mLog.add(LOG_NET_DIF_REWIND, 1, -1, frame_num);
+         return;
+      }
+      // use oldest state
+      else mLog.add(LOG_NET_DIF_REWIND, 2, -1, frame_num, history_state_frame_num[indx]);
    }
+
 
    if (indx > -1)
    {
-      mLog.addf(LOG_NET_stdf, 0, "stdf rewind to:%d [%d]\n", frame_num, -ff);
+      // update frame number from state, in case it is different from what was passed
+      frame_num = history_state_frame_num[indx];
 
+      // how many frames to rewind
+      int ff = mLevel.mPlayer.loc[0].rewind = mLoop.frame_num - frame_num;
+
+      mLog.add(LOG_NET_DIF_REWIND, 0, -1, frame_num, ff); // rewind to...
+
+      // load state to game vars and set current frame
       mNetgame.state_to_game_vars(history_state[indx]);
       mLoop.frame_num = history_state_frame_num[indx];
 
       // fast forward and save rewind states
-      for (int i=0; i < ff; i++)
+      for (int i=0; i< ff; i++)
       {
          mLoop.loop_frame(1);
          add_state(mLoop.frame_num);
       }
    }
 }</code></pre>
-
 
 
 <a name="Server makes a new state"></a>
@@ -269,24 +280,28 @@ void mwStateHistory::apply_rewind_state(int frame_num)
 This is how the server makes a new state.
 </mh3>    
 
-<pre><code class="language-cpp">void mwNetgame::server_create_new_state(void)
+<pre><code class="language-cpp">void mwNetgame::server_create_new_state()
 {
    // this state is created at the end of the frame, after moves have been applied
    // because of that it is actually the starting point of the next frame
-   // so it is sent and saved with frame_num + 1
+   // so it is saved and sent with frame_num + 1
 
    // it is done this way, rather than wait for the start of the next frame
    // because after the end of the frame, there is a pause before the next frame starts
    // and I want to send new state as soon as possible
 
    int frame_num = mLoop.frame_num + 1;
+
+   // reset dirty_frame
    server_dirty_frame = frame_num;
 
    // this is the server rewind state, not the client base
    mStateHistory[0].add_state(frame_num);
 
-   mLog.addf(LOG_NET_stdf, 0, "stdf save state:%d\n", frame_num);
-   server_send_dif(frame_num); // send to all clients
+   mLog.add(LOG_NET_DIF_CREATE, 0, -1, frame_num);
+
+   // send to all active clients
+   server_send_dif(frame_num);
 }</code></pre>
 
 
@@ -298,25 +313,25 @@ This is how the server makes a new state.
 This is how the server sends a dif states to each active client.
 </mh3>    
 
-<pre><code class="language-cpp">void mwNetgame::server_send_dif(int frame_num) // send dif to all clients
+<pre><code class="language-cpp">void mwNetgame::server_send_dif(int frame_num)
 {
-  for (int p=1; p < NUM_PLAYERS; p++)
-      if ((mPlayer.syn[p].control_method == 2) || (mPlayer.syn[p].control_method == 8))
+   for (int p=1; p < NUM_PLAYERS; p++)
+      if ((mLevel.mPlayer.syn[p].active) && ((mLevel.mPlayer.syn[p].control_method == PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE) || (mLevel.mPlayer.syn[p].control_method == PM_PLAYER_CONTROL_METHOD_CLIENT_ORPHAN)))
       {
          // save current state in history as base for next clients send
          mStateHistory[p].add_state(frame_num);
 
+         // variables for base and dif
          char base[STATE_SIZE] = {0};
          int base_frame_num = 0;
+         char dif[STATE_SIZE];
 
-         // get client's most recent base state (the last one acknowledged to the server)
-         // if not found, leaves base as is (zero)
+         // get client's most recent base state (the last one acknowledged to the server) if not found, leaves base as is (zero)
          mStateHistory[p].get_last_ack_state(base, base_frame_num);
 
-         if (base_frame_num == 0) mPlayer.loc[p].client_base_resets++;
+         if (base_frame_num == 0) mLevel.mPlayer.loc[p].client_base_resets++;
 
          // make a new dif from base and current
-         char dif[STATE_SIZE];
          get_state_dif(base, mStateHistory[p].newest_state, dif, STATE_SIZE);
 
          // break into packet and send to client
@@ -383,27 +398,58 @@ void mwStateHistory::set_ack_state(int frame_num)
 When the client applies a dif state from the server.
 </mh3>    
 
-<pre><code class="language-cpp">void mwNetgame::client_apply_dif(void)
+<pre><code class="language-cpp">void mwNetgame::client_apply_dif()
 {
-...
-   // check if we have a base state that matches dif source
+   int p = mLevel.mPlayer.active_local_player;
+
+   // check if dif is valid
+   if ((client_state_dif_src == -1) || (client_state_dif_dst == -1))
+   {
+      mLog.add(LOG_NET_DIF_APPLY, 0, -1, client_state_dif_src, client_state_dif_dst);
+      return;
+   }
+
+   // check if dif_dest has already been applied (check if dif_dest is less than or equal to newest_state_frame_num)
+   if (client_state_dif_dst < = mStateHistory[p].newest_state_frame_num)
+   {
+      mLog.add(LOG_NET_DIF_APPLY, 1, -1, client_state_dif_src, client_state_dif_dst);
+      return;
+   }
+
+   // if we get this far, we know that dif is valid and dif destination is newer than last applied dif
+
+
+   // now check if we have a base state that matches dif source
    char base[STATE_SIZE] = {0};
    int base_frame_num = 0;
 
-   // finds and sets base matching 'client_state_dif_src' -- if not found, leaves base as is (zero)
-   mStateHistory[p].get_base_state(base, base_frame_num, client_state_dif_src);
-
-   if (base_frame_num == 0)
+   if (client_state_dif_src == 0) mLevel.mPlayer.loc[p].client_base_resets++; // server sent a dif based on zero, leave base as is (all zero)
+   else
    {
-      mPlayer.loc[p].client_base_resets++;
-      if (client_state_dif_src != 0)
+      // finds and sets base matching 'client_state_dif_src' -- if not found, leaves base as is (all zero)
+      mStateHistory[p].get_base_state(base, base_frame_num, client_state_dif_src);
+
+      if (base_frame_num == 0) // base was not found in history
       {
-         int fn = mStateHistory[p].newest_state_frame_num;
-         mLog.appf(LOG_NET_dif_not_applied, "[not applied] [base not found] - resending stak [%d]\n", fn);
-         client_send_stak_packet(fn);
-         return;
+         int fn = mStateHistory[p].newest_state_frame_num; // get newest base we do have
+         if (fn == -1) // no valid base states at all
+         {
+            // do not sent stak with -1 send it with 0
+            client_send_stak_packet(0);
+            mLog.add(LOG_NET_DIF_APPLY, 2, -1, client_state_dif_src, client_state_dif_dst, 0);
+            return;
+         }
+         else
+         {
+            client_send_stak_packet(fn);
+            mLog.add(LOG_NET_DIF_APPLY, 3, -1, client_state_dif_src, client_state_dif_dst, fn);
+            return;
+         }
       }
    }
+
+   // if we got this far, a valid base has been found and we will be applying the dif
+
 
    // apply dif to base
    apply_state_dif(base, client_state_dif, STATE_SIZE);
@@ -412,10 +458,17 @@ When the client applies a dif state from the server.
    state_to_game_vars(base);
    mLoop.frame_num = client_state_dif_dst;
 
+
    // save to history
    mStateHistory[p].add_state(mLoop.frame_num);
 
+
+   // compare dif destination to current frame number
+   int ff = mLevel.mPlayer.loc[p].rewind = mLoop.frame_num - client_state_dif_dst;
+
+   // ------------------------------------------------
    // if we rewound time, play it back
+   // ------------------------------------------------
    if (ff > 0) mLoop.loop_frame(ff);
 
    // send acknowledgment

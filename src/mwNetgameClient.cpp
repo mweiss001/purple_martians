@@ -518,13 +518,14 @@ void mwNetgame::client_apply_dif()
    state_to_game_vars(base);
    mLoop.frame_num = client_state_dif_dst;
 
+
+
    // client keeps track of last dif applied and uses that to quit if no dif applied for a period of time
    mLevel.mPlayer.loc[p].client_last_dif_applied_frame_num = mLoop.frame_num;
 
    // save to history
    mStateHistory[p].add_state(mLoop.frame_num);
    //mStateHistory[p].show_states("save frame:%d to history\n", mLoop.frame_num);
-
 
    // compare dif destination to current frame number
    int ff = mLevel.mPlayer.loc[p].rewind = mLoop.frame_num - client_state_dif_dst;
@@ -602,24 +603,8 @@ void mwNetgame::client_send_cdat_packet(int p)
    mPacketBuffer.PacketPutInt32(data, pos, mLevel.mPlayer.loc[p].comp_move);
    clientSend(data, pos);
    mLevel.mPlayer.loc[p].client_cdat_packets_tx++;
-
-
-//   mLog.log_add_prefixed_textf(LOG_NET_CDAT, p, "tx cdat - move:%d\n", mLevel.mPlayer.loc[p].comp_move);
-//   mLog.add_log_net_db_row(LOG_NET_CDAT, 0, 0, "tx cdat - move:%d", mLevel.mPlayer.loc[p].comp_move);
-
-//   mLog.add(LOG_NET_CDAT, 0, mLevel.mPlayer.loc[p].comp_move);
-
    mLog.add(LOG_NET_CDAT, 0, p, mLevel.mPlayer.loc[p].comp_move);
-
-
 }
-
-
-
-
-
-
-
 
 
 
@@ -635,8 +620,10 @@ void mwNetgame::client_send_stak_packet(int ack_frame)
    mPacketBuffer.PacketPutInt32(data, pos, p);
    mPacketBuffer.PacketPutInt32(data, pos, ack_frame);
    mPacketBuffer.PacketPutInt32(data, pos, mLoop.frame_num);
+
    mPacketBuffer.PacketPutDouble(data, pos, mLevel.mPlayer.loc[p].client_chase_fps);
    mPacketBuffer.PacketPutDouble(data, pos, mLevel.mPlayer.loc[p].pdsync_avg);
+
    mPacketBuffer.PacketPutInt32(data, pos, mLevel.mPlayer.loc[p].rewind);
    mPacketBuffer.PacketPutDouble(data, pos, mLevel.mPlayer.loc[p].client_loc_plr_cor);
    mPacketBuffer.PacketPutDouble(data, pos, mLevel.mPlayer.loc[p].client_rmt_plr_cor);

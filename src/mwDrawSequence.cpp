@@ -102,11 +102,7 @@ void mwDrawSequence::ds_draw(int setup_only, int flip)
       {
          mLog.add_tmrf(LOG_TMR_draw_gate, "gico:[%0.4f] libk:[%0.4f] libm:[%0.4f] lifr:[%0.4f] litx:[%0.4f]\n", mLevel.mItem.tmr_tally[0]*1000, mLevel.mItem.tmr_tally[1]*1000, mLevel.mItem.tmr_tally[2]*1000, mLevel.mItem.tmr_tally[3]*1000, mLevel.mItem.tmr_tally[4]*1000);
       }
-
-
-
    }
-
 
    if (packet_check) mPacketBuffer.check_for_packets();
 
@@ -157,7 +153,7 @@ void mwDrawSequence::ds_draw(int setup_only, int flip)
    else
    {
       for (int i=0; i<500; i++)
-         if ((mLevel.mItem.item[i][0] == 10) && (!strncmp(mLevel.mItem.mMessageText.get_text(i).c_str(), "Level Statistics", 16)))
+         if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_MESSAGE) && (!strncmp(mLevel.mItem.mMessageText.get_text(i).c_str(), "Level Statistics", 16)))
             mLevel.mItem.draw_pmsg(i, mLevel.mItem.item[i][4], mLevel.mItem.item[i][5], 0);
       ds_add(i);
    }
@@ -195,18 +191,18 @@ void mwDrawSequence::ds_draw(int setup_only, int flip)
    else
    {
       for (int c=0; c<500; c++)
-         if ((mLevel.mItem.item[c][0] == 2) && (mLevel.mItem.item[c][6] == 1)) mLevel.mItem.draw_purple_coin_screen_direct(c);
+         if ((mLevel.mItem.item[c][0] == PM_ITEM_TYPE_BONUS) && (mLevel.mItem.item[c][6] == 1)) mLevel.mItem.draw_purple_coin_screen_direct(c);
       ds_add(i);
    }
 
 
-//   if (setup_only) ds_add_names(i, "vpod", "vinepods direct to screen");
-//   else
-//   {
-//      for (int e=0; e<100; e++)
-//         if (mEnemy.Ei[e][0] == 7) mEnemy.draw_vinepod_screen_direct(e); // vinepod
-//      add(i);
-//   }
+   // if (setup_only) ds_add_names(i, "vpod", "vinepods direct to screen");
+   // else
+   // {
+   //    for (int e=0; e<100; e++)
+   //       if (mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_VINEPOD) mLevel.mEnemy.draw_vinepod_screen_direct(e);
+   //    ds_add(i);
+   // }
 
 
    if (packet_check) mPacketBuffer.check_for_packets();
@@ -221,7 +217,7 @@ void mwDrawSequence::ds_draw(int setup_only, int flip)
    else
    {
       for (int e=0; e<100; e++)
-         if (mLevel.mEnemy.Ei[e][0] == 19) mLevel.mEnemy.draw_crew_screen_direct(e);
+         if (mLevel.mEnemy.Ei[e][0] == PM_ENEMY_TYPE_CREW) mLevel.mEnemy.draw_crew_screen_direct(e);
       ds_add(i);
    }
 

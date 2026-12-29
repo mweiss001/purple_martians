@@ -459,7 +459,7 @@ void mwSettings::page_main()
          mLevel.set_start_level(1); // make sure we are on overworld
       }
 
-      mScreen.set_map_var();
+      mScreen.set_menu_logo_level_positions_and_sizes();
 
    }
 
@@ -1699,7 +1699,7 @@ void mwSettings::page_double()
    ya+=12 + line_spacing;
 
 
-   if (mWidget.mButton(5, cfp_txc, 20,   ya, bts,    1, 2, 0, 1,   fc, 0, tc, 0, 0, "Set to Auto Mode",  0)) mDisplay.set_saved_display_transform(0);
+   if (mWidget.mButton(5, cfp_txc, 20,   ya, bts,    1, 2, 0, 1,   fc, 0, tc, 0, 0, "Set to Auto Mode",  0)) mDisplay.set_display_transform(0);
 
 
    ya = cfp_draw_line(xa-6, xb+6, ya, line_spacing, tc);
@@ -1726,7 +1726,7 @@ void mwSettings::page_double()
    xa = xa+200;
    xb = cfp_x2 - 30;
 
-   if (mWidget.mButton(0, xa, xb,   ya, bts,    1, 2, 0, 1,   e, 0, 15, 0, 0, "Set New Value Now",  0)) mDisplay.set_saved_display_transform(newval);
+   if (mWidget.mButton(0, xa, xb,   ya, bts,    1, 2, 0, 1,   e, 0, 15, 0, 0, "Set New Value Now",  0)) mDisplay.set_display_transform(newval);
    xa = cfp_x1 + 10;
    xb = cfp_x2 - 10;
 
@@ -1737,7 +1737,7 @@ void mwSettings::page_double()
    if (mWidget.mButton(5, cfp_txc, 20,   ya, bts,    1, 2, 0, 1,   11, 0, 15, 0, 0, "Reset all to defaults",  0))
    {
       mDisplay.display_transform_double_max = 3;
-      mDisplay.set_saved_display_transform(0);
+      mDisplay.set_display_transform(0);
       newval = mDisplay.display_transform_double;
    }
 }

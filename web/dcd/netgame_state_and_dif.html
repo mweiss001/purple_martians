@@ -88,18 +88,25 @@ The server's game state is periodically sent to clients to keep them in sync.
 
 <pre><code class="language-cpp">// Variables used for netgame state exchange
 
-mPlayer.syn         :  2304
-mEnemy.Ei           : 12800
-mEnemy.Ef           :  6400
-mItem.item          : 32000
-mItem.itemf         :  8000
-mLift.cur           :  4480
-mLevel.l            : 40000
-mShot.p             :  1200
-mShot.e             :  1200
-mTriggerEvent.event :  4000
---------------------:------
-total               :112384 bytes</code></pre>
+mPlayer.syn                 :  2080
+mEnemy.Ei                   : 12800
+mEnemy.Ef                   :  6400
+mItem.item                  : 32000
+mItem.itemf                 :  8000
+mLift.cur                   :  3840
+mLift.stp                   : 25600
+mLevel.l                    : 40000
+mShot.p                     :  1200
+mShot.e                     :  1200
+mTriggerEvent.event         :  4000
+mGameState                  :    60
+mMessageTextA               :  5000
+mLevel.area_array           :  1600
+mLevel.data                 : 17600
+mLevel.overworld_area_array :  2560
+mGameEvent.last_20          :   720
+----------------------------:------
+total                       :164660 bytes</code></pre>
 
 
 <a name="Combining game state variables into 'state'"></a>
@@ -116,7 +123,7 @@ They contain the entire game state for a specific frame.
 This is how data is put into a 'state', and how it is retrieved:
 </mh3>
 
-<pre><code class="language-cpp">#define STATE_SIZE 112384
+<pre><code class="language-cpp">#define STATE_SIZE 164660
 
 char state[STATE_SIZE];
 
@@ -126,33 +133,50 @@ state_to_game_vars(state) // get game variables from 'state'
 void mwNetgame::game_vars_to_state(char * b)
 {
    int sz = 0, offset = 0;
-   offset += sz; sz = sizeof(mPlayer.syn);         memcpy(b+offset, mPlayer.syn,         sz);
-   offset += sz; sz = sizeof(mEnemy.Ei);           memcpy(b+offset, mEnemy.Ei,           sz);
-   offset += sz; sz = sizeof(mEnemy.Ef);           memcpy(b+offset, mEnemy.Ef,           sz);
-   offset += sz; sz = sizeof(mItem.item);          memcpy(b+offset, mItem.item,          sz);
-   offset += sz; sz = sizeof(mItem.itemf);         memcpy(b+offset, mItem.itemf,         sz);
-   offset += sz; sz = sizeof(mLift.cur);           memcpy(b+offset, mLift.cur,           sz);
-   offset += sz; sz = sizeof(mLevel.l);            memcpy(b+offset, mLevel.l,            sz);
-   offset += sz; sz = sizeof(mShot.p);             memcpy(b+offset, mShot.p,             sz);
-   offset += sz; sz = sizeof(mShot.e);             memcpy(b+offset, mShot.e,             sz);
-   offset += sz; sz = sizeof(mTriggerEvent.event); memcpy(b+offset, mTriggerEvent.event, sz);
+   offset += sz; sz = sizeof(mLevel.mPlayer.syn);              memcpy(b+offset, mLevel.mPlayer.syn,              sz);
+   offset += sz; sz = sizeof(mLevel.mEnemy.Ei);                memcpy(b+offset, mLevel.mEnemy.Ei,                sz);
+   offset += sz; sz = sizeof(mLevel.mEnemy.Ef);                memcpy(b+offset, mLevel.mEnemy.Ef,                sz);
+   offset += sz; sz = sizeof(mLevel.mItem.item);               memcpy(b+offset, mLevel.mItem.item,               sz);
+   offset += sz; sz = sizeof(mLevel.mItem.itemf);              memcpy(b+offset, mLevel.mItem.itemf,              sz);
+   offset += sz; sz = sizeof(mLevel.mLift.cur);                memcpy(b+offset, mLevel.mLift.cur,                sz);
+   offset += sz; sz = sizeof(mLevel.mLift.stp);                memcpy(b+offset, mLevel.mLift.stp,                sz);
+   offset += sz; sz = sizeof(mLevel.l);                        memcpy(b+offset, mLevel.l,                        sz);
+   offset += sz; sz = sizeof(mLevel.mShot.p);                  memcpy(b+offset, mLevel.mShot.p,                  sz);
+   offset += sz; sz = sizeof(mLevel.mShot.e);                  memcpy(b+offset, mLevel.mShot.e,                  sz);
+   offset += sz; sz = sizeof(mTriggerEvent.event);             memcpy(b+offset, mTriggerEvent.event,             sz);
+   offset += sz; sz = sizeof(mGameState);                      memcpy(b+offset, &mGameState,                     sz);
+   offset += sz; sz = sizeof(mLevel.area_array);               memcpy(b+offset, mLevel.area_array,               sz);
+   offset += sz; sz = sizeof(mLevel.data);                     memcpy(b+offset, mLevel.data,                     sz);
+   offset += sz; sz = sizeof(mLevel.overworld_area_array);     memcpy(b+offset, mLevel.overworld_area_array,     sz);
+   if (!ima_client) mGameEvent.fill_last_20();
+   offset += sz; sz = sizeof(mGameEvent.last_20);              memcpy(b+offset, mGameEvent.last_20,              sz);
+   mLevel.mItem.mMessageText.VtoA();
+   offset += sz; sz = sizeof(mLevel.mItem.mMessageText.messageTextA); memcpy(b+offset, mLevel.mItem.mMessageText.messageTextA, sz);
 }
 
 void mwNetgame::state_to_game_vars(char * b)
 {
    int sz = 0, offset = 0;
-   sz = sizeof(mPlayer.syn);         memcpy(mPlayer.syn,         b+offset, sz); offset += sz;
-   sz = sizeof(mEnemy.Ei);           memcpy(mEnemy.Ei,           b+offset, sz); offset += sz;
-   sz = sizeof(mEnemy.Ef);           memcpy(mEnemy.Ef,           b+offset, sz); offset += sz;
-   sz = sizeof(mItem.item);          memcpy(mItem.item,          b+offset, sz); offset += sz;
-   sz = sizeof(mItem.itemf);         memcpy(mItem.itemf,         b+offset, sz); offset += sz;
-   sz = sizeof(mLift.cur);           memcpy(mLift.cur,           b+offset, sz); offset += sz;
-   sz = sizeof(mLevel.l);            memcpy(mLevel.l,            b+offset, sz); offset += sz;
-   sz = sizeof(mShot.p);             memcpy(mShot.p,             b+offset, sz); offset += sz;
-   sz = sizeof(mShot.e);             memcpy(mShot.e,             b+offset, sz); offset += sz;
-   sz = sizeof(mTriggerEvent.event); memcpy(mTriggerEvent.event, b+offset, sz); offset += sz;
-}
-</code></pre>
+   sz = sizeof(mLevel.mPlayer.syn);              memcpy(mLevel.mPlayer.syn,              b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.mEnemy.Ei);                memcpy(mLevel.mEnemy.Ei,                b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.mEnemy.Ef);                memcpy(mLevel.mEnemy.Ef,                b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.mItem.item);               memcpy(mLevel.mItem.item,               b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.mItem.itemf);              memcpy(mLevel.mItem.itemf,              b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.mLift.cur);                memcpy(mLevel.mLift.cur,                b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.mLift.stp);                memcpy(mLevel.mLift.stp,                b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.l);                        memcpy(mLevel.l,                        b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.mShot.p);                  memcpy(mLevel.mShot.p,                  b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.mShot.e);                  memcpy(mLevel.mShot.e,                  b+offset, sz); offset += sz;
+   sz = sizeof(mTriggerEvent.event);             memcpy(mTriggerEvent.event,             b+offset, sz); offset += sz;
+   sz = sizeof(mGameState);                      memcpy(&mGameState,                     b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.area_array);               memcpy(mLevel.area_array,               b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.data);                     memcpy(mLevel.data,                     b+offset, sz); offset += sz;
+   sz = sizeof(mLevel.overworld_area_array);     memcpy(mLevel.overworld_area_array,     b+offset, sz); offset += sz;
+   sz = sizeof(mGameEvent.last_20);              memcpy(mGameEvent.last_20,              b+offset, sz); offset += sz;
+   if (ima_client) mGameEvent.client_add();
+   sz = sizeof(mLevel.mItem.mMessageText.messageTextA); memcpy(mLevel.mItem.mMessageText.messageTextA, b+offset, sz); offset += sz;
+   mLevel.mItem.mMessageText.AtoV();
+}</code></pre>
 
 
 <a name="State variables"></a>
@@ -163,7 +187,7 @@ void mwNetgame::state_to_game_vars(char * b)
 
 Clients also use 2 local states for building and decompressing difs
 </mh3>
-<pre><code class="language-cpp">#define STATE_SIZE 112384
+<pre><code class="language-cpp">#define STATE_SIZE 164660
 
 // local client's buffer for building compressed dif from packets
 char client_state_buffer[STATE_SIZE];
@@ -180,7 +204,7 @@ int  client_state_dif_dst;          // dst frame_num</code></pre>
 
 
 <mh3>
-States are quite large, (over 100K) so two methods of compression are used before sending them over the network.
+States are quite large, (over 160K) so two methods of compression are used before sending them over the network.
 
 I use the amazing compression library 'zlib' for this.
 
@@ -188,7 +212,7 @@ zlib is: (from their own documentation at zlib.net)
 
 A Massively Spiffy Yet Delicately Unobtrusive Compression Library (Also Free, Not to Mention Unencumbered by Patents)
 
-zlib alone will compress the 100K to approximately 6-8K.
+zlib alone will compress the 160K to approximately 6-8K.
 
 Using a differential method before compressing with zlib results in approximately 500-1100 bytes.
 

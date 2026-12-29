@@ -69,13 +69,16 @@
         
 
 <mh3>
-Each level is 100 x 100 tiles or 2000 x 2000 pixels.
+Each level is 100x100 tiles or 2000x2000 pixels.
 
-The level array is a 100 x 100 array of integers, one for each tile in the level.
+The level array is a 100x100 array of integers, one for each tile in the level.
 </mh3>    
 <pre><code class="language-cpp">int mLevel.l[100][100];</code></pre>
-<mh3>
-Each integer is an index to the tile that is drawn at that position on the level. (see <a href="tiles.html" target="_top">tiles</a> and <a href="block_flags.html" target="_top">blocks</a>)
+<mh3>Each integer has 2 functions:
+
+The lowest 11 bits (0-2047) specify the <a href="tiles.html" target="_top">tile</a> drawn at that position in the level.
+
+The upper 21 bits are used as <a href="block_flags.html" target="_top">flags</a> to determine how the block acts.
  </mh3>      
 <a name="Drawing the level"></a><mh7>Drawing the level</mh7>
 
@@ -88,14 +91,22 @@ Two bitmaps are used, each the size of the entire level (2000x2000):
 <mh3>
 When a level is loaded, all 10,000 tiles are drawn to the level_background.
 </mh3>
-<pre><code class="language-cpp">void init_level_background(void) // fill level_background with blocks and lift lines
+<pre><code class="language-cpp">void mwLevel::init_level_background() // fill level_background with block tiles
 {
    al_set_target_bitmap(level_background);
    al_clear_to_color(al_map_rgb(0,0,0));
+
+   al_hold_bitmap_drawing(1);
    for (int x=0; x<100; x++)
       for (int y=0; y<100; y++)
-         al_draw_bitmap(tile[l[x][y]], x*20, y*20, 0);
-   draw_lift_lines();
+      {
+         // mask tile to remove flags and get only tile number
+         int tile = l[x][y] & PM_BTILE_TILENUM_MASK;
+
+         // only draw tile if non-zero
+         if (tile) al_draw_bitmap(mBitmap.tile[tile], x*20, y*20, 0);
+      }
+   al_hold_bitmap_drawing(0);
 }</code></pre>
 <mh3>
 Because of the time it takes to draw all 10,00 tiles, they are predrawn on the level_background and only redrawn if they have to be.
@@ -110,45 +121,28 @@ This is the base background that is copied to level_buffer every frame and then 
 <mh3>
 This happens every frame.
 </mh3>
-<pre><code class="language-cpp">void mwDrawSequence::draw(int setup_only)
+<pre><code class="language-cpp">void mwDrawSequence::ds_draw()
 {
-   mScreen.get_new_background(1);
-   mLift.draw_lifts();
-   mItem.draw_items();
-   mEnemy.draw_enemies();
-   mShot.draw_eshots();
-   mShot.draw_pshots();
-   mPlayer.draw_players();
-   mItem.erase_hider_areas();
+   mLevel.get_new_background();
 
-   // draw gate info
-   for (int p=0; p < NUM_PLAYERS; p++)
-	  if ((mPlayer.syn[p].active) && (mPlayer.syn[p].marked_gate != -1))
-         mItem.draw_gate_info(mPlayer.syn[p].marked_gate);
+   mLevel.mLift.draw_lifts();
+   mLevel.mItem.draw_items();
+   mLevel.mEnemy.draw_enemies();
+   mLevel.mShot.draw_eshots();
+   mLevel.mShot.draw_pshots();
+   mLevel.mPlayer.draw_players(0);
+   mLevel.mItem.erase_hider_areas();
 
-   // draw level stats
-   for (int i=0; i < 500; i++)
-      if ((mItem.item[i][0] == 10) && (!strncmp(mItem.pmsgtext[i], "Level Statistics", 16)))
-         mItem.draw_message(i, 0, 0, 0);
+   mLevel.draw_scaled_level_region_to_display();
 
-   mScreen.draw_scaled_level_region_to_display(0);
+   // ---------------------------------------------------------------
+   // after this we are drawing directly on screen
+   // ---------------------------------------------------------------
 
-   // draw purple coins directly on the screen, so they scale nicely
-   for (int c=0; c < 500; c++)
-      if ((mItem.item[c][0] == 2) && (mItem.item[c][6] == 3)) mItem.draw_purple_coin_screen_direct(c);
-
-   // draw players directly on the screen, so they scale nicely
-   for (int p=0; p < NUM_PLAYERS; p++)
-      if (mPlayer.syn[p].active) mPlayer.draw_player_direct_to_screen(p);
-
-   // do this so that that local player is always drawn on top
-   mPlayer.draw_player_direct_to_screen(mPlayer.active_local_player);
-
-   // draw npc crew directly on the screen, so they scale nicely
-   for (int e=0; e < 100; e++)
-      if (mEnemy.Ei[e][0] == 19) mEnemy.draw_crew_screen_direct(e);
+   mLevel.mPlayer.draw_players_direct_to_screen();
 
    mScreen.draw_screen_overlay();
+
    al_flip_display();
 }</code></pre>
 
@@ -157,7 +151,7 @@ This happens every frame.
 
 - most objects are drawn on level_buffer (lifts, items, enemies, shots...)
 
-- the visible region of level_buffer is scaled to the screen buffer by calling: 'mScreen.draw_scaled_level_region_to_display(0)'
+- the visible region of level_buffer is scaled to the screen buffer by calling: 'draw_scaled_level_region_to_display()'
 
 - some objects are drawn directly to the screen buffer so they scale nicely
 
@@ -168,105 +162,29 @@ This happens every frame.
 </mh3>
 
 <a name="Get new background"></a><mh7>Get new background</mh7>
-<pre><code class="language-cpp">void mwScreen::get_new_background(int full)
+<pre><code class="language-cpp">void mwLevel::get_new_background()
 {
-   al_set_target_bitmap(mBitmap.level_buffer);
-   if (full) al_draw_bitmap(mBitmap.level_background, 0, 0, 0);
-   else
-   {
-      // this only grabs the visible region, in the interests of speed
-      int x = level_display_region_x - 20; if (x < 0) x = 0;
-      int y = level_display_region_y - 20; if (y < 0) y = 0;
-      int w = level_display_region_w + 40; if (x+w > 2000) w = 2000-x;
-      int h = level_display_region_h + 40; if (y+h > 2000) h = 2000-y;
-      al_draw_bitmap_region(mBitmap.level_background, x, y, w, h, x, y, 0);
-   }
+   al_set_target_bitmap(level_buffer);
+   al_draw_bitmap(level_background, 0, 0, 0);
 }</code></pre>
 
-
-<mh3>
-</mh3>
+<mh3></mh3>
 
 
 <a name="Draw scaled level region to display"></a><mh7>Draw scaled level region to display</mh7>
-<pre><code class="language-cpp">void mwScreen::draw_scaled_level_region_to_display(int type)
+<pre><code class="language-cpp">void mwLevel::draw_scaled_level_region_to_display()
 {
-   set_screen_display_variables();
-   if (type != 3) set_level_display_region_xy();
-
    al_set_target_backbuffer(mDisplay.display);
    al_clear_to_color(al_map_rgb(0,0,0));
-   draw_screen_frame();
 
-   int ldrx = level_display_region_x;
-   int ldry = level_display_region_y;
-   int ldrw = level_display_region_w;
-   int ldrh = level_display_region_h;
+   set_screen_display_variables();
+   set_level_display_region_xy();
 
    // draw the level region from level buffer to display
-   al_draw_scaled_bitmap(mBitmap.level_buffer, ldrx, ldry, ldrw, ldrh, screen_display_x, screen_display_y, screen_display_w, screen_display_h, 0);
-
-
-   // show viewport hysteresis rectangle
-   if ((viewport_show_hyst) && (viewport_mode != 0))
-   {
-      int col = 12;
-
-      int x_size = ldrw * viewport_x_div/2;
-      int y_size = ldrh * viewport_y_div/2;
-      float hx1 = mDisplay.SCREEN_W/2 - x_size * mDisplay.scale_factor_current;
-      float hx2 = mDisplay.SCREEN_W/2 + x_size * mDisplay.scale_factor_current;
-      float hy1 = mDisplay.SCREEN_H/2 - y_size * mDisplay.scale_factor_current;
-      float hy2 = mDisplay.SCREEN_H/2 + y_size * mDisplay.scale_factor_current;
-      al_draw_rectangle(hx1, hy1, hx2, hy2, mColor.pc[col], 0);
-
-      // if clamped by hyst region show line in different color
-      col = 10;
-      if (ldr_xmn_h) al_draw_line(hx1, hy1, hx1, hy2, mColor.pc[col], 1 );
-      if (ldr_xmx_h) al_draw_line(hx2, hy1, hx2, hy2, mColor.pc[col], 1 );
-      if (ldr_ymn_h) al_draw_line(hx1, hy1, hx2, hy1, mColor.pc[col], 1 );
-      if (ldr_ymx_h) al_draw_line(hx1, hy2, hx2, hy2, mColor.pc[col], 1 );
-
-      // if clamped by entire region show line in  in different color and one pixel bigger
-      col = 14;
-      if (ldr_xmn_a) al_draw_line(hx1-1, hy1, hx1-1, hy2, mColor.pc[col], 1 );
-      if (ldr_xmx_a) al_draw_line(hx2+1, hy1, hx2+1, hy2, mColor.pc[col], 1 );
-      if (ldr_ymn_a) al_draw_line(hx1, hy1-1, hx2, hy1-1, mColor.pc[col], 1 );
-      if (ldr_ymx_a) al_draw_line(hx1, hy2+1, hx2, hy2+1, mColor.pc[col], 1 );
-   }
-
-
-   // in level editor mode, if the level is smaller than the screen edges, draw thin lines to show where it ends...
-   if (type == 3)
-   {
-      int c = mPlayer.syn[mPlayer.active_local_player].color;
-      int bw = BORDER_WIDTH;
-      int sbx = screen_display_x;
-      int sby = screen_display_y;
-      int sbw = mDisplay.SCREEN_W-bw*2; // recalc because these have been modified
-      int sbh = mDisplay.SCREEN_H-bw*2;
-      int xdraw = 0;
-      int ydraw = 0;
-      int xl=mDisplay.SCREEN_W-bw; // default screen edge positions
-      int yl=mDisplay.SCREEN_H-bw;
-      float sls = mDisplay.scale_factor_current * 2000; // sls = scaled level size
-      if (sls < sbw)
-      {
-         xl = sbx+sls;
-         xdraw = 1;
-      }
-      if (sls < sbh)
-      {
-         yl = sby+sls;
-         ydraw = 1;
-      }
-      if (xdraw) al_draw_line(xl, bw, xl, yl, mColor.pc[c], 0);
-      if (ydraw) al_draw_line(bw, yl, xl, yl, mColor.pc[c], 0);
-   }
+   al_draw_scaled_bitmap(level_buffer, level_display_region_x, level_display_region_y, level_display_region_w, level_display_region_h, screen_display_x, screen_display_y, screen_display_w, screen_display_h, 0);
 }
 
-
-void mwScreen::set_screen_display_variables(void)
+void mwLevel::set_screen_display_variables()
 {
 // ----------------------------------------------------------------------
 // step 1 - determine x, y, width and height to draw on the screen
@@ -275,7 +193,8 @@ void mwScreen::set_screen_display_variables(void)
 // ----------------------------------------------------------------------
 
    // default place and size to draw on screen
-   int bw = BORDER_WIDTH;
+   float bw = BORDER_WIDTH;
+
    screen_display_x = bw;
    screen_display_y = bw;
    screen_display_w = mDisplay.SCREEN_W-bw*2;
@@ -297,6 +216,7 @@ void mwScreen::set_screen_display_variables(void)
       if (!mLoop.level_editor_running) screen_display_y += a/2;  // new screen_display_y draw ypos
    }
 
+
 // ----------------------------------------------------------------------
 // step 2 - now that we know the screen buffer width and height
 // scale that to find out the size of the region to grab from level buffer
@@ -308,55 +228,56 @@ void mwScreen::set_screen_display_variables(void)
    if (level_display_region_h > 2000) level_display_region_h = 2000;
 }
 
-void mwScreen::set_level_display_region_xy(void)
+
+void mwLevel::set_level_display_region_xy()
 {
 // ----------------------------------------------------------------------
 // use active local player to find where to grab the region from level buffer
 // sets:
-// mDisplay.level_display_region_x
-// mDisplay.level_display_region_y
+// level_display_region_x
+// level_display_region_y
 // ----------------------------------------------------------------------
 
    // shorter variable names
    int p = mPlayer.active_local_player;
    float px = mPlayer.syn[p].x + 10;
    float py = mPlayer.syn[p].y + 10;
-   int w = level_display_region_w;
-   int h = level_display_region_h;
+   float w = level_display_region_w;
+   float h = level_display_region_h;
 
    float pvx = mPlayer.syn[p].xinc;
    float pvy = mPlayer.syn[p].yinc;
 
-   if (viewport_mode == 0) // this method always has the player in the middle of the screen
+   if (mScreen.viewport_mode == 0) // this method always has the player in the middle of the screen
    {
       level_display_region_x = px - w/2 - 10;
       level_display_region_y = py - h/2 - 10;
    }
    else // scroll hysteresis (a rectangle in the middle of the screen where there is no scroll)
    {
-      // if this is active, dont do any others
-      if ((viewport_look_rocket) && (mPlayer.is_player_riding_rocket(p)))
+      // if this is active, don't do any others
+      if ((mScreen.viewport_look_rocket) && (mPlayer.is_player_riding_rocket(p)))
       {
-         level_display_region_x += mPlayer.syn[p].xinc * 1.8;
-         level_display_region_y += mPlayer.syn[p].yinc * 1.8;
+         level_display_region_x += pvx * 1.8;
+         level_display_region_y += pvy * 1.8;
       }
       else
       {
-         if (viewport_look_player_motion)
+         if (mScreen.viewport_look_player_motion)
          {
             float im = 0.05;
             level_display_region_xinc += pvx * im;
             level_display_region_yinc += pvy * im;
          }
 
-         if (viewport_look_up_down)
+         if (mScreen.viewport_look_up_down)
          {
             float shift_speed = .5;
             if (mPlayer.syn[p].up)   level_display_region_yinc -= shift_speed;
             if (mPlayer.syn[p].down) level_display_region_yinc += shift_speed;
          }
 
-         if (viewport_look_player_facing_left_right)
+         if (mScreen.viewport_look_player_facing_left_right)
          {
             float shift_speed = 0.2;
             if (mPlayer.syn[p].left_right) level_display_region_xinc += shift_speed;
@@ -364,35 +285,43 @@ void mwScreen::set_level_display_region_xy(void)
          }
       }
 
-      // maximum incs
-      float mxi = 6;
+      
+      float mxi = 2; // maximum xinc
+
+      // clamp to max xinc
       if (level_display_region_xinc > mxi)  level_display_region_xinc = mxi;
       if (level_display_region_xinc < -mxi) level_display_region_xinc = -mxi;
+      
+      float myi = 2; // maximum yinc
 
-      float myi = 12;
+      // increase max yinc if moving up fast, like jumping on spring
       if (pvy < -8) myi = abs(pvy) * 1.5;
+
+      // clamp to max yinc
       if (level_display_region_yinc > myi)  level_display_region_yinc = myi;
       if (level_display_region_yinc < -myi) level_display_region_yinc = -myi;
 
+
       // inc decays
-      if ((viewport_look_player_facing_left_right == 0) || (ldr_xmn_h) || (ldr_xmx_h))
+      if ((mScreen.viewport_look_player_facing_left_right == 0) || (ldr_xmn_h) || (ldr_xmx_h))
       {
-         if (pvx == 0) level_display_region_xinc *= 0.9; // decay when not moving
-         if ((level_display_region_xinc > 0) && (pvx < 0)) level_display_region_xinc *= 0.2; // decay faster when switching direction
-         if ((level_display_region_xinc < 0) && (pvx > 0)) level_display_region_xinc *= 0.2; // decay faster when switching direction
+         if (pvx == 0)                                     level_display_region_xinc *= 0.9; // decay when not moving
+         if ((pvx < 0) && (level_display_region_xinc > 0)) level_display_region_xinc *= 0.2; // decay faster when switching direction
+         if ((pvx > 0) && (level_display_region_xinc < 0)) level_display_region_xinc *= 0.2; // decay faster when switching direction
       }
 
-      if (pvy == 0) level_display_region_yinc *= 0.9; // decay when not moving
-      if ((level_display_region_yinc > 0) && (pvy < 0)) level_display_region_yinc *= 0.2; // decay faster when switching direction
-      if ((level_display_region_yinc < 0) && (pvy > 0)) level_display_region_yinc *= 0.2; // decay faster when switching direction
+      if (pvy == 0)                                     level_display_region_yinc *= 0.9; // decay when not moving
+      if ((pvy < 0) && (level_display_region_yinc > 0)) level_display_region_yinc *= 0.2; // decay faster when switching direction
+      if ((pvy > 0) && (level_display_region_yinc < 0)) level_display_region_yinc *= 0.2; // decay faster when switching direction
 
       // apply x and y increments
       level_display_region_x += level_display_region_xinc;
       level_display_region_y += level_display_region_yinc;
 
       // get hyst variables
-      float x_size = w * viewport_x_div/2;
-      float y_size = h * viewport_y_div/2;
+      float x_size = w * mScreen.viewport_x_div/2;
+      float y_size = h * mScreen.viewport_y_div/2;
+
 
       // adjust to hyst borders
       float re = px - w/2 - x_size; // right edge
@@ -452,8 +381,7 @@ void mwScreen::set_level_display_region_xy(void)
    }
 }</code></pre>
 
-<mh3>
-</mh3>
+<mh3></mh3>
 
 
 <a name="Scale factor"></a><mh7>Scale factor</mh7>
@@ -513,7 +441,7 @@ This is how scale factor is set, bounds checked and saved to config file:
 This is called once every game loop to make scale_factor_current gradually change to match scale_factor
 </mh3>
 
-<pre><code class="language-cpp">void mwDisplay::proc_scale_factor_change(void)
+<pre><code class="language-cpp">void mwDisplay::proc_scale_factor_change()
 {
    if (show_scale_factor    > 0) show_scale_factor--;
    if (scale_factor_holdoff > 0) scale_factor_holdoff--;

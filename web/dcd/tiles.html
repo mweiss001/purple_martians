@@ -74,7 +74,21 @@
             
 
 <mh3>
-Purple Martians is a tile based game.  Each tile is 20 x 20 pixels. (A design decision made in 1997)
+Purple Martians is a tile based game.
+
+Each tile is 20 x 20 pixels.
+This was a design decision made in 1997 at the very start of the project.
+In hindsight, 16 or 32 would have been a better choice.
+I tried drawing some 16x16 sprites, but they seemed too small, I wanted more room for detail.
+32x32 seemed too large and wasteful.
+
+At the time, the screen resolution I was working with was 320x200.
+At 32x32 I would only be able to display 10 tiles horizontally wide and 6 vertically.
+At 16x16 I would be able to display 20 tiles horizontally wide and 12 vertically.
+
+I compromised with 20x20 which meant I could display 16x10 tiles on the screen.
+
+That was how many I could display on the screen, but the actual level would be larger and would scroll as the player moved.
 
 Each level is 100x100 tiles or 2000 x 2000 pixels.
 
@@ -89,17 +103,27 @@ I made my own bitmap and palette editor and drew all my bitmaps with those tools
 I ended up making my own custom palette with 15 colors, each color being faded 16 times.
 
 I used to save and load tiles to disk one get_pixel and one put_pixel at a time.
+Terribly inefficient, but it worked.
 I'm kind of embarrassed to say I continued to do that up until 2017!
 
-I finally converted the whole project to 24 bit color in 2017.
+I finally converted the whole project to 24 bit color in 2018.
 The main push to convert came from all the work arounds I had to do in Windows 7.
-8 bit color does not render properly in full screen modes with Allegro 4. (although windowed mode was fine)
-And now in Allegro 5, its just not supported at all.    
+8 bit color did not render properly in full screen modes with Allegro 4. (although windowed mode was fine) and in Allegro 5, it is not supported at all.    
 
-Unfortunately, my bitmap and palette editor did not survive the conversion.  Now I have to use an external editor like gimp.    
+Unfortunately, my bitmap and palette editor did not survive the conversion.  I had to use an external editor like gimp. Then in 2026, I remade my own tile editor. Better than the original.
 
-I used to store different colorized versions of players and doors with the main tiles.
-I have since converted door and player tiles to have their own tilemap files.
+Over the years the number of tiles has grown.
+I started with 256 tiles in 1997.
+Now I have:
+2048 tiles (for level blocks)
+1024 sprites (for enemies and other things)
+
+There was a huge shift in the way bitmaps are drawn from when I started in 1997 to now.
+
+The original way was to do all the bitmap manipulation in memory. Actual RAM. Then in one operation copy that to the video memory for display. That copy was the most expensive and time consuming and you only wanted to do it once. I followed many a tutorial that described the process of double and even triple buffers. Drawing everything on the buffers, then copying that to the screen made for a nice smooth experience.
+
+Now with modern hardware and computer systems the whole procedure is flipped. Doing things in RAM is a lot slower than doing it in VRAM. In Allegro5 there are video bitmaps and memory bitmaps. Video bitmaps are created in VRAM and are very fast. One draw back is they are destroyed when the screen changes and need to be reloaded. I keep copies in RAM to quickly restore them in that case.
+
 
 </mh3>
 <a name="Data Structure"></a>
@@ -108,11 +132,11 @@ I have since converted door and player tiles to have their own tilemap files.
 The bitmap files for the tiles are stored in the bitmaps/ folder:
 </mh3>
 
-<pre><code class="language-cpp">tiles.bmp        (1024 main tile storage)
-block_tiles.bmp  (1024 tiles used for blocks in levels)
-player_tiles.bmp (16 colors x 24 shapes)
-door_tiles.bmp   (16 colors x 8 shapes x 2 door types)</code></pre>
-
+<pre><code class="language-cpp">tiles.png        (2048 tiles for blocks in levels)
+sprites.png      (1024 tiles for enemies, items, and other things)
+player_tiles.png (24 tiles x 16 colors)
+portal_tiles.png (15 tiles x 16 colors)
+</code></pre>
 <mh3>Each file is loaded to 2 different types of allegro bitmaps. (video bitmaps and memory bitmaps)
 The video bitmaps are stored in the graphics card memory, are much faster, and used for all drawing in the game.
 Unfortunately video bitmaps are lost whenever the display changes, so I also store them as memory bitmaps.
@@ -124,31 +148,40 @@ Here are all the bitmap declarations:
 </mh3>
 
 <pre><code class="language-cpp">#define NUM_SPRITES 1024
+#define NUM_TILES 2048
+
 class mwBitmap
 {
    public:
-   ALLEGRO_BITMAP *tilemap;
+   ALLEGRO_BITMAP *stilemap;
    ALLEGRO_BITMAP *btilemap;
    ALLEGRO_BITMAP *ptilemap;
    ALLEGRO_BITMAP *dtilemap;
+   ALLEGRO_BITMAP *gtilemap;
+   ALLEGRO_BITMAP *ztilemap;
 
-   ALLEGRO_BITMAP *M_tilemap;
+   ALLEGRO_BITMAP *M_stilemap;
    ALLEGRO_BITMAP *M_btilemap;
    ALLEGRO_BITMAP *M_ptilemap;
    ALLEGRO_BITMAP *M_dtilemap;
+   ALLEGRO_BITMAP *M_gtilemap;
+   ALLEGRO_BITMAP *M_ztilemap;
 
-   ALLEGRO_BITMAP *tile[NUM_SPRITES];
-   ALLEGRO_BITMAP *btile[NUM_SPRITES];
+   ALLEGRO_BITMAP *sprite[NUM_SPRITES];
+   ALLEGRO_BITMAP *tile[NUM_TILES];
    ALLEGRO_BITMAP *player_tile[16][32];
-   ALLEGRO_BITMAP *door_tile[2][16][8];
-
+   ALLEGRO_BITMAP *door_tile[16][10];
+   ALLEGRO_BITMAP *gate_tile[7][3];
+   ALLEGRO_BITMAP *portal_tile[16][15];
+...
 </code></pre>
 
 
 <mh3>
 Here I actually create the bitmaps:
 </mh3>
-<pre><code class="language-cpp">void mwBitmap::create_bitmaps(void)
+<pre><code class="language-cpp">// done only once in initial_setup
+void mwBitmap::create_bitmaps()
 {
    // this bitmap format will be used for all bitmaps, it is never changed
    al_set_new_bitmap_format(ALLEGRO_PIXEL_FORMAT_ANY_32_WITH_ALPHA);
@@ -157,19 +190,26 @@ Here I actually create the bitmaps:
    al_set_new_bitmap_flags(ALLEGRO_MEMORY_BITMAP);
 
    // create memory bitmaps as temp storage for restoring tilemaps after screen change
-   M_tilemap  = create_and_clear_bitmap(640, 640);
-   M_btilemap = create_and_clear_bitmap(640, 640);
-   M_ptilemap = create_and_clear_bitmap(480, 320);
-   M_dtilemap = create_and_clear_bitmap(160, 640);
+   M_stilemap = create_and_clear_bitmap(704, 704);
+   M_btilemap = create_and_clear_bitmap(704, 1408);
+   M_ptilemap = create_and_clear_bitmap(528, 352);
+   M_dtilemap = create_and_clear_bitmap(220, 352);
+   M_gtilemap = create_and_clear_bitmap(126, 434);
+   M_ztilemap = create_and_clear_bitmap(960, 1024);
 
-   // this bitmap format is used for tiles
-   al_set_new_bitmap_flags(ALLEGRO_NO_PRESERVE_TEXTURE | ALLEGRO_VIDEO_BITMAP);
+   // this bitmap format is used for all other bitmaps
+   al_set_new_bitmap_flags(ALLEGRO_VIDEO_BITMAP | ALLEGRO_NO_PRESERVE_TEXTURE);
 
    // create tilemap bitmaps
-   tilemap  = create_and_clear_bitmap(640, 640);
-   btilemap = create_and_clear_bitmap(640, 640);
-   ptilemap = create_and_clear_bitmap(480, 320);
-   dtilemap = create_and_clear_bitmap(160, 640);
+   stilemap = create_and_clear_bitmap(704, 704);
+   btilemap = create_and_clear_bitmap(704, 1408);
+   ptilemap = create_and_clear_bitmap(528, 352);
+   dtilemap = create_and_clear_bitmap(220, 352);
+   gtilemap = create_and_clear_bitmap(126, 434);
+   ztilemap = create_and_clear_bitmap(960, 1024);
+
+   // create bottom message bitmaps
+   mBottomMessage.bmsg_create_bitmaps();
 }
 </code></pre>
 
@@ -183,83 +223,114 @@ Here I actually create the bitmaps:
 - sub_bitmaps are created from tilemaps
 </mh3>
 
-<pre><code class="language-cpp">int mwBitmap::load_tiles(void)
+<pre><code class="language-cpp">// done only once in initial_setup
+int mwBitmap::load_tiles()
 {
-   int load_error = 0;
+   //printf("load tiles\n");
 
-   // get main tiles
-   tilemap = al_load_bitmap("bitmaps/tiles.bmp");
-   if (!tilemap)
+   // get sprites
+   stilemap = al_load_bitmap("bitmaps/sprites.png");
+   al_convert_mask_to_alpha(stilemap, al_map_rgb(0, 0, 0)) ;
+   if (!stilemap)
    {
-      mInput.m_err("Can't load tiles from bitmaps/tiles.bmp");
-      load_error = 1;
+      mInput.m_err("Can't load sprites from bitmaps/sprites.png");
+      return 0;
    }
    else
    {
-      al_convert_mask_to_alpha(tilemap, al_map_rgb(0, 0, 0)) ;
-      al_set_target_bitmap(M_tilemap);
-      al_draw_bitmap(tilemap, 0, 0, 0);
+      al_set_target_bitmap(M_stilemap);
+      al_draw_bitmap(stilemap, 0, 0, 0);
       for (int y=0; y<32; y++)
          for (int x=0; x<32; x++)
-            tile[y*32 + x] = al_create_sub_bitmap(tilemap, x*20, y*20, 20, 20);
+            sprite[y*32 + x] = al_create_sub_bitmap(stilemap, x*22+1, y*22+1, 20, 20);
    }
 
    // get block tiles
-   btilemap = al_load_bitmap("bitmaps/block_tiles.bmp");
+   btilemap = al_load_bitmap("bitmaps/tiles.png");
+   al_convert_mask_to_alpha(btilemap, al_map_rgb(0, 0, 0)) ;
    if (!btilemap)
    {
-      mInput.m_err("Can't load tiles from bitmaps/block_tiles.bmp");
-      load_error = 1;
+      mInput.m_err("Can't load tiles from bitmaps/tiles.png");
+      return 0;
    }
    else
    {
-      al_convert_mask_to_alpha(btilemap, al_map_rgb(0, 0, 0)) ;
       al_set_target_bitmap(M_btilemap);
       al_draw_bitmap(btilemap, 0, 0, 0);
-      for (int y=0; y<32; y++)
+      for (int y=0; y<64; y++)
          for (int x=0; x<32; x++)
-            btile[y*32 + x] = al_create_sub_bitmap(btilemap, x*20, y*20, 20, 20);
+            tile[y*32 + x] = al_create_sub_bitmap(btilemap, x*22+1, y*22+1, 20, 20);
    }
+
    // get player tiles
-   ptilemap = al_load_bitmap("bitmaps/player_tiles.bmp");
+   ptilemap = al_load_bitmap("bitmaps/player_tiles.png");
    if (!ptilemap)
    {
-      mInput.m_err("Can't load tiles from bitmaps/player_tiles.bmp");
-      load_error = 1;
+      mInput.m_err("Can't load tiles from bitmaps/player_tiles.png");
+      return 0;
    }
    else
    {
-      al_convert_mask_to_alpha(ptilemap, al_map_rgb(0, 0, 0)) ;
       al_set_target_bitmap(M_ptilemap);
       al_draw_bitmap(ptilemap, 0, 0, 0);
       for (int a=0; a<16; a++)
          for (int b=0; b<24; b++)
-            player_tile[a][b] = al_create_sub_bitmap(ptilemap, b*20, a*20, 20, 20);
+            player_tile[a][b] = al_create_sub_bitmap(ptilemap, b*22+1, a*22+1, 20, 20);
    }
 
-   // get door tiles
-   dtilemap = al_load_bitmap("bitmaps/door_tiles.bmp");
-   if (!dtilemap)
+   if (0)
    {
-      mInput.m_err("Can't load tiles from bitmaps/door_tiles.bmp");
-      load_error = 1;
+      // save a set of icons to disk
+      for (int a=0; a<16; a++)
+      {
+         char fn[80];
+         sprintf(fn, "web/assets/icons/player_icon_%d.png", a);
+         al_save_bitmap(fn, player_tile[a][2]);
+      }
+   }
+
+   // create door tiles
+   make_door_tiles();
+   al_set_target_bitmap(M_dtilemap);
+   al_draw_bitmap(dtilemap, 0, 0, 0);
+
+   // get gate tiles
+   gtilemap = al_load_bitmap("bitmaps/gate_tiles.png");
+   if (!gtilemap)
+   {
+      mInput.m_err("Can't load tiles from bitmaps/gate_tiles.png");
+      return 0;
    }
    else
    {
-      al_convert_mask_to_alpha(dtilemap, al_map_rgb(0, 0, 0)) ;
-      al_set_target_bitmap(M_dtilemap);
-      al_draw_bitmap(dtilemap, 0, 0, 0);
-      for (int a=0; a<16; a++)
-         for (int b=0; b<8; b++)
-         {
-            door_tile[0][a][b] = al_create_sub_bitmap(dtilemap, b*20,     a*20, 20, 20);
-            door_tile[1][a][b] = al_create_sub_bitmap(dtilemap, b*20, 320+a*20, 20, 20);
-         }
+      al_set_target_bitmap(M_gtilemap);
+      al_draw_bitmap(gtilemap, 0, 0, 0);
+      for (int a=0; a<7; a++)
+         for (int b=0; b<3; b++)
+            gate_tile[a][b] = al_create_sub_bitmap(gtilemap, b*42+1, a*62+1, 40, 60);
    }
-   load_sprit(); // get animation sequences and shape attributes
-   if (load_error) return 0;
-   else return 1;
+
+   // get portal tiles
+   ztilemap = al_load_bitmap("bitmaps/portal_tiles.png");
+   if (!ztilemap)
+   {
+      mInput.m_err("Can't load tiles from bitmaps/portal_tiles.png");
+      return 0;
+   }
+   else
+   {
+      al_set_target_bitmap(M_ztilemap);
+      al_draw_bitmap(ztilemap, 0, 0, 0);
+      for (int c=0; c<16; c++)
+         for (int t=0; t<15; t++)
+            portal_tile[c][t] = al_create_sub_bitmap(ztilemap, t*64, c*64, 64, 64);
+   }
+
+   if (!load_sprit()) return 0; // get animation sequences and shape attributes
+
+   return 1;
 }
+
 </code></pre>
 
 
@@ -271,12 +342,12 @@ This is done by drawing the memory bitmaps (M_tilemaps) to the video bitmaps (ti
 The sub_bitmaps do not need to rebuilt, just their parents.
 This is only called from 'proc_screen_change()'
 </mh3>
-<pre><code class="language-cpp">void mwBitmap::rebuild_bitmaps(void)
+<pre><code class="language-cpp">void mwBitmap::rebuild_bitmaps()
 {
    // rebuild main tiles
-   al_set_target_bitmap(tilemap);
+   al_set_target_bitmap(stilemap);
    al_clear_to_color(al_map_rgba(0,0,0,0));
-   al_draw_bitmap(M_tilemap, 0, 0, 0);
+   al_draw_bitmap(M_stilemap, 0, 0, 0);
 
    // rebuild block tiles
    al_set_target_bitmap(btilemap);
@@ -292,6 +363,16 @@ This is only called from 'proc_screen_change()'
    al_set_target_bitmap(dtilemap);
    al_clear_to_color(al_map_rgba(0,0,0,0));
    al_draw_bitmap(M_dtilemap, 0, 0, 0);
+
+   // rebuild gate tiles
+   al_set_target_bitmap(gtilemap);
+   al_clear_to_color(al_map_rgba(0,0,0,0));
+   al_draw_bitmap(M_gtilemap, 0, 0, 0);
+
+   // rebuild portal tiles
+   al_set_target_bitmap(ztilemap);
+   al_clear_to_color(al_map_rgba(0,0,0,0));
+   al_draw_bitmap(M_ztilemap, 0, 0, 0);
 ...</code></pre>
 
 <a name="Using indexed tiles"></a><mh7>Using indexed tiles</mh7>
@@ -301,19 +382,14 @@ The indexed tiles are used like this:
 </mh3>
 <pre><code class="language-cpp">al_draw_bitmap(mBitmap.tile[shape], x, y, 0);</code></pre>
 
-<mh3> where shape is an int from 0-1023.
+<mh3>where shape is the index.
 
+Both tile[2048] and sprite[1024] have only one index.
 
-Both btile[1024] and tile[1024] have only one index [0-1023]
-
-mBitmap.ptilemap[16][32] has an 2nd index for color.
+player_tile[16][24] has an 2nd index for color.
 </mh3>
 <pre><code class="language-cpp">mBitmap.player_tile[color 0-15][shape 0-23]</code></pre>
-<mh3> 
-mBitmap.dtilemap[2][16][8] has an 2nd index for color and a 3rd for the 2 types of door shapes
-</mh3>
-<pre><code class="language-cpp">mBitmap.door_tile[shape type 0-1][color 0-15][shape 0-7]</code></pre>
-           
+
 
                <footer>                <mh11>Purple Martians</mh11><hr>
                 <div id="copyright">

@@ -1405,7 +1405,7 @@ void mwBitmapTools::redraw_grid(mwRect<int> tile_grid_rect, mwRect<int> selectio
 
 
 // blocking full screen dialog to edit default tile flags
-// called from cm_process_menu_bar()
+// called from mEditorMain.process_menu_bar()
 void mwBitmapTools::edit_tile_flags()
 {
    // rect for position of main tile grid
@@ -1417,14 +1417,11 @@ void mwBitmapTools::edit_tile_flags()
 
    int current_selection = 0;
 
-
    // rect for selection (blocks of 20)
    mwRect<int> selection_rect = mwRect<int>::fromX1Y1WH(0, 0, 1, 1);
 
-
    al_set_target_backbuffer(mDisplay.display);
    al_show_mouse_cursor(mDisplay.display);
-
 
    while (!quit)
    {
@@ -1434,7 +1431,6 @@ void mwBitmapTools::edit_tile_flags()
 
       // draw the main background grid
       redraw_grid(tile_grid_rect, selection_rect, gridlines, mode, current_selection);
-
 
       // check if mouse is on grid, set variables and highlight grid item
       int pointer = 0;
@@ -1450,7 +1446,6 @@ void mwBitmapTools::edit_tile_flags()
          // show pointer on grid as lt blue rectangle
          al_draw_rectangle(tile_grid_rect.x1 + mx*20+1, tile_grid_rect.y1 + my*20+1, tile_grid_rect.x1 + mx*20+19, tile_grid_rect.y1 + my*20+19, mColor.pc[13], 1);
       }
-
 
 
       // all the other controls will be in a column just to the right of the main grid
@@ -1483,8 +1478,6 @@ void mwBitmapTools::edit_tile_flags()
 
          // frame flags
          al_draw_rectangle(csx-4, csy+15, csx+frw+2, csy+15+(PM_BTILE_NUM_FLAGS*ys), mColor.pc[10], 1);
-
-
 
          // draw bitmap
          al_draw_bitmap(mBitmap.tile[current_selection], csx-3,  csy-6, 0);
@@ -1609,7 +1602,7 @@ void mwBitmapTools::edit_tile_flags()
       mWidget.mCheckBox(0, cx, cx+80, ya, 16, 0, gridlines, "Gridlines", 15, 15, 0);
 
       ya += 20;
-      if (mWidget.mButton(3, cx, 0, 1, ya, 14,   1, 0, 3, 2,       10, 15, 15, 10, 0, "Save", 0))    mBitmap.save_sprit();
+      if (mWidget.mButton(3, cx, 0, 1, ya, 14,   1, 0, 3, 2,       10, 15, 15, 10, 0, "Save", 0)) mBitmap.save_sprit();
 
       if (mInput.key[ALLEGRO_KEY_ESCAPE][0])
       {

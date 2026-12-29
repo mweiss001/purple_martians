@@ -16,7 +16,7 @@ class mwEventQueue
    int program_update_1s;
    int menu_update;
 
-   void proc(int pch);
+   void proc(bool process_keys_held = true);
    void proc_menu();
 
    void adjust_fps_timer(int new_fps);

@@ -39,7 +39,7 @@ void mwScreen::draw_hyst_rect()
 }
 
 
-void mwScreen::set_map_var()
+void mwScreen::set_menu_logo_level_positions_and_sizes()
 {
    // set menu x and y
    menu_x = mDisplay.SCREEN_W/2;

@@ -81,9 +81,10 @@ Detailed descriptions of all of the packet types used in netgame.
 <pk0>Packet: 'cdat'</pk0>
 <pk1>description: 'client data'
 direction: client to server
-- 1 byte  (player)
+- 4 bytes (server level sequence number)
+- 4 bytes (player)
 - 4 bytes (frame_num)
-- 1 byte  (comp move of control change)
+- 4 bytes (comp move of control change)
 </pk1><div style="height: 12px"></div>
 
 
@@ -92,24 +93,27 @@ direction: client to server
 <pk0>Packet: 'stdf'</pk0>
 <pk1>description: 'state dif'
 direction: server to client
-- 4 bytes (source frame_num)
-- 4 bytes (destination frame_num)
-- 1 byte  (packet sequence num)
-- 1 byte  (packet sequence total)
+- 4 bytes (packet sequence num)
+- 4 byte  (packet sequence total)
 - 4 bytes (data start byte)
 - 4 bytes (data size)
-- up to 1000 bytes of data
+- 4 bytes (destination frame_num)
+- 4 bytes (source frame_num)
+- 4 bytes (server level sequence number)
+- 4 bytes (server last level loaded)
+- up to 1400 bytes of data
 </pk1><div style="height: 12px"></div>
 
 <pk0>Packet: 'stak'</pk0>
 <pk1>description: 'state acknowledge'
 direction: client to server
-- 1 byte  (player)
+- 4 bytes (server level sequence number)
+- 4 bytes (player)
 - 4 bytes (client_state_base_frame_num)
 - 4 bytes (client_frame_num)
 - 8 bytes double (client_chase_fps)
 - 8 bytes double (dsync_avg)
-- 1 byte  (rewind)
+- 4 bytes (rewind)
 - 8 bytes double (client_loc_plr_cor)
 - 8 bytes double (client_rmt_plr_cor)
 - 8 bytes double (cpu)
@@ -121,8 +125,9 @@ direction: client to server
 <pk0>Packet: 'cjon'</pk0>
 <pk1>description: 'client join'
 direction: client to server
-- 1 byte   (requested color)
-- 16 bytes (client hostname)
+- 4 bytes   (requested color)
+- var bytes (player name)
+- var bytes (client hostname)
 </pk1><div style="height: 12px"></div>
         
 <pk0>Packet: 'sjon'</pk0>
@@ -130,9 +135,9 @@ direction: client to server
 direction: server to client
 - 4 bytes (play level)
 - 4 bytes (server frame_num)
-- 1 byte  (player number)
-- 1 byte  (player color)
-- 1 byte  (server level sequence number)
+- 4 bytes (player number)
+- 4 bytes (player color)
+- 4 bytes (server level sequence number)
 </pk1><div style="height: 12px"></div>
 
 
@@ -169,18 +174,18 @@ no data
 <pk0>Packet: 'sjrc'</pk0>
 <pk1>description: 'server accept client join remote control'
 direction: server to client
-no data
+- 8 bytes double (0)
 </pk1><div style="height: 12px"></div>
 
 <pk0>Packet: 'snfo'</pk0>
 <pk1>description: 'server info'
 direction: server to client
-- 4 bytes (frame_num)
-- 1 byte  (packet sequence num)
-- 1 byte  (packet sequence total)
+- 4 bytes (packet sequence num)
+- 4 bytes (packet sequence total)
 - 4 bytes (data start byte)
 - 4 bytes (data size)
-- up to 1000 bytes of data
+- 4 bytes (frame_num)
+- up to 1400 bytes of data
 </pk1><div style="height: 12px"></div>
 
 <pk0>Packet: 'rctl'</pk0>
@@ -203,19 +208,19 @@ no data
 <pk0>Packet: 'srrf'</pk0>
 <pk1>description: 'server reply to clrf'
 direction: server to client
-- 1 bytes (reply value)
+- 4 bytes (reply value)
 </pk1><div style="height: 12px"></div>
 
 <pk0>Packet: 'sfil'</pk0>
 <pk1>description: 'server file'
 direction: server to client
-- 4 bytes (id)
-- 1 byte  (packet sequence num)
-- 1 byte  (packet sequence total)
+- 4 bytes (packet sequence num)
+- 4 bytes (packet sequence total)
 - 4 bytes (data start byte)
 - 4 bytes (data size)
+- 4 bytes (id)
 - 4 bytes (uncompressed file size)
-- up to 1000 bytes of data
+- up to 1400 bytes of data
 </pk1><div style="height: 12px"></div>
 
 <pk0>Packet: 'sfak'</pk0>

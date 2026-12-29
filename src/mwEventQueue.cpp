@@ -49,9 +49,8 @@ void mwEventQueue::proc_events(ALLEGRO_EVENT ev)
    mInput.proc_input_events(ev);  // send all other events to input handler
 }
 
-void mwEventQueue::proc(int pch)
+void mwEventQueue::proc(bool process_keys_held)
 {
-   //mInput.key[ALLEGRO_KEY_PRINTSCREEN][0] = 0; // hack to make PRINTSCREEN key work properly
    mInput.key_pressed_ASCII = 0;
    while (!al_is_event_queue_empty(event_queue))
    {
@@ -59,8 +58,7 @@ void mwEventQueue::proc(int pch)
       al_get_next_event(event_queue, &ev);
       proc_events(ev);
    }
-   if (pch) mInput.proc_keys_held();
-//   printf("f:%d mt:%d\n", mLoop.frame_num, al_get_timer_count(mEventQueue.mou_timer));
+   if (process_keys_held) mInput.proc_keys_held();
 }
 
 void mwEventQueue::proc_menu()

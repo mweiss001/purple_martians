@@ -70,17 +70,17 @@
 <a name="Client Timing Sync"></a><mh7>Client Timing Sync</mh7>
 
 <mh3>    
-Timing is critical in netgame. The server and client must have a tightly controlled timing relationship.
+Timing is critical in netgame. The server and client must maintain a tightly controlled timing relationship.
 
-The server is the master timing source, running at 40 frames per second.
+The server is the master timing source, and runs at 40 frames per second. (or 25ms per frame)
 
 Clients are responsible for measuring and maintaining their timing offset in relation to the server.
 
-Clients use 'stdf' packets sent from the server as their timing reference.
+Clients use 'stdf' packets received from the server as their timing reference.
 
 The measure of the time difference is called dsync.
 
-dsync = stdf_dst frame - current frame
+dsync = 'stdf' frame - current frame
 
 If the stdf from the server matches the current frame, then dsync is zero.
 
@@ -126,37 +126,40 @@ This is combined with the timestamp recorded by <a href="netgame_packet_buffer.h
 
 Then the maximum dysnc is calculated and returned.
 </mh3>
-<pre><code class="language-cpp">float mwPacketBuffer::get_max_dsync(void)
+<pre><code class="language-cpp">float mwPacketBuffer::get_max_dsync()
 {
    float max_dsync = -1000;
-   lock_mutex();
+
    // iterate all stdf packets, calc dysnc and max dysnc
-   for (int i=0; i < 200; i++)
-      if ((rx_buf[i].active) && (rx_buf[i].type == 11))
+   for (int i=0; i<200; i++)
+      if ((rx_buf[i].active) && (rx_buf[i].type == PM_NETGAME_PACKET_TYPE_STDF))
       {
+         // get destination frame from packet
          int dst = 0;
-         memcpy(&dst, rx_buf[i].data+8, 4);
+         memcpy(&dst, rx_buf[i].data+20, 4); // memcpy dst
+
          // calc dysnc
-         float csync = (float)(dst - mLoop.frame_num) * 0.025;   // crude integer sync based on frame numbers
-         float dsync = al_get_time() - mPacketBuffer.rx_buf[i].timestamp + csync;  // add time between now and when the packet was received into packet buffer
+         float csync = (float)(dst - mLoop.frame_num) * 0.025;                     // crude integer sync based on frame numbers
+         float dsync = csync + al_get_time() - mPacketBuffer.rx_buf[i].timestamp;  // add time between now and when the packet was received into packet buffer
+
+         // compare to max
          if (dsync > max_dsync) max_dsync = dsync;
       }
-   unlock_mutex();
    return max_dsync;
 }</code></pre>
 
 <mh3> Then dsync is <a href="rolling_average.html" target="_top">averaged</a> in 'client_timer_adjust()'.</mh3>
 
-<pre><code class="language-cpp">void mwNetgame::client_timer_adjust(void)
+<pre><code class="language-cpp">void mwNetgame::client_timer_adjust()
 {
-   float max_dsync = mPacketBuffer.get_max_dsync();    // iterate all stdf packets, calc dysnc, then get max dysnc
+   int p = mLevel.mPlayer.active_local_player;
 
-   int p = mPlayer.active_local_player;
+   float max_dsync = mPacketBuffer.get_max_dsync();    // iterates all stdf packets in buffer and gets max dysnc
    if (max_dsync > -1000)
    {
-      mPlayer.loc[p].dsync = max_dsync;
-      mRollingAverage[2].add_data(mPlayer.loc[p].dsync);    // send to rolling average
-      mPlayer.loc[p].dsync_avg = mRollingAverage[2].avg;    // get average
+      mLevel.mPlayer.loc[p].pdsync = max_dsync;
+      mRollingAverage[2].add_data(mLevel.mPlayer.loc[p].pdsync);    // send to rolling average
+      mLevel.mPlayer.loc[p].pdsync_avg = mRollingAverage[2].avg;    // get average
 .....
 </code></pre>
 
@@ -175,15 +178,13 @@ The setpoint is called 'client_chase_offset', and it is set from one of three th
 </mh3>
 
 <pre><code class="language-cpp">      // automatically adjust client_chase_offset based on ping time
-      if (client_chase_offset_mode == 1) client_chase_offset = - mPlayer.loc[p].ping_avg + client_chase_offset_auto_offset;
+      if (client_chase_offset_mode == 1) client_chase_offset = - mLevel.mPlayer.loc[p].ping_avg + client_chase_offset_auto_offset;
 
       // overridden by server
       if (mGameState.server_force_client_offset) client_chase_offset = mGameState.client_chase_offset;
 
       // set point
       float sp = client_chase_offset;</code></pre>
-
-
 
 <a name="Adjust client timer"></a><mh7>Adjust client timer</mh7>
 
@@ -198,85 +199,79 @@ I was experimenting with implementing a <a href="https://www.google.com/search?q
 
 
 <pre><code class="language-cpp">      // error = set point - measured value
-      float err = sp - mPlayer.loc[p].dsync_avg;
+      float err = sp - mLevel.mPlayer.loc[p].pdsync_avg;
 
       // instantaneous error adjustment (proportional)
       float p_adj = err * 80;
 
-      // cumulative error adjust (integral)
-      tmaj_i += err;
-      float i_clamp = 5;
-      if (tmaj_i >  i_clamp) tmaj_i =  i_clamp;
-      if (tmaj_i < -i_clamp) tmaj_i = -i_clamp;
-      tmaj_i *= 0.95; // decay
-      float i_adj = tmaj_i * 0;
+      // total adjust
+      float t_adj = p_adj;
 
-      // combine to get total adjust
-      float t_adj = p_adj + i_adj;
-
-      // adjust speed
+      // calc speed adjustment
       float fps_chase = mLoop.frame_speed - t_adj;
 
-      if (fps_chase < 10) fps_chase = 10; // never let this go negative
+      // enforce limits
+      if (fps_chase < 10) fps_chase = 10;
       if (fps_chase > 70) fps_chase = 70;
 
-      al_set_timer_speed(mEventQueue.fps_timer, (1 / fps_chase));}</code></pre>
+      // save value in player struct
+      mLevel.mPlayer.loc[p].client_chase_fps = fps_chase;
 
+      // adjust the timer
+      al_set_timer_speed(mEventQueue.fps_timer, (1 / fps_chase));
+...</code></pre>
 
 
 <a name="Entire client_timer_adjust() function"></a><mh7>Entire client_timer_adjust() function</mh7>
 
-<pre><code class="language-cpp">void mwNetgame::client_timer_adjust(void)
+<pre><code class="language-cpp">void mwNetgame::client_timer_adjust()
 {
-   float max_dsync = mPacketBuffer.get_max_dsync();    // iterate all stdf packets, calc dysnc, then get max dysnc
+   int p = mLevel.mPlayer.active_local_player;
 
-   int p = mPlayer.active_local_player;
+   float max_dsync = mPacketBuffer.get_max_dsync();    // iterates all stdf packets in buffer and gets max dysnc
    if (max_dsync > -1000)
    {
-      mPlayer.loc[p].dsync = max_dsync;
-      mRollingAverage[2].add_data(mPlayer.loc[p].dsync);    // send to rolling average
-      mPlayer.loc[p].dsync_avg = mRollingAverage[2].avg;    // get average
+      mLevel.mPlayer.loc[p].pdsync = max_dsync;
+      mRollingAverage[2].add_data(mLevel.mPlayer.loc[p].pdsync);    // send to rolling average
+      mLevel.mPlayer.loc[p].pdsync_avg = mRollingAverage[2].avg;    // get average
 
       // automatically adjust client_chase_offset based on ping time
-      if (client_chase_offset_mode == 1) client_chase_offset = - mPlayer.loc[p].ping_avg + client_chase_offset_auto_offset;
+      if (client_chase_offset_mode == 1) client_chase_offset = - mLevel.mPlayer.loc[p].ping_avg + client_chase_offset_auto_offset;
 
-      // overidden by server
+      // overridden by server
       if (mGameState.server_force_client_offset) client_chase_offset = mGameState.client_chase_offset;
 
       // set point
       float sp = client_chase_offset;
 
       // error = set point - measured value
-      float err = sp - mPlayer.loc[p].dsync_avg;
+      float err = sp - mLevel.mPlayer.loc[p].pdsync_avg;
 
       // instantaneous error adjustment (proportional)
       float p_adj = err * 80;
 
-      // cumulative error adjust (integral)
-      tmaj_i += err;
-      float i_clamp = 5;
-      if (tmaj_i >  i_clamp) tmaj_i =  i_clamp;
-      if (tmaj_i < -i_clamp) tmaj_i = -i_clamp;
-      tmaj_i *= 0.95; // decay
-      float i_adj = tmaj_i * 0;
+      // total adjust
+      float t_adj = p_adj;
 
-      // combine to get total adjust
-      float t_adj = p_adj + i_adj;
 
-      // adjust speed
+      // calc speed adjustment
       float fps_chase = mLoop.frame_speed - t_adj;
 
-      if (fps_chase < 10) fps_chase = 10; // never let this go negative
+      // enforce limits
+      if (fps_chase < 10) fps_chase = 10;
       if (fps_chase > 70) fps_chase = 70;
 
+      // save value in player struct
+      mLevel.mPlayer.loc[p].client_chase_fps = fps_chase;
+
+      // adjust the timer
       al_set_timer_speed(mEventQueue.fps_timer, (1 / fps_chase));
 
-      mPlayer.loc[p].client_chase_fps = fps_chase;
+      mLog.add_tmrf(LOG_TMR_client_timer_adj, "dsc:[%5.2f] dsa:[%5.2f] sp:[%5.2f] er:[%6.2f] ta:[%6.2f]\n", mLevel.mPlayer.loc[p].pdsync*1000, mLevel.mPlayer.loc[p].pdsync_avg*1000, sp*1000, err*1000, t_adj);
 
-      mLog.add_tmrf(LOG_TMR_client_timer_adj, 0, "dsc:[%5.2f] dsa:[%5.2f] sp:[%5.2f] er:[%6.2f] pa:[%6.2f] ia:[%6.2f] ta:[%6.2f]\n", mPlayer.loc[p].dsync*1000, mPlayer.loc[p].dsync_avg*1000, sp*1000, err*1000, p_adj, i_adj, t_adj);
-      mLog.addf(LOG_NET_timer_adjust, p, "timer adjust dsc[%5.1f] dsa[%5.1f] off[%3.1f] chs[%3.3f]\n", mPlayer.loc[p].dsync*1000, mPlayer.loc[p].dsync_avg*1000, sp*1000, fps_chase);
+      mLog.add(LOG_NET_TIMER_ADJUST, 0, p, mLevel.mPlayer.loc[p].pdsync, mLevel.mPlayer.loc[p].pdsync_avg, client_chase_offset, mLevel.mPlayer.loc[p].client_chase_fps );
    }
-   // else mLog.addf(LOG_NET_timer_adjust, p, "timer adjust no stdf packets this frame dsc[%5.1f] dsa[%5.1f]\n", mPlayer.loc[p].dsync*1000, mPlayer.loc[p].dsync_avg*1000);
+   else mLog.add(LOG_NET_TIMER_ADJUST, 1, p, mLevel.mPlayer.loc[p].pdsync, mLevel.mPlayer.loc[p].pdsync_avg, client_chase_offset, mLevel.mPlayer.loc[p].client_chase_fps ); // no stdf packets this frame
 }</code></pre>
 
                <footer>                <mh11>Purple Martians</mh11><hr>

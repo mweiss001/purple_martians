@@ -130,6 +130,7 @@
 
 In 'Settings' -> 'Main' you can choose between 2 different Game Modes:
 
+<b15>
 
 <l13>Story Mode:
 
@@ -137,19 +138,19 @@ In 'Settings' -> 'Main' you can choose between 2 different Game Modes:
 
 - when a level is completed, you return to the overworld hub
 
-- levels are unlocked as you progress
+- areas are unlocked as you progress
 
-
+<b15>
 
 <l12>Classic Mode:
 
-- any level can be started from the game menu, locked or not
+- any level can be started from the game menu
 
 - when a level is completed, the next level is started automatically
 
 - the level editor is available on the menu
 
-- when you exit a level to the menu, you can resume the level
+- if you exit a level to the menu, you can resume the level
 
 
 
@@ -228,16 +229,21 @@ In 'Settings' -> 'Main' you can choose between 2 different Game Modes:
 <section>Game Controls
 
 
+<b15>
 
 <c15>To keep things simple, Purple Martians has only 6 game controls.
 
 
 <l09>               [UP]
+
 <l09>          [LEFT]  [RIGHT]   [JUMP] [FIRE]
+
 <l09>              [DOWN]
 
 
-<c15>You can customize the controls in 'Settings' -> 'Controls'
+<c15>You can customize the bindings in 'Settings' -> 'Controls'
+
+<b15>
 
 
 
@@ -268,7 +274,7 @@ In 'Settings' -> 'Main' you can choose between 2 different Game Modes:
 
 <l15>- release to let go of the item.
 
-<l15>- if [UP] is held when you let go of an item it will be thrown upwards.
+<l15>- if [UP] is held when you drop an item, it will be thrown upwards.
 
 <l04>   also
 
@@ -288,7 +294,7 @@ In 'Settings' -> 'Main' you can choose between 2 different Game Modes:
 
 <l04>   also
 
-<l15>- if [UP] is pressed when you let go of an item it will be thrown upwards.
+<l15>- if [UP] is pressed when you drop an item, it will be thrown upwards.
 
 
 
@@ -303,7 +309,9 @@ In 'Settings' -> 'Main' you can choose between 2 different Game Modes:
 <l13>        [F12] - Toggle Full Screen Mode
 
 <l14>         [F5] - Zoom Out (decrease scale factor)
+
 <l14>         [F6] - Zoom In (increase scale factor)
+
 <l14>    [F5]+[F6] - Reset Zoom (set scale factor to 1.0)
 
 <l15>        [F10] - Toggle the debug overlay
@@ -721,7 +729,7 @@ Bombs and rockets will destroy these blocks.
 <c15>___________________________________________________________________
 
 
-<l06>     Toggle from window to full screen with <l09>[F12]
+<l06>               Toggle from window to full screen with <l09>[F12]
 
 <c15>___________________________________________________________________
 
@@ -731,15 +739,35 @@ Bombs and rockets will destroy these blocks.
 <c15>___________________________________________________________________
 
 
-<l06>     While playing, zoom out with <l09>[F5] <l06>and zoom in with <l09>[F6]
+<l06>          While playing, zoom out with <l09>[F5] <l06>and zoom in with <l09>[F6]
 
 <c15>___________________________________________________________________
 
 
-<l06>     Reset zoom to 1.00 by pressing both <l09>[F5] <l06>and <l09>[F6]
+<c06>Reset zoom to 1.00
+
+<c09>simultaneously press [F5] and [F6]
 
 <c15>___________________________________________________________________
 
+
+<c06>Set zoom to fit the entire level horizontally
+
+<c09>simultaneously press [SHIFT] [F5] and [F6]
+
+<c15>___________________________________________________________________
+
+
+<c06>Set zoom to fit the entire level vertically
+
+<c09>simultaneously press [CTRL] [F5] and [F6]
+
+<c15>___________________________________________________________________
+
+
+<c06>These keys can be customized in 'Settings' 'Controls 2'
+
+<c15>___________________________________________________________________
 
 
 
@@ -750,28 +778,18 @@ Bombs and rockets will destroy these blocks.
 
 <c13>The game does not need to be installed.  Run it from its own folder.
 
+
 <c13>It is self contained and does not store anything outside this folder.
 
 <c15>_____________________________________________________________________
 
-<c15>Here is a recent list of systems the game has been tested on:
 
-<c15>windows 7, 10, 11
-<c15>debian 13.8.0
-<c15>ubuntu 22.04, 24.04 26.04
-<c15>linux mint 22.8
-<c15>manjaro 26.1.0
-<c15>MX-25.3
-<c15>Fedora 45.1.4
-<c15>_____________________________________________________________________
-
-
-<c15>For Windows, extract, then open the extracted
+<c15>For windows, extract, then open the extracted
 
 <c15>folder and double-click pm.exe
 
 
-<c15>If Windows complains about an unrecognized app,
+<c15>If windows complains about an unrecognized app,
 
 <c15>click 'More info' then 'Run anyway'
 
@@ -787,16 +805,40 @@ Bombs and rockets will destroy these blocks.
 
 <c15>'./pml', which sets up a local library path first
 
+<c15>_____________________________________________________________________
+
+
+<c15>Here is a recent list of systems the game has been tested on:
+
+
+<c15>windows 7, 10, 11
+
+<c15>debian 13.8.0
+
+<c15>ubuntu 22.04, 24.04, 26.04
+
+<c15>linux mint 22.8
+
+<c15>manjaro 26.1.0
+
+<c15>MX-25.3
+
+<c15>Fedora 45.1.4
+
 
 
 <section>Config File
 
 
+
 <c15>The game uses the config file 'pm.cfg' to store persistent data.
 
 
+
 <c15>You can manually edit the file, but the best way to change
+
 <c15>settings is to use the 'Settings' pages in the game.
+
 
 
 <c15>If the file 'pm.cfg' is deleted, it will be re-created with defaults.
@@ -857,17 +899,52 @@ Bombs and rockets will destroy these blocks.
 <c07> Function Keys (same as game)
 <b07>
 
-<l13>         [F5] - Zoom Out (decrease scale factor)
-<l13>         [F6] - Zoom In (increase scale factor)
-<l13>    [F5]+[F6] - Reset Zoom (set scale factor to 1.0)
 
-<l13>        [F12] - Toggle Full Screen Mode
+<l06>               Toggle from window to full screen with <l09>[F12]
 
-<b07>
+<c15>___________________________________________________________________
+
+
+<l06>     In windowed mode resize and move the window like any other window.
+
+<c15>___________________________________________________________________
+
+
+<l06>          While playing, zoom out with <l09>[F5] <l06>and zoom in with <l09>[F6]
+
+<c15>___________________________________________________________________
+
+
+<c06>Reset zoom to 1.00
+
+<c09>simultaneously press [F5] and [F6]
+
+<c15>___________________________________________________________________
+
+
+<c06>Set zoom to fit the entire level horizontally
+
+<c09>simultaneously press [SHIFT] [F5] and [F6]
+
+<c15>___________________________________________________________________
+
+
+<c06>Set zoom to fit the entire level vertically
+
+<c09>simultaneously press [CTRL] [F5] and [F6]
+
+<c15>___________________________________________________________________
+
+
+<c06>These keys can be customized in 'Settings' 'Controls 2'
+
+<c15>___________________________________________________________________
+
 
 
 
 <section>Pop Up Menu
+
 
 <c10>______________________________________________________
 
@@ -1179,9 +1256,9 @@ Clicking a tile will copy it to the draw item.
 The icons in the title bar will toggle display of tile groups.
 (There are a lot of tiles, too many to show all at once)
 
-'T' will toggle a template overlay for certain tilsets to 
+'T' will toggle a template overlay for certain tilesets to 
 aid in lining up matching edges. There is also a keyboard 
-shorcut: 'T' to toggle the template overlay.
+shortcut: 'T' to toggle the template overlay.
 
 '#' will toggle gridlines in the tile grid array. This is
 sometimes helpful to see the boundary between tiles.
@@ -1717,7 +1794,7 @@ There are 4 modes that can be selected from the drop down list:
 
 
 
-  Marked tiles are replaced by tiles from the current tilset.
+  Marked tiles are replaced by tiles from the current tileset.
 
   In this mode there is a list of digits and tile positions.
   Type a digit [0-9] to toggle different options for tile positions.
@@ -4311,27 +4388,20 @@ The Damage Area can be hidden or shown in various ways.
 
 <l04>    Description:
 
-<l15> A lift is a movable solid rectangular block.
+<l15> A lift is a rectangular block that can move and change size.
 
-<l15> In most ways, lifts act like regular solid blocks, except they move.
+<l15> They can be solid or transparent for players, enemies and items.
 
-<l15> Players, enemies and items can stand on and get carried by lifts.
+<l15> Both player and enemy shots bullets pass through lifts.
 
-<l15> Lifts can push players, enemies and items sideways.
-
-<l15> If a player is squished between a lift and a solid block
-
-<l15> the player will lose health.
-
-<l15> Both player bullets and enemy bullets pass through lifts.
-
-<l15> Lifts pass through stationary blocks and other lifts.
+<l15> Lifts can pass through stationary blocks and other lifts.
 
 <b15>
 
 <l04>    Lift Steps:
 
 <l15> Lifts follow a looped sequence of up to 40 steps.
+
 
 <l15> There are 6 types of steps:
 
@@ -4347,30 +4417,72 @@ The Damage Area can be hidden or shown in various ways.
 
 <l13>  Loop to Step 0<l15> - the last step links to the first one.
 
+
+<l15> Each step can also set the draw options and transparency to object types.
+
+
 <b15>
 
-<l04>    Buttons:
+<l04>    Controls:
 
-<l09> Mode:0 - Normal
-<l15>  - The normal method of running.
+<b15>
 
-<l09> Mode:1 - Prox Run and Reset 
-<l15>  - The lift does not run unless a player is riding it.
-<l15>  - If the player gets off the lift, it stops and the timer counts down.
-<l15>  - If the player gets back on the lift, the timer resets.
-<l15>  - If the timer reaches zero, the lift resets back to step 0 and waits.
+<l09>  Mode:
 
-<l09> Reset Timer:
-<l15>  - The timer value in Mode:1
 
+<l09> - Normal <l15>- The normal method of running through steps.
+
+
+<l09> - Prox Reset 
+
+  - If the player gets off the lift, a countdown timer runs.
+
+  - If the timer reaches zero, the lift resets back to step 0.
+
+
+<l09> - Prox Run and Reset 
+
+  - Like Prox Reset, but the lift also freezes while the timer counts down.
+
+<b15>
+
+<l09>  Draw Mode:
+
+
+<l09> Hidden<l15> - Do not draw anything
+
+<l09> Legacy<l15> - Faded solid rectangle with lift name
+
+<l09> Plain Filled Rect<l15> - Solid rectangle with lift name
+
+<l09> Plain Rect<l15> - Frame rectangle with lift name
+
+<l09> Single Block<l15> - Uses a single tile to draw the lift.
+
+<l09> 3 Block Platform<l15> - Uses 3 consecutive tiles to draw as a platform.
+
+<l09> 3 Block Column<l15> - Uses 3 consecutive tiles to draw as a column.
+
+<l09> Tileset<l15> - Uses a tileset to draw.
+
+<l09> Copy Level Area<l15> - Uses an area copied from the level to draw.
+
+
+<b15>
 
 <l09> Lift Name:
-<l15>  - opens a dialog to change the lift name
 
-<l09> Run Lifts
-<l15>  - sets all the lifts in motion, ignoring wait proximity steps
-<l15>  - use as a troubleshooting tool to see how your lifts will move
-<l15>  - press [ESC] to stop running lifts
+  - opens a dialog to change the lift name
+
+<b15>
+
+<l09> Run Lifts (level editor only)
+
+  - sets all the lifts in motion, ignoring wait proximity steps
+
+  - use as a troubleshooting tool to see how the lifts will move
+
+  - press [ESC] to stop running lifts
 
 <b15>
 
@@ -4672,13 +4784,13 @@ the player number.
 
 
 <l15>You lock the x or y axis to prevent scrolling and resizing.
-<l15>(this is usefull to only resize in one axis while the other is locked)
+<l15>(this is useful to only resize in one axis while the other is locked)
 
 
 <l15>You can toggle items in the legend by clicking on them.
 
 
-<l15>There is also a legend pop-up menu acessible by right clicking on legend.
+<l15>There is also a legend pop-up menu accessible by right clicking on legend.
 
 
 
@@ -4846,7 +4958,7 @@ purplemartians.org/history.html
 <c15>Music by Russel Hoy - Copyright 2000
 <c08>________________________________________
 
-<c15>Last Update: Dec 24, 2026 to version 8.0.261224.rc6
+<c15>Last Update: Dec 28, 2026 to version 8.0.261228.rc7
 <c08>_________________________________________________________
 
 <c15>Released under the zlib license (see license.txt)

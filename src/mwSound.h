@@ -3,7 +3,6 @@
 class mwSound
 {
    public:
-
    ALLEGRO_VOICE *voice = NULL;
    ALLEGRO_MIXER *mn_mixer = NULL;
    ALLEGRO_MIXER *se_mixer = NULL;
@@ -16,16 +15,9 @@ class mwSound
    int se_scaler=5;
    int st_scaler=5;
    int lit_item;
-
    int sound_on = 1;
    int soundtrack_on = 1;
-
    bool mute = false;
-
-   double theme_position;
-
-
-
    void start_sound(int resume);
    void stop_sound();
    void proc_sound();

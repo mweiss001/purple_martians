@@ -70,14 +70,14 @@
 
 
 <mh3>
-Netgame is a method I use to synchronize a multiplayer Purple Martians game across different computers.
+Netgame is a method I use to synchronize a multiplayer Purple Martians game across different computers on a network.
 
-It is simple, robust, and works identically on linux and windows.
+It works over LAN and internet, and works identically on linux and windows.
 
-It uses a server-client model, with 1 server and up to 7 clients.
+It uses a server-client model, with one server and up to seven clients.
 
 Like the rest of the Purple Martians project, it is based entirely on free software.
-And the exact same source code is used to make both the windows and the linux versions.
+The exact same code base is used to make both the windows and the linux versions.
 
 I developed this method by trial and error. I explored and abandoned many different approaches. 
 
@@ -91,9 +91,9 @@ Copyright (C) 1997-1999 Chad Catlett and George Foot
 A Massively Spiffy Yet Delicately Unobtrusive Compression Library
 (Also Free, Not to Mention Unencumbered by Patents)
 
-I know there are many better implementations of network multiplayer out there. Other authors have done it much more thoroughly than I.
+I know there are many better implementations of network multiplayer out there. Others have done it much more thoroughly than I have.
 
-I did this because I wanted to. I wanted to see if I could do it on my own.
+I did this because I wanted to. As a personal challenge. I wanted to figure it out on my own.
 
 I love programming. Figuring out how synchronize running systems over networks was especially difficult and rewarding.
 
@@ -104,40 +104,37 @@ I love programming. Figuring out how synchronize running systems over networks w
 <mh7>Changes</mh7>
 
 <mh3>    
-This is the latest iteration of netgame as of 2023
+This is the latest iteration of netgame as of 2026
 
 The biggest change in this latest version is that I have completely abandoned syncing game moves between server and client.
 The only method used now is sending the server's <a href="netgame_state_and_dif.html" target="_top">game state</a> to the clients.
 
-The old version had client's inputs go through the server and return before they were applied.
+Previous versions had the client's inputs go through the server and return before they were applied.
 The inescapable lag caused by this approach was one of the main reasons I abandoned it.
 
 Now netgame will work over the internet, where before it would only work on a LAN with very low ping times.
 
-In this version, clients run independently in between receiving new states from the server.
+Clients run independently in between receiving new states from the server. (usually no more than 1 or 2 frames)
+
+The server has the authoritative master game state and synchronizes that to each client.
+
+When a client gets a new game state from the server, it overwrites the client's local state.
 
 When <a href="netgame_client_control_change.html" target="_top">client's controls change</a>, they are applied to the client's local game state, saved locally on the client, and sent to the server.
 
 The clients run slightly <a href="netgame_client_timing_sync.html" target="_top">ahead of the server in time</a>. That means that when a client receives a state from the server, it will most likely be in past.
 
-Clients handle this by rewinding and replaying to the current frame. The rewind is simply applying a state from the past.
-When the client replays, it re-applies its locally stored moves for frames beyond what the server has sent.
+Clients handle this by applying the past state, then replaying to the current frame while re-applying locally stored moves for frames newer than what the server has sent.
 
 Because the server is running behind the clients, game moves from clients will most likely be received too late to be applied.
-The server stores them in the the game moves array, even though they are in the past.
 
-When the server sends states to clients, the server first rewinds and replays to apply the client's moves that arrived too late.
+The server handles this by storing all client input in the the game moves array, even if it is in the past.
+
+Every frame the server rewinds and replays to apply all late input from all clients, then sends states to each client.
 
 The end result is that the client's corrections when receiving server states are minimal.
 
 </mh3>    
-
-
-
-
-
-
-
 
                <footer>                <mh11>Purple Martians</mh11><hr>
                 <div id="copyright">

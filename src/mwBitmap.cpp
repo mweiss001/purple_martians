@@ -35,7 +35,6 @@ void mwBitmap::create_bitmaps()
    // this bitmap format will be used for all bitmaps, it is never changed
    al_set_new_bitmap_format(ALLEGRO_PIXEL_FORMAT_ANY_32_WITH_ALPHA);
 
-
    // these bitmap flags are only for the M_XXX memory bitmaps
    al_set_new_bitmap_flags(ALLEGRO_MEMORY_BITMAP);
 
@@ -117,7 +116,6 @@ int mwBitmap::load_tiles()
             player_tile[a][b] = al_create_sub_bitmap(ptilemap, b*22+1, a*22+1, 20, 20);
    }
 
-
    if (0)
    {
       // save a set of icons to disk
@@ -133,10 +131,6 @@ int mwBitmap::load_tiles()
    make_door_tiles();
    al_set_target_bitmap(M_dtilemap);
    al_draw_bitmap(dtilemap, 0, 0, 0);
-
-
-
-
 
    // get gate tiles
    gtilemap = al_load_bitmap("bitmaps/gate_tiles.png");
@@ -284,8 +278,8 @@ void mwBitmap::rebuild_bitmaps()
    t[4] = al_get_time();
 
    // misc setup
-   mDisplay.set_display_transform();
-   mScreen.set_map_var();
+//   mDisplay.set_display_transform();
+   mScreen.set_menu_logo_level_positions_and_sizes();
    mLogo.logo_text_bitmaps_create = 1;
    text_title_bitmaps_create = 1;
    large_text_overlay_state = 0;

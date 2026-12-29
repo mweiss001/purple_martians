@@ -323,11 +323,10 @@ void mwGameMoves::proc()
    {
       if (arr[x][0] == mLoop.frame_num) // found frame number that matches current frame
       {
-         int t = arr[x][1];
-
          if (!(mLoop.state[1] == PM_PROGRAM_STATE_DEMO_RECORD))
             if (x > current_pos) current_pos = x; // index of last used gm - keep this at the most recent one, never go back
 
+         int t = arr[x][1];
          if (t & PM_GAMEMOVE_TYPE_PLAYER_ACTIVE_FLAG) // new version with embedded name
          {
             // decode and call original function
@@ -335,17 +334,11 @@ void mwGameMoves::proc()
             char name[9] = { 0 };
             mMiscFnx.gma_to_val(arr[x][1], arr[x][2], arr[x][3], p, c, name);
             snprintf(mLevel.mPlayer.syn[p].name, 9, "%s", name);
-
-            //printf("proc gm p:%d c:%d name:%s nt:%d d1:%d d2:%d \n", p, c, name, arr[x][1], arr[x][2], arr[x][3]);
             proc_game_move_player_active(p, c);
          }
-
-         // old version
-         if (t == PM_GAMEMOVE_TYPE_PLAYER_ACTIVE)   {  proc_game_move_player_active(        arr[x][2], arr[x][3] ); }
-
-         if (t == PM_GAMEMOVE_TYPE_PLAYER_INACTIVE) {  proc_game_move_player_inactive(      arr[x][2], arr[x][3] ); }
-         if (t == PM_GAMEMOVE_TYPE_PLAYER_HIDDEN)   {  proc_game_move_player_hidden(        arr[x][2]            ); }
-         if (t == PM_GAMEMOVE_TYPE_SHOT_CONFIG)     {  proc_game_move_shot_config(          arr[x][2], arr[x][3] ); }
+         if (t == PM_GAMEMOVE_TYPE_PLAYER_INACTIVE) {  proc_game_move_player_inactive(             arr[x][2], arr[x][3] ); }
+         if (t == PM_GAMEMOVE_TYPE_PLAYER_HIDDEN)   {  proc_game_move_player_hidden(               arr[x][2]            ); }
+         if (t == PM_GAMEMOVE_TYPE_SHOT_CONFIG)     {  proc_game_move_shot_config(                 arr[x][2], arr[x][3] ); }
          if (t == PM_GAMEMOVE_TYPE_PLAYER_MOVE)     {  mLevel.mPlayer.set_controls_from_comp_move( arr[x][2], arr[x][3] ); }
       }
    }
@@ -370,6 +363,13 @@ void mwGameMoves::add_game_move2(int frame, int type, int data1, int data2)
 
 void mwGameMoves::add_game_move(int frame, int type, int data1, int data2)
 {
+   // ----------------------------------------------------------------------------------------
+   // if just a simple MOVE and not MENU, simply enter the game move
+   // ----------------------------------------------------------------------------------------
+   if ((type == PM_GAMEMOVE_TYPE_PLAYER_MOVE) && !(data2 & PM_COMPMOVE_MENU))
+      add_game_move2(frame, type, data1, data2);
+
+
    char msg[1024];
    int p = data1; // alias to improve readability
    int c = data2;
@@ -383,9 +383,6 @@ void mwGameMoves::add_game_move(int frame, int type, int data1, int data2)
       //printf("add gm p:%d c:%d name:%s nt:%d d1:%d d2:%d \n", p, c, mLevel.mPlayer.syn[p].name, t, d1, d2);
       return;
    }
-
-
-
 
 
    if (type == PM_GAMEMOVE_TYPE_SHOT_CONFIG)
@@ -484,7 +481,7 @@ void mwGameMoves::add_game_move(int frame, int type, int data1, int data2)
    // ----------------------------------------------------------------------------------------
    // the normal method of simply entering the game move
    // ----------------------------------------------------------------------------------------
-   add_game_move2(frame, type, data1, data2);
+//   add_game_move2(frame, type, data1, data2);
 }
 
 

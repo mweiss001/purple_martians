@@ -20,7 +20,6 @@
 mwTransitions mTransitions;
 
 
-
 void mwTransitions::set_transition_speed()
 {
    int val = 32;
@@ -69,16 +68,6 @@ void mwTransitions::set_transition_speed()
 
 
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1153,15 +1142,7 @@ void mwTransitions::proc_level_done_mode()
 
 
 
-
-
-
-
-
-
-
-
-// blocking transitions (270)
+// blocking transitions
 // -------------------------------------
 void mwTransitions::transition_cutscene(int initial, int final, bool show_player)
 {
@@ -1182,10 +1163,9 @@ void mwTransitions::transition_cutscene(int initial, int final, bool show_player
    transition_final_y = 0;
    transition_final_scale = 1;
 
-
    mLevel.set_screen_display_variables();
    mLevel.set_level_display_region_xy();
-   mScreen.set_map_var();
+   mScreen.set_menu_logo_level_positions_and_sizes();
 
    // player's position in level
    float px = mLevel.mPlayer.syn[mLevel.mPlayer.active_local_player].x;

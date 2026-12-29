@@ -490,16 +490,19 @@ It is slightly simpler.
 This is how I patched it into my code:
 </mh3>
 
-<pre><code class="language-cpp">void mwShot::calc_where_player_will_be(int e, int p, float& rx, float& ry)
+<pre><code class="language-cpp">void mwShot::calc_where_player_will_be(int en, int pl, float& rx, float& ry)
 {
-   float bx = mEnemy.Ef[e][0];
-   float by = mEnemy.Ef[e][1];
-   float bv = mEnemy.Ef[e][7];
+   // origin of the shot and velocity with no direction
+   float bx = m_parent.mEnemy.Ef[en][0];
+   float by = m_parent.mEnemy.Ef[en][1];
+   float bv = m_parent.mEnemy.Ef[en][7];
 
-   float px  = mPlayer.syn[p].x;
-   float py  = mPlayer.syn[p].y;
-   float pvx = mPlayer.syn[p].xinc;
-   float pvy = mPlayer.syn[p].yinc;
+   // targetted player x and y and velocity xinc and yinc
+   float px  = m_parent.mPlayer.syn[pl].x;
+   float py  = m_parent.mPlayer.syn[pl].y;
+   float pvx = m_parent.mPlayer.syn[pl].xinc;
+   float pvy = m_parent.mPlayer.syn[pl].yinc;
+
 
    // Edgar's method
    //float A = pow(pvx,2) + pow(pvy,2) - pow(bv,2);
@@ -514,6 +517,7 @@ This is how I patched it into my code:
    float C = pow(x,2) + pow(y,2);
 
 // Egdar: You will have to check your code for division by A=0 and for a negative B^2 - 4AC discriminant.
+
 // Quadratic Formula: The roots of a quadratic equation ax2 + bx + c = 0 are given by x = [-b +/- sqrt(b^2 - 4ac)] / 2a.
 // The discriminant of the quadratic equation is D = b^2 - 4ac
 // For D > 0 the roots are real and distinct.
@@ -521,15 +525,17 @@ This is how I patched it into my code:
 // For D < 0 the roots do not exist, or the roots are imaginary.
 
    float D = pow(B,2) - 4*(A*C); // discriminant
+
    if ((A != 0) && (D >= 0))
    {
       float t = ( -B - sqrt(pow(B,2) - 4*(A*C)) ) / (2*A);
       float px1 = px + pvx * t; // get player target position based on t
       float py1 = py + pvy * t;
+
       rx = px1;
       ry = py1;
    }
-   else  // if the discriminant test fails, return the current player's position
+   else // if the discriminant test fails, return the current player's position
    {
       rx = px;
       ry = py;

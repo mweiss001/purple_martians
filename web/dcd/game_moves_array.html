@@ -80,7 +80,7 @@ When a player's control inputs change, a new entry is made into the array at tha
 In another function, the game move array is used to set players' controls when the frame numbers match. 
 
 This method is not needed for single player mode, but it is essential for netgame and demo game replaying.
-So, in the interests of keeping things consistant, it is also the method used for single player.
+So, in the interests of keeping things consistent, it is also the method used for single player.
 
 </mh3>
 
@@ -268,7 +268,7 @@ void mwGameMoves::add_game_move(int frame, int type, int data1, int data2)
 Player's controls are set by searching the game_move array for frame numbers that match the current frame.
 </mh3>
 <pre><code class="language-cpp">// this function processes all entries in the game_moves array that match current frame number
-void mwGameMoves::proc(void)
+void mwGameMoves::proc()
 {
    // search entire range
    int start_index = entry_pos-1;
@@ -291,16 +291,31 @@ void mwGameMoves::proc(void)
          if (!(mLoop.state[1] == PM_PROGRAM_STATE_DEMO_RECORD))
             if (x > current_pos) current_pos = x; // index of last used gm - keep this at the most recent one, never go back
 
-         switch (arr[x][1])
+         int t = arr[x][1];
+         if (t & PM_GAMEMOVE_TYPE_PLAYER_ACTIVE_FLAG) // new version with embedded name
          {
-            case PM_GAMEMOVE_TYPE_PLAYER_ACTIVE:    proc_game_move_player_active(        arr[x][2], arr[x][3] ); break;
-            case PM_GAMEMOVE_TYPE_PLAYER_INACTIVE:  proc_game_move_player_inactive(      arr[x][2], arr[x][3] ); break;
-            case PM_GAMEMOVE_TYPE_PLAYER_HIDDEN:    proc_game_move_player_hidden(        arr[x][2]            ); break;
-            case PM_GAMEMOVE_TYPE_SHOT_CONFIG:      proc_game_move_shot_config(          arr[x][2], arr[x][3] ); break;
-            case PM_GAMEMOVE_TYPE_PLAYER_MOVE:      mPlayer.set_controls_from_comp_move( arr[x][2], arr[x][3] ); break;
+            // decode and call original function
+            int p, c;
+            char name[9] = { 0 };
+            mMiscFnx.gma_to_val(arr[x][1], arr[x][2], arr[x][3], p, c, name);
+            snprintf(mLevel.mPlayer.syn[p].name, 9, "%s", name);
+            proc_game_move_player_active(p, c);
          }
+         if (t == PM_GAMEMOVE_TYPE_PLAYER_INACTIVE) {  proc_game_move_player_inactive(             arr[x][2], arr[x][3] ); }
+         if (t == PM_GAMEMOVE_TYPE_PLAYER_HIDDEN)   {  proc_game_move_player_hidden(               arr[x][2]            ); }
+         if (t == PM_GAMEMOVE_TYPE_SHOT_CONFIG)     {  proc_game_move_shot_config(                 arr[x][2], arr[x][3] ); }
+         if (t == PM_GAMEMOVE_TYPE_PLAYER_MOVE)     {  mLevel.mPlayer.set_controls_from_comp_move( arr[x][2], arr[x][3] ); }
       }
    }
+
+   // at this point all the players' controls are set for the frame - save them in bitf
+   for (int p=0; p< NUM_PLAYERS; p++)
+      if (mLevel.mPlayer.syn[p].active)
+      {
+         mLevel.mPlayer.syn[p].old_ctrl_bitf = mLevel.mPlayer.syn[p].ctrl_bitf; // move current to old
+         mLevel.mPlayer.syn[p].ctrl_bitf = mLevel.mPlayer.comp_move_from_players_current_controls(p); // get new
+      }
+}
 
 void mwPlayer::set_controls_from_comp_move(int p, int comp_move)
 {
@@ -339,10 +354,11 @@ void mwNetgame::client_send_cdat_packet(int p)
 {
    char data[PACKET_BUFFER_SIZE] = {0}; int pos;
    mPacketBuffer.PacketName(data, pos, "cdat");
-   mPacketBuffer.PacketPutByte(data, pos, p);
-   mPacketBuffer.PacketPutInt4(data, pos, mLoop.frame_num);
-   mPacketBuffer.PacketPutByte(data, pos, mPlayer.loc[p].comp_move);
-   ClientSend(data, pos);
+   mPacketBuffer.PacketPutInt32(data, pos, server_lev_seq_num);
+   mPacketBuffer.PacketPutInt32(data, pos, p);
+   mPacketBuffer.PacketPutInt32(data, pos, mLoop.frame_num);
+   mPacketBuffer.PacketPutInt32(data, pos, mLevel.mPlayer.loc[p].comp_move);
+   clientSend(data, pos);
 }
 
 void mwPlayer::set_controls_from_comp_move(int p, int comp_move)
@@ -363,11 +379,36 @@ When the server receives the packet, the client's game move is put in the server
 
 <pre><code class="language-cpp">void mwNetgame::server_proc_cdat_packet(int i)
 {
-   int p              = mPacketBuffer.PacketGetByte(i);
-   int cdat_frame_num = mPacketBuffer.PacketGetInt4(i);
-   int cm             = mPacketBuffer.PacketGetByte(i);
+   int slsn           = mPacketBuffer.PacketGetInt32(i);
+   int p              = mPacketBuffer.PacketGetInt32(i);
+   int cdat_frame_num = mPacketBuffer.PacketGetInt32(i);
+   int cm             = mPacketBuffer.PacketGetInt32(i);
+   double timestamp   = mPacketBuffer.rx_buf[i].timestamp;
+
+   // reject cdats if server_lev_seq_num does not match
+   if (slsn != server_lev_seq_num) // wrong slsn - dropped
+   {
+      mLog.add(LOG_NET_CDAT, 3, p, cdat_frame_num, mLevel.mPlayer.loc[p].server_game_move_sync, slsn, server_lev_seq_num);
+      return;
+   }
+
+   // determine the cutoff frame for late cdats
+   int of = mStateHistory[0].oldest_state_frame_num;
+   if (cdat_frame_num < of) // late - dropped
+   {
+      mLevel.mPlayer.syn[p].late_cdats++;
+      mTally_late_cdats_last_sec[p].add_data(1); // add to tally
+      mLog.add(LOG_NET_CDAT, 2, p, cdat_frame_num, mLevel.mPlayer.loc[p].server_game_move_sync, slsn);
+      return;
+   }
+
+   // add to game_move array
    mGameMoves.add_game_move(cdat_frame_num, PM_GAMEMOVE_TYPE_PLAYER_MOVE, p, cm);
-}</code></pre>
+
+   // update server dirty frame if cdat is earlier
+   if (cdat_frame_num < server_dirty_frame) server_dirty_frame = cdat_frame_num;
+...
+</code></pre>
 
 <mh3>   
 </mh3>

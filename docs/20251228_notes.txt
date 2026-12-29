@@ -51349,7 +51349,6 @@ all I would need to do is find an open range in level done mode and patch them i
 [215] NEW PROGRAM STATE:NEXT_LEVEL   qa:1-MENU  da:1-MENU
 
 
-
 I could also make defines for the modes
 
 PM_LEVEL_DONE_MODE_ROCKET_SETUP_PLAYER_SEEK   30
@@ -51358,7 +51357,6 @@ PM_LEVEL_DONE_MODE_ROCKET_SETUP_ROCKET_MOVE   28
 PM_LEVEL_DONE_MODE_ROCKET_ROCKET_MOVE         27
 PM_LEVEL_DONE_MODE_ROCKET_SETUP_FOR_ZOOM_IN   26
 PM_LEVEL_DONE_MODE_ROCKET_SETUP_ZOOM_IN       25 
-
 
 
 PM_LEVEL_DONE_MODE_EXIT_SETUP_PLAYER_SEEK     12 
@@ -66070,15 +66068,287 @@ did some awesome multiplayer with linzie, zaiden, kaileb and me!
 
 step 1 - back up everything
 win_copy_to_pmh.bat lin_get_all_session_data purplemartians.org
+'sessions_backup_pmh_20261227_053357'
+
 
 step 2
 mark for archive and backup only recent
 win_copy_to_pmh.bat lin_export_session_data purplemartians.org
+'sessions_backup_pmh_20261227_060330'
+
 
 step 3
 test restoring them to o7040
+first do a commit...done
+pscp -r -pw zaiden C:\Users\m\Desktop\sessions_backup_pmh_20261227_060330 m@192.168.1.138:dev/purple_martians/session_import
+Then on the server run: 
+lin_import_session_data
 
-first do a commit...
+
+sessions table keep state when clicking archive column
+
+add this 
+
+    stateSave: true,
+    stateDuration: -1,
+
+
+new DataTable('#example', {
+    stateSave: true
+});
+
+
+level 64 can get stuck in red square..modified...all demos good
+
+import to o7040 was good
+
+
+
+step 4
+now modify that
+win_copy_to_pmh.bat lin_export_session_data 192.168.1.138
+'sessions_backup_o7040_20261227_063914'
+
+erase all on o7040 and restore
+
+#truncate sessions.db
+: > ~/dev/purple_martians/data/sessions.db
+
+# recreate the database
+sudo systemctl restart pm
+
+#remove all gm files
+rm ~/dev/purple_martians/savegame/*.gm
+
+#remove all session imports
+rm -rf ~/dev/purple_martians/session_import/*
+
+pscp -r -pw zaiden C:\Users\m\Desktop\sessions_backup_o7040_20261227_063914 m@192.168.1.138:dev/purple_martians/session_import
+
+lin_import_session_data
+
+
+looking good, but I want to clean up more
+
+make it all start when I reload 64 at 15:10:03
+
+sessions to remove:
+VCNP gone
+IWCH gone
+QBFU GONE
+MXMP GONE
+YAHI GONE
+
+GM to remove:
+JDRT DONE
+
+
+sessions to adjust time:
+BGJG new start 15:10:30 linzie
+FMDP new start 15:10:30 zaiden
+YUUO new start 15:30:42 (kaileb optional)
+
+
+edit the insert sql files to change 'dt_start' 'dt_end' 'duration' in sessions table
+
+to get duration use this sqlite3 command:
+SELECT unixepoch('2026-12-23T23:55:35') - unixepoch('2026-12-23T23:25:31');
+
+original
+INSERT INTO sessions VALUES('FMDPITJHPMOBGHLI',1,'2026-12-26T21:06:56','2026-12-26T22:26:48',4792,'96.45.1.53',52829,'D5414','comm_loss',19193,1,'Zaiden',4,12,12,14,3510,463,306,1,28,139605144,29132,13817,21662792,4520,1026,207569,43,11,217020,45,13);
+INSERT INTO sessions VALUES('BGJGCFZSAWSDMLRW',1,'2026-12-26T21:07:43','2026-12-26T22:26:48',4745,'96.45.1.53',52067,'scat','comm_loss',15812,2,'Linzie',9,12,5,19,3184,405,219,3,8,134413186,28327,13268,21559858,4543,336,202855,42,9,214605,45,4);
+INSERT INTO sessions VALUES('GRIVQXNXZBBRZPVQ',1,'2026-12-26T21:10:12','2026-12-26T22:26:41',4589,'96.45.1.53',55003,'m36','client_quit',11925,3,'Michael',8,11,0,28,1982,208,115,0,4,126562697,27579,13578,20665764,4503,444,194834,42,10,204410,44,6);
+
+new:
+INSERT INTO sessions VALUES('FMDPITJHPMOBGHLI',1,'2026-12-26T21:10:01','2026-12-26T22:26:48',4607,'96.45.1.53',52829,'D5414','comm_loss',19193,1,'Zaiden',4,12,12,14,3510,463,306,1,28,139605144,29132,13817,21662792,4520,1026,207569,43,11,217020,45,13);
+INSERT INTO sessions VALUES('BGJGCFZSAWSDMLRW',1,'2026-12-26T21:10:03','2026-12-26T22:26:48',4605,'96.45.1.53',52067,'scat','comm_loss',15812,2,'Linzie',9,12,5,19,3184,405,219,3,8,134413186,28327,13268,21559858,4543,336,202855,42,9,214605,45,4);
+SELECT unixepoch('2026-12-26T22:26:48') - unixepoch('2026-12-26T21:10:01'); 4607
+SELECT unixepoch('2026-12-26T22:26:48') - unixepoch('2026-12-26T21:10:03'); 4605
+
+now erase and reimport to test:
+
+#truncate sessions.db
+: > ~/dev/purple_martians/data/sessions.db
+
+# recreate the database
+sudo systemctl restart pm
+
+#remove all gm files
+rm ~/dev/purple_martians/savegame/*.gm
+
+#remove all session imports
+rm -rf ~/dev/purple_martians/session_import/*
+
+pscp -r -pw zaiden C:\Users\m\Desktop\sessions_backup_o7040_20261227_063914 m@192.168.1.138:dev/purple_martians/session_import
+
+lin_import_session_data
+
+2026-12-27 07:14:45
+
+I have it exactly as I want it...
+
+rename it
+sessions_backup_20261226_lkzm
+
+save to pm folder
+done
+reload to pmh??
+
+test on o7040 first...
+
+kill all:
+
+#truncate sessions.db
+: > ~/dev/purple_martians/data/sessions.db
+
+# recreate the database
+sudo systemctl restart pm
+
+#remove all gm files
+rm ~/dev/purple_martians/savegame/*.gm
+
+#remove all session imports
+rm -rf ~/dev/purple_martians/session_import/*
+
+\\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026
+
+session_backup_20261213_zm
+session_backup_20261223_km
+session_backup_20261226_lkzm
+
+\\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261213_zm
+\\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261223_km
+\\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261226_lkzm
+
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261213_zm m@192.168.1.138:dev/purple_martians/session_import
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261223_km m@192.168.1.138:dev/purple_martians/session_import
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261226_lkzm m@192.168.1.138:dev/purple_martians/session_import
+
+works...
+
+2026-12-27 08:28:19
+back to help screens...lifts
+viewers:
+lifts will have a lot of changes
+done
+
+
+
+
+
+2026-12-28 12:13:54
+
+did some refactoring in 'display_transform_double'
+
+to reduce the number of functions calling other functions
+much simpler now...hope everything still works!!
+
+
+
+mTransitions.level done mode
+
+
+
+40 to 34 - Rocket escape
+
+29 to 22 - Gate enter
+
+12 to 4 - Normal Exit
+
+
+
+
+2026-12-28 18:31:05
+time for a commit and redeploy
+
+bump version?
+
+8.0.261228.rc7
+
+
+pm.h
+help files
+lin_make_release
+win_make_release
+
+compile
+
+remove all logs and savegame
+
+test all demos
+
+set all settings to defaults
+reset all level data...
+
+unlock all areas
+rebuild level icons and web icons
+reset all level data...
+
+commit
+
+lin version
+
+win_copy_to_pmh.bat   git_reclone             192.168.1.142
+win_copy_to_pmh.bat   lin_build_and_release   192.168.1.142
+
+win version
+
+https://github.com/mweiss001/purple_martians
+
+
+reclone server from git...
+
+restore sessions on server
+
+pscp -r -pw zaiden C:\Users\m\Desktop\sessions_backup_o7040_20261224_071534 m@purplemartians.org:dev/purple_martians/session_import
+
+all good
+
+now copy these session backups somewhere...done
+
+2026-12-24 08:57:18
+
+The next thing I want to do is:
+
+make it so that clicking on timeline does not change its current view
+
+setup to do this on o7040
+
+reclone and restore sessions
+
+pscp -r -pw zaiden C:\Users\m\Desktop\sessions_backup_o7040_20261224_071534 m@192.168.1.138:dev/purple_martians/session_import
+
+
+
+notes 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

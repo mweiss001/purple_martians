@@ -107,14 +107,11 @@ void mwInput::proc_input_events(ALLEGRO_EVENT ev)
       key_or_mouse_pressed = 1;
       int k = ev.keyboard.keycode;
       key[k][0] = true;
-      // if (k == ALLEGRO_KEY_PRINTSCREEN) printf("PRINTSCREEN pressed\n");
    }
    if (ev.type == ALLEGRO_EVENT_KEY_UP)
    {
       int k = ev.keyboard.keycode;
       key[k][0] = false;
-      //if (k == ALLEGRO_KEY_PRINTSCREEN) key[k][0] = true; // special exception to make PRINTSCREEN work
-      //if (k == ALLEGRO_KEY_PRINTSCREEN) printf("PRINTSCREEN released\n");
    }
    if (ev.type == ALLEGRO_EVENT_KEY_CHAR)
    {
@@ -173,8 +170,6 @@ void mwInput::proc_keys_held()
    }
    for (int m=1; m<5; m++)
    {
-      //printf("proc held\n");
-
       if ((mouse_b[m][0] == true) && (mouse_b[m][1] == false)) mouse_b[m][2] = true; // just pressed
       else mouse_b[m][2] = false;
       if ((mouse_b[m][0] == false) && (mouse_b[m][1] == true)) mouse_b[m][3] = true; // just released
@@ -401,7 +396,12 @@ void mwInput::function_key_check()
    if (key[function_key_fullscreen][2])  mDisplay.toggle_fullscreen();
 
    // cycle text double modes
-   if (key[function_key_text_double][2]) mDisplay.cycle_display_transform();
+   if (key[function_key_text_double][2])
+   {
+      if (++mDisplay.saved_display_transform_double > mDisplay.display_transform_double_max) mDisplay.saved_display_transform_double = 0;
+      mDisplay.set_display_transform(mDisplay.saved_display_transform_double);
+   }
+
 
    // save a screenshot
    if (key[function_key_printscreen][2])

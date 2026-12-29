@@ -102,7 +102,7 @@ Different ranges had different properties:
 <mh3>    
 The new method uses bit flags stored in the higher, unused bits of the integers.
 
-1024 possible tiles (0-1023) uses 9 bits which leaves 23 bits free to be used for various flags.
+2048 possible tiles (0-2047) uses 11 bits which leaves 21 bits free to be used for various flags.
 
 </mh3>    
 <a name="Flag Setup"></a><mh7>Flag Setup</mh7>
@@ -110,7 +110,16 @@ The new method uses bit flags stored in the higher, unused bits of the integers.
 This is how the flags are setup:
 </mh3>
 
-<pre><code class="language-cpp">#define PM_BTILE_SOLID_PLAYER      0b00000000000000010000000000000000
+<pre><code class="language-cpp">//                                          3       2       1       0
+//                                   76543210765432107654321076543210
+#define PM_BTILE_TILENUM_MASK      0b00000000000000000000011111111111
+#define PM_BTILE_KEY_ACTIVE        0b00000000000000001000000000000000
+#define PM_BTILE_KEY_COLOR1        0b00000000000000000100000000000000
+#define PM_BTILE_KEY_COLOR0        0b00000000000000000010000000000000
+#define PM_BTILE_ALL_FLAGS         0b01111111111111111110000000000000
+#define PM_BTILE_ALL_SOLID         0b00000000000111110000000000000000
+#define PM_BTILE_ALL_SEMI          0b00000000111001110000000000000000
+#define PM_BTILE_SOLID_PLAYER      0b00000000000000010000000000000000
 #define PM_BTILE_SOLID_ENEMY       0b00000000000000100000000000000000
 #define PM_BTILE_SOLID_ITEM        0b00000000000001000000000000000000
 #define PM_BTILE_SOLID_PBUL        0b00000000000010000000000000000000
@@ -119,16 +128,12 @@ This is how the flags are setup:
 #define PM_BTILE_SEMISOLID_ENEMY   0b00000000010000000000000000000000
 #define PM_BTILE_SEMISOLID_ITEM    0b00000000100000000000000000000000
 #define PM_BTILE_BOMBABLE          0b00000001000000000000000000000000
-#define PM_BTILE_BREAKABLE_PBUL    0b00000010000000000000000000000000
-#define PM_BTILE_BREAKABLE_EBUL    0b00000100000000000000000000000000
+#define PM_BTILE_BREAKABLE_PSHOT   0b00000010000000000000000000000000
+#define PM_BTILE_BREAKABLE_ESHOT   0b00000100000000000000000000000000
 #define PM_BTILE_LADDER_MOVE       0b00001000000000000000000000000000
 #define PM_BTILE_ROPE_MOVE         0b00010000000000000000000000000000
-#define PM_BTILE_SECRET            0b00100000000000000000000000000000
-#define PM_BTILE_SHOW_SELECT_WIN   0b01000000000000000000000000000000
-#define PM_BTILE_MOST_FLAGS        0b00111111111111110000000000000000
-#define PM_BTILE_ALL_FLAGS         0b01111111111111110000000000000000
-#define PM_BTILE_ALL_SOLID         0b00000000000111110000000000000000
-#define PM_BTILE_ALL_SEMI          0b00000000111001110000000000000000
+#define PM_BTILE_SHOW_OVERLAY      0b01000000000000000000000000000000
+
 </code></pre>
 
 <mh3>These flags are combined with the tile number and put into the level array l[100][100] to make a level.
@@ -136,7 +141,7 @@ This is how the flags are setup:
 </mh3>
 <a name="Using Flags"></a><mh7>Using Flags</mh7>
 <mh3>    
-When drawing a tile, this is how I get just the tile number (the lowest 9 bits)
+When drawing a tile, this is how I get just the tile number (the lowest 11 bits)
 </mh3>    
 <pre><code class="language-cpp">int tile_number = mLevel.l[x][y] & PM_BTILE_TILENUM_MASK;
 al_draw_bitmap(mBitmap.tile[tile_number], x*20, y*20, 0 );
@@ -211,11 +216,11 @@ l[x][y] |= PM_BTILE_BREAKABLE_EBUL;</code></pre>
 <mh3>    
 In the level editor, the block flags can be changed from their default values.
 
-To toggle the block flag overlay, right click on the status window and choose 'Show Block Flags'.
+To toggle the block flag overlay, check 'flags' in the status window controls.
 
 When on, you will see the flags for the pointer item, draw item, and selection window block items.
 
-<img src="../assets/img/flags.png" alt="flags" width="664" height="391">
+<img src="../assets/img/status_window.png" alt="flags" width="642" height="460">
 
 The only flags that can be modified are the draw item flags.
 
@@ -237,9 +242,9 @@ In the level editor, you can get a block into the draw item from one of two plac
 
 You can copy an existing block from anywhere in the level.
 
-Or you can get it from "Block Selection" area in the "Selection Window".
+Or you can get it from "Tiles" area in "Selection Window".
 
-<img src="../assets/img/block_selection.png" alt="block_selection" width="663" height="943">
+<img src="../assets/img/selection_window.png" alt="tile_selection" width="646" height="672">
 
 </mh3>    
 
@@ -247,46 +252,15 @@ Or you can get it from "Block Selection" area in the "Selection Window".
 
 
 <mh3>    
-In level editor choose "Default Flag Editor" from the menu.
+In level editor choose "Advanced" -> "Default Flag Editor" from the menu.
 
-<img src="../assets/img/default_block_flag_editor.png" alt="default_block_flag_editor" width="894" height="702">
+<img src="../assets/img/default_block_flag_editor.png" alt="default_block_flag_editor" width="954" height="518">
 
-Here you can see a 32x32 grid of all the block tiles, and you can change the default flags for any of them.
+Here you can see a grid of all the block tiles, and you can change the default flags for any of them.
 
-Notice the bottom flag "SELECT_WIN_SHOW"
-This is used to determine which blocks populate the Selection Window in the level editor.
+The default flags are stored in an array (int mBitmap.tileFlags[NUM_TILES]) and saved in "bitmaps/sprit001.pm".
 
-When you are done, click "Save Changes"
-
-The default flags are stored in an array (int sa[1024][2]) and are saved to disk.
-
-They are only used by level editor to populate the Selection Window.
-
-</mh3>    
-
-<a name="Block Tile Editor (advanced)"></a><mh7>Block Tile Editor (advanced)</mh7>
-
-<mh3>    
-You can manually work with block tiles with an external editor like GIMP.
-They are in a 32x32 grid of 20x20 pixel tiles in the file 'block_tiles.bmp'
-
-There is also a simple block tile editor built into the level editor to copy and move tiles.
-
-In level editor choose "Block Tile Editor" from the menu.
-
-<img src="../assets/img/block_tile_editor.png" alt="block_tile_editor" width="1181" height="671">
-
-On the left is the 32x32 grid of all the block tiles.
-
-On the right is a second grid that you can load from any bmp file.
-
-You can copy a tile from either grid with mouse b2.
-
-You can paste a tile into the main grid with mouse b1.
-
-Click "Save Changes" to commit your edits.
-
-Warning! If you move tiles around, existing levels will not work!
+They are used by the level editor to populate the Selection Window tiles.
 
 </mh3>    
 
@@ -294,17 +268,14 @@ Warning! If you move tiles around, existing levels will not work!
 <a name="Show Non-Default Block"></a><mh7>Show Non-Default Blocks</mh7>
 
 <mh3>    
-In the level editor, you can see the flags for any block by putting the mouse on that block.
+In the level editor, you can see the flags for any tile in the level by hovering with the mouse.
+Most of the time, the flags will be identical to the default flags.
 
-For the great majority of the time though, the flags will be identical to the default flags.
-You can turn off the flag display to get a less cluttered view.
-To toggle the block flag overlay, right click on the status window and choose 'Hide|Show Block Flags'.
+When working with modified flags, there is a feature called: "Show Non-Default Blocks Overlay"
+To show the overlay, check 'ndf' in the status window controls.
+When enabled, any tiles that do not have the default flags are marked with a red 'X' to make them easier to find and work with.
 
-When you are working with modified flags, there is another handy feature called: "Show Non-Default Blocks"
-To toggle the Non-Default Blocks overlay, right click on the status window and choose 'Hide|Show Non-Default Blocks'.
-When enabled, any blocks that do not have the default flags are marked to make them easier to find and work with.
-
-<img src="../assets/img/sndb.png" alt="show non default block flags" width="664" height="690">
+<img src="../assets/img/show_ndf.png" alt="show non default block flags" width="650" height="710">
 
 This example shows normally solid blocks that have been marked not solid for players only.
 

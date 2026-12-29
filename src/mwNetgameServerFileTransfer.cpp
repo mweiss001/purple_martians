@@ -85,7 +85,7 @@ void mwNetgame::server_send_file(int i)
 
 void mwNetgame::server_proc_sfak_packet(int i)
 {
-   int p = mLevel.mPlayer.active_local_player;
+   int p = mLevel.mPlayer.active_local_player; // is this not server? would this not always be 0?
    int id = mPacketBuffer.PacketGetInt32(i);  // client has acknowledged getting this file id
    mLog.add(LOG_NET_FILE_TRANSFER, 8, p, id,0,0,0,0,0,0,0,0,0, "rx sfak - client acknowledged getting file id:");
 

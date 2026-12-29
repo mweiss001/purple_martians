@@ -9,7 +9,7 @@ class mwDisplay
    int desktop_width;
    int desktop_height;
 
-   int disp_x_curr; // either wind in windowed mode or full fullscreen mode)
+   int disp_x_curr; // either '_wind' in windowed mode or '_full' in fullscreen mode
    int disp_y_curr;
    int disp_w_curr;
    int disp_h_curr;
@@ -71,12 +71,8 @@ class mwDisplay
    void show_var_sizes();
 
    void auto_set_display_transform_double();
+   void set_display_transform(int sdt);
 
-   void set_display_transform_and_adjust_window_positions(float old_display_transform_double);
-
-   void set_saved_display_transform(int sdt);
-   void cycle_display_transform();
-   void set_display_transform();
    void show_disp_values(int fs, int disp, int curr, int wind, int full, char *head);
    void show_display_adapters();
 

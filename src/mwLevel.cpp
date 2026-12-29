@@ -250,19 +250,11 @@ void mwLevel::draw_tile_overlay(int tile, int x, int y)
 
 
 
-
-
 void mwLevel::get_new_background()
 {
    al_set_target_bitmap(level_buffer);
    al_draw_bitmap(level_background, 0, 0, 0);
 }
-
-
-
-
-
-
 
 
 void mwLevel::draw_scaled_level_buffer_centered_on_pos(float screen_x, float screen_y, float level_x, float level_y, float scale_factor)
@@ -280,10 +272,7 @@ void mwLevel::draw_scaled_level_buffer_centered_on_pos(float screen_x, float scr
    float sz = scale_factor * 2000;
 
    al_draw_scaled_bitmap(level_buffer, 0, 0, 2000, 2000, mgx, mgy, sz, sz, 0);
-
 //   al_draw_rectangle(mgx-1, mgy-1, mgx+sz+1, mgy+sz+1, mColor.Red, 1);
-
-
 }
 
 
@@ -549,8 +538,6 @@ void mwLevel::set_level_display_region_xy()
 
 
 }
-
-
 
 void mwLevel::draw_scaled_level_region_to_display()
 {

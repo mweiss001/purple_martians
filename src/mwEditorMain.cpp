@@ -830,10 +830,10 @@ void mwEditorMain::process_menu_bar(mwWindow &w)
       if (ret == 3) mDisplay.set_scale_factor(mDisplay.scale_factor * 1.1, 0);
       if (ret == 4) mDisplay.set_scale_factor(1.0, 1);
       if (ret == 5) mLevelEditor.arrange_windows(0);
-      if (ret == 6) mDisplay.set_saved_display_transform(0);
-      if (ret == 7) mDisplay.set_saved_display_transform(1);
-      if (ret == 8) mDisplay.set_saved_display_transform(2);
-      if (ret == 9) mDisplay.set_saved_display_transform(3);
+      if (ret == 6) mDisplay.set_display_transform(0);
+      if (ret == 7) mDisplay.set_display_transform(1);
+      if (ret == 8) mDisplay.set_display_transform(2);
+      if (ret == 9) mDisplay.set_display_transform(3);
       if (ret == 10) mLoop.autosave_level_editor_state = ! mLoop.autosave_level_editor_state;
       if (ret == 11) { mLevelEditor.init_windows(); mLevelEditor.save_mW(); }
    }

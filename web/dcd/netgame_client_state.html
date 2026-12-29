@@ -85,25 +85,40 @@ When a client receives a new state from the server, it overwrites its local game
 <mh7>How a client gets a new state from the server</mh7>
 <mh3>
 A client receives 'stdf' packets from the server.  Each packet contains pieces of a compressed dif state.
-These packets have up to 1000 bytes of data each and are put into 'client_state_buffer' at the appropriate offset.
+These packets have up to 1400 bytes of data each and are put into 'client_state_buffer' at the appropriate offset.
 
 When all the pieces have been received, 'client_state_buffer' is decompressed into 'client_state_dif'.
 The source and destination frame of 'client_state_dif' are updated to mark it as valid.
 </mh3>
 
-<pre><code class="language-cpp">void mwNetgame::client_process_stdf_packet(int i)
+<pre><code class="language-cpp">void mwNetgame::client_proc_stdf_packet(int i)
 {
-   int p       = mPlayer.active_local_player;
-   int src     = mPacketBuffer.PacketGetInt4(i);
-   int dst     = mPacketBuffer.PacketGetInt4(i);
-   int seq     = mPacketBuffer.PacketGetInt1(i);
-   int max_seq = mPacketBuffer.PacketGetInt1(i);
-   int sb      = mPacketBuffer.PacketGetInt4(i);
-   int sz      = mPacketBuffer.PacketGetInt4(i);
+   int seq     = mPacketBuffer.PacketGetInt32(i);
+   int max_seq = mPacketBuffer.PacketGetInt32(i);
+   int sb      = mPacketBuffer.PacketGetInt32(i);
+   int sz      = mPacketBuffer.PacketGetInt32(i);
+   int dst     = mPacketBuffer.PacketGetInt32(i);
+   int src     = mPacketBuffer.PacketGetInt32(i);
+   int slsn    = mPacketBuffer.PacketGetInt32(i); // server level sequence num
+   int sdln    = mPacketBuffer.PacketGetInt32(i); // server last level loaded
 
-   mLog.addf(LOG_NET_stdf_packets, p, "rx stdf piece [%d of %d] [%d to %d] st:%4d sz:%4d\n", seq+1, max_seq, src, dst, sb, sz);
-   mPlayer.loc[p].client_last_stdf_rx_frame_num = mLoop.frame_num;      // client keeps track of last stdf rx'd and quits if too long
-   memcpy(client_state_buffer + sb, mPacketBuffer.rx_buf[i].data+22, sz);   // put the piece of data in the buffer
+   if (slsn != server_lev_seq_num)
+   {
+      if (slsn == server_lev_seq_num +1) // slsn is from next level - setting next level
+      {
+         mLog.add(LOG_NET_DIF_TRX_PACKET, 2, -1, seq+1, max_seq, src, dst, sb, sz, sdln, slsn);
+         mGameState.level_done_next_level = sdln;
+         mLoop.state[0] = PM_PROGRAM_STATE_NEXT_LEVEL;
+      }
+      else // slsn bad
+      {
+         mLog.add(LOG_NET_DIF_TRX_PACKET, 3, -1, seq+1, max_seq, src, dst, sb, sz, sdln, slsn);
+      }
+      return;
+   }
+   mLog.add(LOG_NET_DIF_TRX_PACKET, 1, -1, seq+1, max_seq, src, dst, sb, sz, sdln, slsn);
+
+   memcpy(client_state_buffer + sb, mPacketBuffer.rx_buf[i].data+36, sz);   // put the piece of data in the buffer
 
    client_state_buffer_pieces[seq] = dst;                     // mark it with destination mLoop.frame_num
    int complete = 1;                                          // did we just get the last packet? (yes by default)
@@ -118,13 +133,13 @@ The source and destination frame of 'client_state_dif' are updated to mark it as
 
       if (destLen == STATE_SIZE)
       {
-         mLog.addf(LOG_NET_stdf, p, "rx dif complete [%d to %d] dsync[%3.1fms] - uncompressed\n", src, dst, mPlayer.loc[p].dsync*1000);
+         mLog.add(LOG_NET_DIF_TRX, 1, -1, src, dst);
          client_state_dif_src = src; // mark dif data with new src and dst
          client_state_dif_dst = dst;
       }
       else
       {
-         mLog.addf(LOG_NET_stdf, p, "rx dif complete [%d to %d] dsync[%3.1f] - bad uncompress\n", src, dst, mPlayer.loc[p].dsync*1000);
+         mLog.add(LOG_NET_DIF_TRX, 2, -1, src, dst);
          client_state_dif_src = -1; // mark dif data as bad
          client_state_dif_dst = -1;
       }
@@ -139,61 +154,65 @@ Every frame the client checks its locally stored dif.
 
 First it checks if the dif is valid and newer than the last applied dif:
 </mh3>
-<pre><code class="language-cpp">void mwNetgame::client_apply_dif(void)
+<pre><code class="language-cpp">void mwNetgame::client_apply_dif()
 {
-   int p = mPlayer.active_local_player;
+   double t0 = al_get_time();
+   int p = mLevel.mPlayer.active_local_player;
 
-   mLog.addf(LOG_NET_dif_applied, p, "----- Apply dif [%d to %d] ", client_state_dif_src, client_state_dif_dst);
 
    // check if dif is valid
    if ((client_state_dif_src == -1) || (client_state_dif_dst == -1))
    {
-      mLog.app(LOG_NET_dif_not_applied, "[not applied] [dif not valid]\n");
+      mLog.add(LOG_NET_DIF_APPLY, 0, -1, client_state_dif_src, client_state_dif_dst);
       return;
    }
 
    // check if dif_dest has already been applied (check if dif_dest is less than or equal to newest_state_frame_num)
    if (client_state_dif_dst <= mStateHistory[p].newest_state_frame_num)
    {
-      mLog.app(LOG_NET_dif_not_applied, "[not applied] [not newer than last dif applied]\n");
+      mLog.add(LOG_NET_DIF_APPLY, 1, -1, client_state_dif_src, client_state_dif_dst);
       return;
    }
+
+   // if we get this far, we know that dif is valid and dif destination is newer than last applied dif
 </code></pre>
 
-<mh3>
-Next the dif destination is compared to the current frame number.
-</mh3>
-<pre><code class="language-cpp">   int ff = mPlayer.loc[p].rewind = mLoop.frame_num - client_state_dif_dst;
-   char tmsg[64];
-   if (ff == 0) sprintf(tmsg, "exact frame match [%d]", mLoop.frame_num);
-   if (ff > 0)  sprintf(tmsg, "rewound [%d] frames", ff);
-   if (ff < 0)
-   {
-      if (mLoop.frame_num == 0) sprintf(tmsg, "initial state");
-      else                      sprintf(tmsg, "jumped ahead %d frames", -ff);
-   }
-</code></pre>
 
 <mh3>
 Next, we check to see if we have a base state that matches the dif source. (Also see <a href="netgame_state_history.html#Client applies dif state" target="_top">State History</a>)
 </mh3>
 
-<pre><code class="language-cpp">   char base[STATE_SIZE] = {0};
+<pre><code class="language-cpp">char base[STATE_SIZE] = {0};
    int base_frame_num = 0;
 
-   // finds and sets base matching 'client_state_dif_src' -- if not found, leaves base as is (zero)
-   mStateHistory[p].get_base_state(base, base_frame_num, client_state_dif_src);
-
-   if (base_frame_num == 0)
+   if (client_state_dif_src == 0) mLevel.mPlayer.loc[p].client_base_resets++; // server sent a dif based on zero, leave base as is (all zero)
+   else
    {
-      mPlayer.loc[p].client_base_resets++;
-      if (client_state_dif_src != 0)
+      // finds and sets base matching 'client_state_dif_src' -- if not found, leaves base as is (all zero)
+      mStateHistory[p].get_base_state(base, base_frame_num, client_state_dif_src);
+
+      if (base_frame_num == 0) // base was not found in history
       {
-         int fn = mStateHistory[p].newest_state_frame_num;
-         mLog.appf(LOG_NET_dif_not_applied, "[not applied] [base not found] - resending stak [%d]\n", fn);
-         client_send_stak(fn);
-         return;
-      }</code></pre>
+         int fn = mStateHistory[p].newest_state_frame_num; // get newest base we do have
+         if (fn == -1) // no valid base states at all
+         {
+            // do not sent stak with -1 send it with 0
+            client_send_stak_packet(0);
+            mLog.add(LOG_NET_DIF_APPLY, 2, -1, client_state_dif_src, client_state_dif_dst, 0);
+            return;
+         }
+         else
+         {
+            client_send_stak_packet(fn);
+            mLog.add(LOG_NET_DIF_APPLY, 3, -1, client_state_dif_src, client_state_dif_dst, fn);
+            return;
+         }
+      }
+   }
+   
+   // if we got this far, a valid base has been found and we will be applying the dif
+   </code></pre>
+
 
 <mh3>
 At this point we have everything needed to apply the dif.
@@ -215,6 +234,15 @@ But first we need to save some things so they can be restored after the dif is a
          mPlayer.loc[pp].old_x = mPlayer.syn[pp].x;
          mPlayer.loc[pp].old_y = mPlayer.syn[pp].y;
       }</code></pre>
+
+
+
+
+
+
+
+
+
 
 
 <mh3>
@@ -257,15 +285,26 @@ void mwNetgame::state_to_game_vars(char * b)
 <mh3>
 Then this new state is saved in history to be used as a base for future difs.
 </mh3>
-<pre><code class="language-cpp">   // save to history
-   mStateHistory[p].add_state(mLoop.frame_num);
+<pre><code class="language-cpp">   // client keeps track of last dif applied and uses that to quit if no dif applied for a period of time
+   mLevel.mPlayer.loc[p].client_last_dif_applied_frame_num = mLoop.frame_num;
 
-   // keep track of frame number when last client dif was applied
-   mPlayer.loc[p].client_last_dif_applied = mLoop.frame_num;
+   // save to history
+   mStateHistory[p].add_state(mLoop.frame_num);
+</code></pre>
+
+
+<mh3>
+Next the dif destination is compared to the current frame number.
+</mh3>
+<pre><code class="language-cpp">// compare dif destination to current frame number
+   int ff = mLevel.mPlayer.loc[p].rewind = mLoop.frame_num - client_state_dif_dst;
 
    // add log entry
-   mLog.appf(LOG_NET_dif_not_applied, "[applied] [%s]\n", tmsg);
+   mLog.add(LOG_NET_DIF_APPLY, 4, -1, client_state_dif_src, client_state_dif_dst, mLoop.frame_num, ff);
+
 </code></pre>
+
+
 
 <mh3>
 Saved things from earlier are restored. 
@@ -275,18 +314,27 @@ Saved things from earlier are restored.
    // ------------------------------------------------
 
    // fix control methods
-   mPlayer.syn[0].control_method = 2; // on client, server is always control method 2
-   if (mPlayer.syn[p].control_method == 2) mPlayer.syn[p].control_method = 4;
-   if (mPlayer.syn[p].control_method == 8) mLoop.state[0] = 1; // server quit
+
+   // on client, server is PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE
+   mLevel.mPlayer.syn[0].control_method = PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE;
+
+   // change active local player (p) to PM_PLAYER_CONTROL_METHOD_CLIENT_LOCAL
+   if (mLevel.mPlayer.syn
+       [p].control_method == PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE) mLevel.mPlayer.syn[p].control_method = PM_PLAYER_CONTROL_METHOD_CLIENT_LOCAL;
+
+   // server quit
+   if (mLevel.mPlayer.syn[p].control_method == PM_PLAYER_CONTROL_METHOD_CLIENT_ORPHAN) mLoop.state[0] = PM_PROGRAM_STATE_MENU;
 
    // compare old_l to l and redraw changed tiles
-   al_set_target_bitmap(mBitmap.level_background);
-   for (int x=0; x < 100; x++)
-      for (int y=0; y < 100; y++)
+   // double t0 = al_get_time();
+   al_set_target_bitmap(mLevel.level_background);
+   for (int x=0; x<100; x++)
+      for (int y=0; y<100; y++)
          if (mLevel.l[x][y] != old_l[x][y])
          {
+            // printf("dif at x:%d y:%d\n", x, y);
             al_draw_filled_rectangle(x*20, y*20, x*20+20, y*20+20, mColor.pc[0]);
-            al_draw_bitmap(mBitmap.btile[mLevel.l[x][y] & PM_BTILE_TILENUM_MASK], x*20, y*20, 0);
+            al_draw_bitmap(mBitmap.tile[mLevel.l[x][y] & PM_BTILE_TILENUM_MASK], x*20, y*20, 0);
          }</code></pre>
 <mh3>
 Next, if the state we just applied was from the past, we will fast forward to the current frame.
@@ -305,24 +353,27 @@ Next, we send an acknowledgment packet to let the server know we have applied th
 Also we send various monitoring information about the client at the same time.
 </mh3>
 <pre><code class="language-cpp">   // send acknowledgment
-   client_send_stak(client_state_dif_dst);
-   
-void mwNetgame::client_send_stak(int ack_frame)
+   client_send_stak_packet(client_state_dif_dst);
+
+void mwNetgame::client_send_stak_packet(int ack_frame)
 {
-   int p = mPlayer.active_local_player;
-   char data[1024] = {0}; int pos;
+   int p = mLevel.mPlayer.active_local_player;
+
+   char data[PACKET_BUFFER_SIZE] = {0}; int pos;
    mPacketBuffer.PacketName(data, pos, "stak");
-   mPacketBuffer.PacketPutInt1(data, pos, p);
-   mPacketBuffer.PacketPutInt4(data, pos, ack_frame);
-   mPacketBuffer.PacketPutInt4(data, pos, mLoop.frame_num);
-   mPacketBuffer.PacketPutDouble(data, pos, mPlayer.loc[p].client_chase_fps);
-   mPacketBuffer.PacketPutDouble(data, pos, mPlayer.loc[p].dsync_avg);
-   mPacketBuffer.PacketPutInt1(data, pos, mPlayer.loc[p].rewind);
-   mPacketBuffer.PacketPutDouble(data, pos, mPlayer.loc[p].client_loc_plr_cor);
-   mPacketBuffer.PacketPutDouble(data, pos, mPlayer.loc[p].client_rmt_plr_cor);
-   mPacketBuffer.PacketPutDouble(data, pos, mPlayer.loc[p].cpu);
-   ClientSend(data, pos);
-   mLog.addf(LOG_NET_stak, p, "tx stak p:%d ack:[%d] cur:[%d]\n", p, ack_frame, mLoop.frame_num);
+   mPacketBuffer.PacketPutInt32(data, pos, server_lev_seq_num);
+   mPacketBuffer.PacketPutInt32(data, pos, p);
+   mPacketBuffer.PacketPutInt32(data, pos, ack_frame);
+   mPacketBuffer.PacketPutInt32(data, pos, mLoop.frame_num);
+   mPacketBuffer.PacketPutDouble(data, pos, mLevel.mPlayer.loc[p].client_chase_fps);
+   mPacketBuffer.PacketPutDouble(data, pos, mLevel.mPlayer.loc[p].pdsync_avg);
+   mPacketBuffer.PacketPutInt32(data, pos, mLevel.mPlayer.loc[p].rewind);
+   mPacketBuffer.PacketPutDouble(data, pos, mLevel.mPlayer.loc[p].client_loc_plr_cor);
+   mPacketBuffer.PacketPutDouble(data, pos, mLevel.mPlayer.loc[p].client_rmt_plr_cor);
+   mPacketBuffer.PacketPutDouble(data, pos, mLevel.mPlayer.loc[p].cpu);
+   clientSend(data, pos);
+
+   mLog.add(LOG_NET_DIF_ACK, 0, p, ack_frame, mLoop.frame_num);
 }</code></pre>
 
 <mh3>
@@ -397,57 +448,57 @@ You can view these variables on the debug overlay.
 <a name="The entire function 'client_apply_dif()'"></a>
 <mh7>The entire function 'client_apply_dif'</mh7>
 
-<pre><code class="language-cpp">void mwNetgame::client_apply_dif(void)
+<pre><code class="language-cpp">void mwNetgame::client_apply_dif()
 {
-   int p = mPlayer.active_local_player;
-
-   mLog.addf(LOG_NET_dif_applied, p, "----- Apply dif [%d to %d] ", client_state_dif_src, client_state_dif_dst);
+   double t0 = al_get_time();
+   int p = mLevel.mPlayer.active_local_player;
 
    // check if dif is valid
    if ((client_state_dif_src == -1) || (client_state_dif_dst == -1))
    {
-      mLog.app(LOG_NET_dif_not_applied, "[not applied] [dif not valid]\n");
+      mLog.add(LOG_NET_DIF_APPLY, 0, -1, client_state_dif_src, client_state_dif_dst);
       return;
    }
 
    // check if dif_dest has already been applied (check if dif_dest is less than or equal to newest_state_frame_num)
    if (client_state_dif_dst <= mStateHistory[p].newest_state_frame_num)
    {
-      mLog.app(LOG_NET_dif_not_applied, "[not applied] [not newer than last dif applied]\n");
+      mLog.add(LOG_NET_DIF_APPLY, 1, -1, client_state_dif_src, client_state_dif_dst);
       return;
    }
 
-   // if we got this far, we know that dif is valid and dif destination is newer than last applied dif
-
-   // compare dif destination to current frame number
-   int ff = mPlayer.loc[p].rewind = mLoop.frame_num - client_state_dif_dst;
-   char tmsg[64];
-   if (ff == 0) sprintf(tmsg, "exact frame match [%d]", mLoop.frame_num);
-   if (ff > 0)  sprintf(tmsg, "rewound [%d] frames", ff);
-   if (ff < 0)
-   {
-      if (mLoop.frame_num == 0) sprintf(tmsg, "initial state");
-      else                      sprintf(tmsg, "jumped ahead %d frames", -ff);
-   }
+   // if we get this far, we know that dif is valid and dif destination is newer than last applied dif
 
    // now check if we have a base state that matches dif source
    char base[STATE_SIZE] = {0};
    int base_frame_num = 0;
 
-   // finds and sets base matching 'client_state_dif_src' -- if not found, leaves base as is (zero)
-   mStateHistory[p].get_base_state(base, base_frame_num, client_state_dif_src);
-
-   if (base_frame_num == 0)
+   if (client_state_dif_src == 0) mLevel.mPlayer.loc[p].client_base_resets++; // server sent a dif based on zero, leave base as is (all zero)
+   else
    {
-      mPlayer.loc[p].client_base_resets++;
-      if (client_state_dif_src != 0)
+      // finds and sets base matching 'client_state_dif_src' -- if not found, leaves base as is (all zero)
+      mStateHistory[p].get_base_state(base, base_frame_num, client_state_dif_src);
+
+      if (base_frame_num == 0) // base was not found in history
       {
-         int fn = mStateHistory[p].newest_state_frame_num;
-         mLog.appf(LOG_NET_dif_not_applied, "[not applied] [base not found] - resending stak [%d]\n", fn);
-         client_send_stak(fn);
-         return;
+         int fn = mStateHistory[p].newest_state_frame_num; // get newest base we do have
+         if (fn == -1) // no valid base states at all
+         {
+            // do not sent stak with -1 send it with 0
+            client_send_stak_packet(0);
+            mLog.add(LOG_NET_DIF_APPLY, 2, -1, client_state_dif_src, client_state_dif_dst, 0);
+            return;
+         }
+         else
+         {
+            client_send_stak_packet(fn);
+            mLog.add(LOG_NET_DIF_APPLY, 3, -1, client_state_dif_src, client_state_dif_dst, fn);
+            return;
+         }
       }
    }
+
+   // if we got this far, a valid base has been found and we will be applying the dif
 
    // ------------------------------------------------
    // save things before applying dif
@@ -459,11 +510,12 @@ You can view these variables on the debug overlay.
 
    // make a copy of players' pos
    for (int pp=0; pp < NUM_PLAYERS; pp++)
-      if (mPlayer.syn[pp].active)
+      if (mLevel.mPlayer.syn[pp].active)
       {
-         mPlayer.loc[pp].old_x = mPlayer.syn[pp].x;
-         mPlayer.loc[pp].old_y = mPlayer.syn[pp].y;
+         mLevel.mPlayer.loc[pp].old_x = mLevel.mPlayer.syn[pp].x;
+         mLevel.mPlayer.loc[pp].old_y = mLevel.mPlayer.syn[pp].y;
       }
+
 
    // apply dif to base
    apply_state_dif(base, client_state_dif, STATE_SIZE);
@@ -472,62 +524,76 @@ You can view these variables on the debug overlay.
    state_to_game_vars(base);
    mLoop.frame_num = client_state_dif_dst;
 
-   // keep track of frame number when last client dif was applied
-   mPlayer.loc[p].client_last_dif_applied = mLoop.frame_num;
+
+
+   // client keeps track of last dif applied and uses that to quit if no dif applied for a period of time
+   mLevel.mPlayer.loc[p].client_last_dif_applied_frame_num = mLoop.frame_num;
 
    // save to history
    mStateHistory[p].add_state(mLoop.frame_num);
+   //mStateHistory[p].show_states("save frame:%d to history\n", mLoop.frame_num);
 
+   // compare dif destination to current frame number
+   int ff = mLevel.mPlayer.loc[p].rewind = mLoop.frame_num - client_state_dif_dst;
 
    // add log entry
-   mLog.appf(LOG_NET_dif_not_applied, "[applied] [%s]\n", tmsg);
+   mLog.add(LOG_NET_DIF_APPLY, 4, -1, client_state_dif_src, client_state_dif_dst, mLoop.frame_num, ff);
+
 
    // ------------------------------------------------
    // restore things after applying dif
    // ------------------------------------------------
 
    // fix control methods
-   mPlayer.syn[0].control_method = 2; // on client, server is always control method 2
-   if (mPlayer.syn[p].control_method == 2) mPlayer.syn[p].control_method = 4;
-   if (mPlayer.syn[p].control_method == 8) mLoop.state[0] = 1; // server quit
+
+   // on client, server is PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE
+   mLevel.mPlayer.syn[0].control_method = PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE;
+
+   // change active local player (p) to PM_PLAYER_CONTROL_METHOD_CLIENT_LOCAL
+   if (mLevel.mPlayer.syn[p].control_method == PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE) mLevel.mPlayer.syn[p].control_method = PM_PLAYER_CONTROL_METHOD_CLIENT_LOCAL;
+
+   // server quit
+   if (mLevel.mPlayer.syn[p].control_method == PM_PLAYER_CONTROL_METHOD_CLIENT_ORPHAN) mLoop.state[0] = PM_PROGRAM_STATE_MENU;
 
 
    // compare old_l to l and redraw changed tiles
    // double t0 = al_get_time();
-   al_set_target_bitmap(mBitmap.level_background);
-   for (int x=0; x < 100; x++)
-      for (int y=0; y < 100; y++)
+   al_set_target_bitmap(mLevel.level_background);
+   for (int x=0; x<100; x++)
+      for (int y=0; y<100; y++)
          if (mLevel.l[x][y] != old_l[x][y])
          {
             // printf("dif at x:%d y:%d\n", x, y);
             al_draw_filled_rectangle(x*20, y*20, x*20+20, y*20+20, mColor.pc[0]);
-            al_draw_bitmap(mBitmap.btile[mLevel.l[x][y] & PM_BTILE_TILENUM_MASK], x*20, y*20, 0);
+            al_draw_bitmap(mBitmap.tile[mLevel.l[x][y] & PM_BTILE_TILENUM_MASK], x*20, y*20, 0);
          }
    // mLog.add_log_TMR(al_get_time() - t0, "oldl", 0);
 
    // ------------------------------------------------
    // if we rewound time, play it back
    // ------------------------------------------------
-   if (ff>0) mLoop.loop_frame(ff);
+   if (ff > 0) mLoop.loop_frame(ff);
 
    // send acknowledgment
-   client_send_stak(client_state_dif_dst);
+   client_send_stak_packet(client_state_dif_dst);
 
    // ------------------------------------------------
    // calc players' corrections
    // ------------------------------------------------
-   mPlayer.loc[p].client_rmt_plr_cor = 0; // reset max remote
+   mLevel.mPlayer.loc[p].client_rmt_plr_cor = 0; // reset max remote
    for (int pp=0; pp < NUM_PLAYERS; pp++)
-      if (mPlayer.syn[pp].active)
+      if (mLevel.mPlayer.syn[pp].active)
       {
-         float cor = sqrt(pow((mPlayer.loc[pp].old_x - mPlayer.syn[pp].x), 2) + pow((mPlayer.loc[pp].old_y - mPlayer.syn[pp].y), 2));  // hypotenuse distance
-         if (p == pp) mPlayer.loc[p].client_loc_plr_cor = cor; // save local cor
-         else if (cor > mPlayer.loc[p].client_rmt_plr_cor) mPlayer.loc[p].client_rmt_plr_cor = cor; // save max remote cor
+         float cor = sqrt(pow((mLevel.mPlayer.loc[pp].old_x - mLevel.mPlayer.syn[pp].x), 2) + pow((mLevel.mPlayer.loc[pp].old_y - mLevel.mPlayer.syn[pp].y), 2));  // hypotenuse distance
+         if (p == pp) mLevel.mPlayer.loc[p].client_loc_plr_cor = cor; // save local cor
+         else if (cor > mLevel.mPlayer.loc[p].client_rmt_plr_cor) mLevel.mPlayer.loc[p].client_rmt_plr_cor = cor; // save max remote cor
       }
 
    // add data to tally
-   mTally_client_loc_plr_cor_last_sec[p].add_data(mPlayer.loc[p].client_loc_plr_cor);
-   mTally_client_rmt_plr_cor_last_sec[p].add_data(mPlayer.loc[p].client_rmt_plr_cor);
+   mTally_client_loc_plr_cor_last_sec[p].add_data(mLevel.mPlayer.loc[p].client_loc_plr_cor);
+   mTally_client_rmt_plr_cor_last_sec[p].add_data(mLevel.mPlayer.loc[p].client_rmt_plr_cor);
+
+   mLog.add_tmr1(LOG_TMR_cdif, "cdif", al_get_time() - t0);
 }</code></pre>
 
 

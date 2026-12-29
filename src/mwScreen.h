@@ -51,7 +51,7 @@ class mwScreen
 
    void draw_hyst_rect();
 
-   void set_map_var();
+   void set_menu_logo_level_positions_and_sizes();
 
    void draw_level_map_under_menu();
 

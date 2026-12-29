@@ -79,7 +79,7 @@ ALLEGRO_TIMER * mnu_timer;  // used to control the speed of the menu
 ALLEGRO_TIMER * sec_timer;  // used to do things on a 1Hz schedule
 ALLEGRO_TIMER * mou_timer;  // used to control hiding the mouse cursor
 
-void mwEventQueue::create_timers(void)
+void mwEventQueue::create_timers()
 {
    // create timers
    fps_timer = al_create_timer(1 / (float) mLoop.frame_speed);
@@ -149,7 +149,7 @@ Used to do things on a 1 Hz schedule
 In the main loop, whenever 'mEventQueue.program_update_1s' is true, (which will be once per second) these tasks are performed:
 
 </mh3>
-<pre><code class="language-cpp">void mwLoop::main_loop(void)
+<pre><code class="language-cpp">void mwLoop::main_loop()
 {
 ...
    // ----------------------------------------------------------
@@ -158,7 +158,7 @@ In the main loop, whenever 'mEventQueue.program_update_1s' is true, (which will 
    if (mEventQueue.program_update_1s)
    {
       mEventQueue.program_update_1s = 0;
-      if (state[1] == 11) // game loop running
+      if (state[1] == PM_PROGRAM_STATE_GAME_LOOP_RUN)
       {
          // do stuff   
 
@@ -175,8 +175,8 @@ The game menu runs a loop that processes both the menu and the logo animation.
 
 This code is run in that loop to both process the event queue and act as speed regulation:
 </mh3>
-<pre><code class="language-cpp">while (!mEventQueue.menu_update) mEventQueue.proc_menu();
-mEventQueue.menu_update = 0;</code></pre>
+<pre><code class="language-cpp">      while (!mEventQueue.menu_update) mEventQueue.proc_menu(); // block while waiting for menu timer
+      mEventQueue.menu_update = 0;</code></pre>
 
 
 <a name="Mouse Timer"></a><mh7>Mouse Timer</mh7>

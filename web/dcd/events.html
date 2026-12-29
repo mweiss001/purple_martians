@@ -82,7 +82,7 @@ It is called in the main loop when the game is running, and in the menu loop whe
 
 It needs to be called any time the program is in a blocking loop that needs input.
 </mh3>    
-<pre><code class="language-cpp">void mwEventQueue::proc(int pch)
+<pre><code class="language-cpp">void mwEventQueue::proc(bool process_keys_held)
 {
    mInput.key_pressed_ASCII = 0;
    while (!al_is_event_queue_empty(event_queue))
@@ -91,7 +91,7 @@ It needs to be called any time the program is in a blocking loop that needs inpu
       al_get_next_event(event_queue, &ev);
       proc_events(ev);
    }
-   if (pch) mInput.proc_keys_held();
+   if (process_keys_held) mInput.proc_keys_held();
 }</code></pre>               
 
 
@@ -101,7 +101,7 @@ It needs to be called any time the program is in a blocking loop that needs inpu
 <pre><code class="language-cpp">void mwEventQueue::proc_events(ALLEGRO_EVENT ev)
 {
    if (ev.type == ALLEGRO_EVENT_DISPLAY_RESIZE) mDisplay.proc_display_change();
-   if (ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE) mMain.fast_exit();
+   if (ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE) mMain.fast_exit(0);
    if (ev.type == ALLEGRO_EVENT_TIMER)
    {
       if (ev.timer.source == fps_timer) program_update = 1;
@@ -109,8 +109,8 @@ It needs to be called any time the program is in a blocking loop that needs inpu
       if (ev.timer.source == mnu_timer) menu_update = 1;
       if (ev.timer.source == mou_timer)
       {
-         if (mLoop.level_editor_running) al_set_timer_count(mEventQueue.mou_timer, 0);
-         if (al_get_timer_count(mEventQueue.mou_timer) > 2) al_hide_mouse_cursor(mDisplay.display);
+         if (mLoop.level_editor_running) al_set_timer_count(mou_timer, 0);
+         if (al_get_timer_count(mou_timer) > 2) al_hide_mouse_cursor(mDisplay.display);
       }
    }
    mInput.proc_input_events(ev);  // send all other events to input handler

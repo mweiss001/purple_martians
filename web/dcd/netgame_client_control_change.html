@@ -76,26 +76,33 @@ If they have changed:
 
 - the change is applied to the client's local game state
 </mh3>    
-<pre><code class="language-cpp">void mwPlayer::proc_player_input(void)
+<pre><code class="language-cpp">void mwPlayer::proc_player_input()
 {
 ...
    if (loc[p].comp_move != comp_move_from_players_current_controls(p))   // player's controls have changed
    {
-      mGameMoves.add_game_move(mLoop.frame_num, 5, p, loc[p].comp_move);	
-	  if (cm == 4)   // in client mode, send cdat packet, and apply move directly to controls
-	  {
-         set_controls_from_comp_move(p, loc[p].comp_move);
-         mNetgame.client_send_cdat(p);
+      mGameMoves.add_game_move(mLoop.frame_num, PM_GAMEMOVE_TYPE_PLAYER_MOVE, p, loc[p].comp_move); // add to game moves array
 
-void mwNetgame::client_send_cdat(int p)
+      // in client mode, also send cdat packet, and apply move directly to controls
+      if (cm == PM_PLAYER_CONTROL_METHOD_CLIENT_LOCAL)
+      {
+         mNetgame.client_send_cdat_packet(p);
+         set_controls_from_comp_move(p, loc[p].comp_move);
+
+      }
+...
+
+void mwNetgame::client_send_cdat_packet(int p)
 {
-   char data[1024] = {0}; int pos;
+   char data[PACKET_BUFFER_SIZE] = {0}; int pos;
    mPacketBuffer.PacketName(data, pos, "cdat");
-   mPacketBuffer.PacketPutInt1(data, pos, p);
-   mPacketBuffer.PacketPutInt4(data, pos, mLoop.frame_num);
-   mPacketBuffer.PacketPutInt1(data, pos, mPlayer.loc[p].comp_move);
-   ClientSend(data, pos);
-   mPlayer.loc[p].client_cdat_packets_tx++;
+   mPacketBuffer.PacketPutInt32(data, pos, server_lev_seq_num);
+   mPacketBuffer.PacketPutInt32(data, pos, p);
+   mPacketBuffer.PacketPutInt32(data, pos, mLoop.frame_num);
+   mPacketBuffer.PacketPutInt32(data, pos, mLevel.mPlayer.loc[p].comp_move);
+   clientSend(data, pos);
+   mLevel.mPlayer.loc[p].client_cdat_packets_tx++;
+   mLog.add(LOG_NET_CDAT, 0, p, mLevel.mPlayer.loc[p].comp_move);
 }
 </code></pre>
 
@@ -115,37 +122,51 @@ Otherwise the client's control change is added to the server's game moves array.
             
 <pre><code class="language-cpp">void mwNetgame::server_proc_cdat_packet(int i)
 {
-   int p              = mPacketBuffer.PacketGetInt1(i);
-   int cdat_frame_num = mPacketBuffer.PacketGetInt4(i);
-   int cm             = mPacketBuffer.PacketGetInt1(i);
+   int slsn           = mPacketBuffer.PacketGetInt32(i);
+   int p              = mPacketBuffer.PacketGetInt32(i);
+   int cdat_frame_num = mPacketBuffer.PacketGetInt32(i);
+   int cm             = mPacketBuffer.PacketGetInt32(i);
    double timestamp   = mPacketBuffer.rx_buf[i].timestamp;
 
-   mPlayer.loc[p].client_cdat_packets_tx++;
-
-   // calculate game_move_sync
-   mPlayer.loc[p].server_game_move_sync = cdat_frame_num - mLoop.frame_num;
-
-   // calculate game_move_dsync
-   mPlayer.loc[p].game_move_dsync = ( (double) mPlayer.loc[p].server_game_move_sync * 0.025) + mLoop.frame_start_timestamp - timestamp;
-
-   // add to average tally
-   mTally_game_move_dsync_avg_last_sec[p].add_data(mPlayer.loc[p].game_move_dsync);
+   // reject cdats if server_lev_seq_num does not match
+   if (slsn != server_lev_seq_num) // wrong slsn - dropped
+   {
+      mLog.add(LOG_NET_CDAT, 3, p, cdat_frame_num, mLevel.mPlayer.loc[p].server_game_move_sync, slsn, server_lev_seq_num);
+      return;
+   }
 
    // determine the cutoff frame for late cdats
    int of = mStateHistory[0].oldest_state_frame_num;
-
-   if (cdat_frame_num < of)
+   if (cdat_frame_num < of) // late - dropped
    {
-      mPlayer.syn[p].late_cdats++;
+      mLevel.mPlayer.syn[p].late_cdats++;
       mTally_late_cdats_last_sec[p].add_data(1); // add to tally
-      mLog.addf(LOG_NET_cdat, p, "rx cdat p:%d fn:[%d] sync:[%d] late - droppped\n", p, cdat_frame_num, mPlayer.loc[p].server_game_move_sync);
+      mLog.add(LOG_NET_CDAT, 2, p, cdat_frame_num, mLevel.mPlayer.loc[p].server_game_move_sync, slsn);
+      return;
    }
-   else
-   {
-      mGameMoves.add_game_move(cdat_frame_num, 5, p, cm); // add to game_move array
-      mLog.addf(LOG_NET_cdat, p, "rx cdat p:%d fn:[%d] sync:[%d] gmep:[%d] - entered\n", p, cdat_frame_num, mPlayer.loc[p].server_game_move_sync, mGameMoves.entry_pos);
-      if (cdat_frame_num < server_dirty_frame) server_dirty_frame = cdat_frame_num;
-   }
+
+   // add to game_move array
+   mGameMoves.add_game_move(cdat_frame_num, PM_GAMEMOVE_TYPE_PLAYER_MOVE, p, cm);
+
+   // update server dirty frame if cdat is earlier
+   if (cdat_frame_num < server_dirty_frame) server_dirty_frame = cdat_frame_num;
+
+   // this is the server's version of client sync...clients also calculate their own sync
+
+   // calculate game_move_sync
+   mLevel.mPlayer.loc[p].server_game_move_sync = cdat_frame_num - mLoop.frame_num;
+
+   // calculate game_move_dsync
+   mLevel.mPlayer.loc[p].game_move_dsync = ( (double) mLevel.mPlayer.loc[p].server_game_move_sync * 0.025) + mLoop.frame_start_timestamp - timestamp;
+
+   // add to average tally
+   mTally_game_move_dsync_avg_last_sec[p].add_data(mLevel.mPlayer.loc[p].game_move_dsync);
+
+   // tally cdats received
+   mLevel.mPlayer.loc[p].client_cdat_packets_tx++;
+
+   // add log entry
+   mLog.add(LOG_NET_CDAT, 1, p, cdat_frame_num, mLevel.mPlayer.loc[p].server_game_move_sync, slsn, mGameMoves.entry_pos);
 }</code></pre>
 
                <footer>                <mh11>Purple Martians</mh11><hr>

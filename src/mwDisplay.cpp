@@ -124,76 +124,64 @@ void mwDisplay::auto_set_display_transform_double()
    }
 }
 
-
-
-
-void mwDisplay::set_saved_display_transform(int sdt)
+void mwDisplay::set_display_transform(int sdt)
 {
-   float old_display_transform_double = display_transform_double;
+   // set and save 'saved_display_transform_double'
    saved_display_transform_double = sdt;
-   set_display_transform_and_adjust_window_positions(old_display_transform_double);
-}
-
-
-void mwDisplay::set_display_transform_and_adjust_window_positions(float old_display_transform_double)
-{
    mConfig.save_config(PM_CFG_SAVE_DISPLAY);
 
-   set_display_transform();
+   // get original 'display_transform_double'
+   int old_display_transform_double = display_transform_double;
 
-   float new_display_transform_double = display_transform_double;
-   float sfa = new_display_transform_double/old_display_transform_double;
-   scale_factor /= sfa;
-   scale_factor_current = scale_factor;
-
-   // adjust window positions
-   for (int a=0; a<(int)mDemoRecord.mWM.mW.size(); a++) mDemoRecord.mWM.mW[a].set_pos(mDemoRecord.mWM.mW[a].rect.x1/sfa, mDemoRecord.mWM.mW[a].rect.y1/sfa);
-
-
-
-   for (int a=0; a<(int)mLevelEditor.mWM.mW.size(); a++) mLevelEditor.mWM.mW[a].set_pos(mLevelEditor.mWM.mW[a].rect.x1/sfa, mLevelEditor.mWM.mW[a].rect.y1/sfa);
-
-
-   mScreen.demo_controls_overlay_x = mScreen.demo_controls_overlay_x/sfa;
-   mScreen.demo_controls_overlay_y = mScreen.demo_controls_overlay_y/sfa;
-
-
-
-
-
-
-}
-
-
-
-
-
-
-void mwDisplay::cycle_display_transform()
-{
-   float old_display_transform_double = display_transform_double;
-   if (++saved_display_transform_double>display_transform_double_max) saved_display_transform_double = 0;
-
-   set_display_transform_and_adjust_window_positions(old_display_transform_double);
-}
-
-void mwDisplay::set_display_transform()
-{
-   mVisualLevel.load_visual_level_select_done = 0;
-
-   if (!saved_display_transform_double) auto_set_display_transform_double();
+   // set current 'display_transform_double'
+   if (saved_display_transform_double == 0) auto_set_display_transform_double();
    else display_transform_double = saved_display_transform_double;
 
-   show_dtd = 80;
-
+   // change the transform
    al_set_target_backbuffer(display);
-   SCREEN_W = (float)disp_w_curr/(float)display_transform_double;
-   SCREEN_H = (float)disp_h_curr/(float)display_transform_double;
+   SCREEN_W = (float)disp_w_curr / (float)display_transform_double;
+   SCREEN_H = (float)disp_h_curr / (float)display_transform_double;
    ALLEGRO_TRANSFORM trans;
    al_identity_transform(&trans);
    al_orthographic_transform(&trans, 0, 0, -1.0, SCREEN_W, SCREEN_H, 1.0);
    al_use_projection_transform(&trans);
-   mScreen.set_map_var();
+
+   mScreen.set_menu_logo_level_positions_and_sizes();
+
+
+   // when called from init_display, this is zero and should be ignored
+   if (old_display_transform_double)
+   {
+      // get ratio of new / old
+      float sfa = (float) display_transform_double / (float) old_display_transform_double;
+      //printf("dtd:%d odtd:%d sfa:%f sf:%f\n", display_transform_double, old_display_transform_double, sfa, scale_factor);
+
+      // change scale factor with ratio
+      scale_factor /= sfa;
+
+      // make change immediate
+      scale_factor_current = scale_factor;
+
+
+      // adjust window positions in demo record
+      for (int a=0; a<(int)mDemoRecord.mWM.mW.size(); a++) mDemoRecord.mWM.mW[a].set_pos(mDemoRecord.mWM.mW[a].rect.x1/sfa, mDemoRecord.mWM.mW[a].rect.y1/sfa);
+
+      // adjust window positions in level editor
+      for (int a=0; a<(int)mLevelEditor.mWM.mW.size(); a++) mLevelEditor.mWM.mW[a].set_pos(mLevelEditor.mWM.mW[a].rect.x1/sfa, mLevelEditor.mWM.mW[a].rect.y1/sfa);
+
+      // adjust position of demo control overlay
+      mScreen.demo_controls_overlay_x = mScreen.demo_controls_overlay_x/sfa;
+      mScreen.demo_controls_overlay_y = mScreen.demo_controls_overlay_y/sfa;
+
+      // invalidate this so it gets recreated
+      mVisualLevel.load_visual_level_select_done = 0;
+
+
+      // timer to show dtd in frame
+      show_dtd = 80;
+   }
+
+
 }
 
 
@@ -227,7 +215,6 @@ void mwDisplay::enforce_valid_window_pos()
 }
 
 
-
 int mwDisplay::init_display()
 {
    int num_adapters = al_get_num_video_adapters();
@@ -237,8 +224,9 @@ int mwDisplay::init_display()
       return 0;
    }
 
-   al_set_new_display_adapter(0);
    if (fullscreen_monitor_num > num_adapters) fullscreen_monitor_num = 0;
+   //al_set_new_display_adapter(0);
+   al_set_new_display_adapter(fullscreen_monitor_num);
 
    ALLEGRO_MONITOR_INFO info;
    al_get_monitor_info(0, &info);
@@ -251,7 +239,7 @@ int mwDisplay::init_display()
 
    al_set_new_display_option(ALLEGRO_COLOR_SIZE, 32, ALLEGRO_REQUIRE);
 
-   // this is needed to make opengl 4.3 work the same as windows
+   // this is needed to make windows and opengl 4.3 work the same
    // see visual level select, etc..
    al_set_new_display_option(ALLEGRO_SINGLE_BUFFER, 1, ALLEGRO_REQUIRE);
 
@@ -291,7 +279,10 @@ int mwDisplay::init_display()
 
    //printf("x:%d y:%d w:%d h:%4d\n", disp_x_curr, disp_y_curr, disp_w_curr, disp_h_curr);
 
-   set_display_transform();
+//   set_display_transform();
+
+   set_display_transform(saved_display_transform_double);
+
    set_window_title();
 
 //   show_display_flags(al_get_display_flags(display));
@@ -312,7 +303,9 @@ void mwDisplay::proc_display_change()
       al_acknowledge_resize(display); // important that this is here, later and it does not work as intended
 
       refresh_window_position_and_size();
-      set_display_transform();
+
+      set_display_transform(saved_display_transform_double);
+
       mBitmap.rebuild_bitmaps();
       mConfig.save_config(PM_CFG_SAVE_DISPLAY);
       //show_disp_values(0, 1, 1, 1, 0, "get var and process_screen_change end");
@@ -427,20 +420,6 @@ void mwDisplay::set_fullscreen_monitor_num_to_monitor_current_window_is_on()
    }
    fullscreen_monitor_num = mon;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void mwDisplay::show_bitmap_flags(int flags)
 {

@@ -467,7 +467,7 @@ int mwLogo::mdw_an2()
 void mwLogo::splash_screen()
 {
    mdw_an_seq = 0;
-   mScreen.set_map_var();
+   mScreen.set_menu_logo_level_positions_and_sizes();
    int quit = 0;
 
    mInput.key_or_mouse_pressed = 0;

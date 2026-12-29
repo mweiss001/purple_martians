@@ -1494,6 +1494,7 @@ void mwPlayer::set_controls_from_comp_move(int p, int comp_move)
    if (comp_move & PM_COMPMOVE_MENU)  syn[p].menu  = 1;
 }
 
+
 int mwPlayer::comp_move_from_players_current_controls(int p) // new method to replace old_comp_move
 {
    int cm = 0;
@@ -1590,15 +1591,6 @@ void mwPlayer::proc_player_input()
                   // even in fakekey mode allow ESC or menu
                   if ((!mInput.key[loc[p].menu_key][0]) && (!mInput.key[ALLEGRO_KEY_ESCAPE][0])) loc[p].comp_move = rand() % 64;
                }
-
-               // // fakekey mode
-               // if ((loc[p].fake_keypress_mode) || (mGameState.server_force_fakekey))
-               // {
-               //    // even in fakekey mode allow ESC or menu
-               //    if ((!mInput.key[loc[p].menu_key][0]) && (!mInput.key[ALLEGRO_KEY_ESCAPE][0])) loc[p].comp_move = rand() % 64;
-               // }
-
-
 
                if (loc[p].comp_move != comp_move_from_players_current_controls(p))   // player's controls have changed
                {

@@ -6,24 +6,14 @@ BUGS!!
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 
-sessions table keep state when clicking archive column
 
-add this 
+why do I sometimes get the error messages:
 
-    stateSave: true,
-    stateDuration: -1,
+'level 0 icon not found'
 
-
-new DataTable('#example', {
-    stateSave: true
-});
+mGameState.level_done_mode == 4 --   could not find gate with level:64   82
 
 
-
-
-
-
-level 64 can get stuck in red square
 
 
 ------------------------------------------------------------------------------
@@ -33,6 +23,14 @@ level 64 can get stuck in red square
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
+
+
+
+-----------------------------
+STEAM
+-----------------------------
+waiting
+
 
 
 -------------------------------------
@@ -46,21 +44,7 @@ videos
 ---------------------------------------------
 help screens
 ---------------------------------------------
-
 level editor main menu
-
-
-viewers:
-lifts will have a lot of changes
-
-
-
-
-
-
-
-
-
 
 
 
@@ -70,12 +54,67 @@ lifts will have a lot of changes
 code documentation web pages
 -------------------------------------------
 update sections:
-game moves: to include new player name game move
 level done: many changes
-
-
 I want the logo docs to be much better
 with lots of diagrams, text just does not cut it...
+
+start with one page and just go through them all...
+
+
+
+done:
+-----------
+
+redo the about page with CLION..done
+
+
+block_flags
+tiles
+level_array
+timers
+events
+input
+display
+sound
+shots
+game moves array
+project org 
+
+
+
+netgame_main
+netgame_state_and_dif
+netgame_state_history
+netgame_client_state
+netgame_client_control_change
+netgame_client_timer_adjust
+netgame_packets
+
+
+
+to do:
+------------
+logo (still valid, but I want to redo it with many pictures)
+level done (this is huge!)
+items (not linked)
+rolling average (not linked)
+
+6 x netgame
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
