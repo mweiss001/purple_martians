@@ -124,7 +124,6 @@ void mwPacketBuffer::add_to_rx_buffer_single(char *data, int p)
    if (PacketRead(data, "sfil")) type = PM_NETGAME_PACKET_TYPE_SFIL;
    if (PacketRead(data, "srrf")) type = PM_NETGAME_PACKET_TYPE_SRRF;
    if (PacketRead(data, "crfl")) type = PM_NETGAME_PACKET_TYPE_CRFL;
-   if (PacketRead(data, "clog")) type = PM_NETGAME_PACKET_TYPE_CLOG;
 
    if (type)
    {

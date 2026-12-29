@@ -124,7 +124,6 @@ void mwItem::draw_item(int i, int custom, int x, int y)
    if (type == PM_ITEM_TYPE_ORB)          drawn = draw_orb          (i, x, y);
    if (type == PM_ITEM_TYPE_BOMB)         drawn = draw_bomb         (i, x, y, shape);
    if (type == PM_ITEM_TYPE_TRIGGER)      drawn = draw_trigger      (i, x, y, custom);
-   if (type == PM_ITEM_TYPE_MESSAGE)      drawn = draw_pmsg         (i, x, y, custom);
    if (type == PM_ITEM_TYPE_ROCKET)       drawn = draw_rocket       (i, x, y, shape);
    if (type == PM_ITEM_TYPE_TIMER)        drawn = draw_timer        (i, x, y, custom);
    if (type == PM_ITEM_TYPE_ALTERTILES)   drawn = draw_alter_tiles  (i, x, y);
@@ -133,10 +132,12 @@ void mwItem::draw_item(int i, int custom, int x, int y)
    if (type == PM_ITEM_TYPE_LIT_ROCKET)   drawn = draw_rocket       (i, x, y, shape);
    if (type == PM_ITEM_TYPE_LIT_BOMB)     drawn = draw_lit_bomb     (i);
    if (type == PM_ITEM_TYPE_GATE)         drawn = draw_gate         (i, x, y, custom);
+
    if (type == PM_ITEM_TYPE_MESSAGE)
    {
-      // skip drawing level stats message here, do it later
-      if (strncmp(mMessageText.get_text(i).c_str(), "Level Statistics", 16) == 0) drawn = 1;
+      // skip drawing level stats message here, do it later in draw sequence and only for local player
+      if (!strncmp(mMessageText.get_text(i).c_str(), "Level Statistics", 16)) drawn = 1;
+      // draw normal messages here though...
       else                                drawn = draw_pmsg         (i, x, y, custom);
    }
 

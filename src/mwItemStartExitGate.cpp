@@ -104,21 +104,18 @@ void mwItem::set_player_start_pos(int p)
 {
    //printf("set player:%d start pos\n", p);
 
+   // default not found value is -1
    int item_to_get_start_from = -1;
 
-   // in overworld level, player starts at the last gate they touched
-   if (m_parent.last_level_loaded == 1)
+   // in overworld, player starts at the last gate they touched
+   if (m_parent.last_level_loaded == PM_OVERWORLD_LEVEL)
    {
       item_to_get_start_from = find_gate_for_player(p);
       if (item_to_get_start_from == -1)
       {
-         //printf("Player:%d entering overworld, but failed to find gate for level:%d\n", p, m_parent.mPlayer.syn[p].overworld_last_touched_gate_level);
+         //printf("i:%d Player:%d entering overworld, but failed to find gate for level:%d\n", m_parent.instance, p, m_parent.mPlayer.syn[p].overworld_last_touched_gate_level);
       }
-      //else printf("Player:%d entering overworld, found gate for level:%d\n", p, m_parent.mPlayer.syn[p].overworld_last_touched_gate_level);
-
-//      if (p == 0) printf("Player:%d entering overworld, found gate:%d for level:%d  x:%d y:%d x:%.0f y:%.0f\n", p, item_to_get_start_from, m_parent.mPlayer.syn[p].overworld_last_touched_gate_level, item[item_to_get_start_from][4], item[item_to_get_start_from][5], itemf[item_to_get_start_from][0], itemf[item_to_get_start_from][1] );
-
-
+      //else printf("i:%d Player:%d entering overworld, found gate for level:%d\n", m_parent.instance, p, m_parent.mPlayer.syn[p].overworld_last_touched_gate_level);
    }
 
 
@@ -264,16 +261,22 @@ void mwItem::proc_gate_collision(int p, int i)
    // set hovered gate im player struct
    m_parent.mPlayer.syn[p].hovered_gate = i;
 
-
    int lev = item[i][6];
    int status = mLevel.data[lev].status;
 
-
+   // for all players, ensure that player has gate level set, check if already set to prevent unnecessary saving
    if (m_parent.mPlayer.syn[p].overworld_last_touched_gate_level != lev)
    {
       m_parent.mPlayer.syn[p].overworld_last_touched_gate_level = lev;
+
+      // only save if not client
       if (p == 0) mConfig.save_config(PM_CFG_SAVE_OVERWORLD_GATE_LAST_TOUCHED); // clients do not save to config
    }
+
+
+
+
+
 
    if ((mDemoMode.debug_complete_level_by_pressing_fire_on_gate) && (m_parent.mPlayer.syn[p].fire))
    {
@@ -295,8 +298,7 @@ void mwItem::proc_gate_collision(int p, int i)
       mLevel.load_level_by_number(1, 0, 0);
    }
 
-
-   // if local player is hovering gate, load l2
+   // if local player is hovering gate, load l2 (does nothing if l2 already has level loaded)
    if (p == mLevel.mPlayer.active_local_player) l2.load_level_l2(lev);
 
    // -------------------------------------------------------
@@ -314,6 +316,15 @@ void mwItem::proc_gate_collision(int p, int i)
       mGameState.gate_enter_item = i;
       // force page 0 (level icon) for transition
       item[i][7] = 0;
+
+      // if server, force all players last touched gate level to the one we are going to enter
+      // this is so clients will have something to return to instead of 0 in transitions
+      // it is important to set it for server also, so when new clients join in the overworld, it can be used to set theirs
+      if (mNetgame.ima_server)
+         for (int pp=0; pp<NUM_PLAYERS; pp++)
+            if (mLevel.mPlayer.syn[pp].active)
+               m_parent.mPlayer.syn[pp].overworld_last_touched_gate_level = lev;
+
    }
 
 

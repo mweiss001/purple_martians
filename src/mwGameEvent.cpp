@@ -48,6 +48,11 @@ void mwGameEvent::process()
       if (!gm.processed)
       {
          gm.processed = 1;
+
+         // if event is more than 0.5 seconds old, do nothing
+         if (gm.frame < mLoop.frame_num - 20) return;
+
+
          if (gm.ev == PM_GAME_EVENT_TALLY_DAMAGE) // tally raw damage
          {
             int p = gm.z1;

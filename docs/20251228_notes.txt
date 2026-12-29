@@ -66271,6 +66271,7 @@ help files
 lin_make_release
 win_make_release
 
+
 compile
 
 remove all logs and savegame
@@ -66295,32 +66296,429 @@ win version
 
 https://github.com/mweiss001/purple_martians
 
+reclone server from git...
+
+restore sessions on server
+
+
+
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261213_zm m@purplemartians.org:dev/purple_martians/session_import
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261223_km m@purplemartians.org:dev/purple_martians/session_import
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261226_lkzm m@purplemartians.org:dev/purple_martians/session_import
+
+
+2026-12-28 18:55:14
+
+
+all done
+
+2026-12-29 13:28:58
+
+BUG - when clients join all the stored sounds play at once...fixed
+
+// process game_events in vector
+void mwGameEvent::process()
+{
+   if (mMain.headless_server) return;
+
+   for (auto& gm : game_events)
+      if (!gm.processed)
+      {
+         gm.processed = 1;
+
+         // if event is more than 0.5 seconds old, do nothing
+         if (gm.frame < mLoop.frame_num - 20) return;
+
+
+
+
+
+I want stats messages to only show locally...
+---------------------------------------------------------
+How can I tell what player is triggering a stats message?
+
+I can't put it in the message, multiple players could trigger the same message
+
+I need to add it to the player
+
+----
+what if I only check locally
+if stats message and local player
+
+---
+what really complicates things is the message is triggered by a trigger...it is the trigger that could tell what player...not the message
+----------
+
+maybe for msg, and only stats msg, do not draw at all normally
+
+then at the end have a function that:
+
+finds all stat messages that are on.
+finds the trigger item for each
+compare the local player to the trigger area
+
+this is complex, but might be the only way to achieve what I want
+
+I already have the part in draw sequence where I search for only stat messages and draw them
+
+I just need to add the part where they see if they are locally triggered
+
+   // // level statistic messages are drawn here to make sure they are on top
+   // if (setup_only) ds_add_names(i, "d-lsta", "level stats");
+   // else
+   // {
+   //    for (int i=0; i<500; i++)
+   //       if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_MESSAGE) && (!strncmp(mLevel.mItem.mMessageText.get_text(i).c_str(), "Level Statistics", 16)))
+   //          mLevel.mItem.draw_pmsg(i, mLevel.mItem.item[i][4], mLevel.mItem.item[i][5], 0);
+   //    ds_add(i);
+   // }
+  
+      
+   // level statistic messages are drawn here to make sure they are on top
+   // they are only drawn for local player
+   if (setup_only) ds_add_names(i, "d-lsta", "level stats");
+   else
+   {
+      // local player position
+      int px = mLevel.mPlayer.syn[mLevel.mPlayer.active_local_player].x;
+      int py = mLevel.mPlayer.syn[mLevel.mPlayer.active_local_player].y;
+
+      for (int i=0; i<500; i++)
+         if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_MESSAGE) && (!strncmp(mLevel.mItem.mMessageText.get_text(i).c_str(), "Level Statistics", 16)))
+         {
+            // get event trigger for message  
+            int ev = mLevel.mItem.item[i][1];
+
+            // find trigger with this event
+            for (int it=0; it<500; it++)
+               if ((mLevel.mItem.item[it][0] == PM_ITEM_TYPE_TRIGGER) && (mLevel.mItem.item[it][11] == ev))
+               {
+                  // trigger field
+                  int tfx1 = mLevel.mItem.item[it][6]-10;
+                  int tfy1 = mLevel.mItem.item[it][7]-10;
+                  int tfx2 = tfx1 + mLevel.mItem.item[it][8];
+                  int tfy2 = tfy1 + mLevel.mItem.item[it][9];
+
+                  // draw if player is within field
+                  if ((px > tfx1) && (px < tfx2) && (py > tfy1) && (py < tfy2))
+                     mLevel.mItem.draw_pmsg(i, mLevel.mItem.item[i][4], mLevel.mItem.item[i][5], 0);
+               }
+         }
+      ds_add(i);
+   }
+
+done...
+
+can I make the hidden lifts a little narrower?...done
+I only have that one thing about the saved gate level outstanding
+
+2026-12-29 14:47:41
+
+
+
+why do I sometimes get the error messages:
+
+mGameState.level_done_mode == 4 --  could not find gate with level:2
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+
+it always is 32 of these
+
+cannot reproduce easily...is it when I reload the pm server?
+
+when pm.cfg is removed the defaults are
+mLevel.mPlayer.syn[0].overworld_last_touched_gate_level=0
+
+follow this through...
+- i want it to be zero, so the player starts at the start block, if he has never touched a gate
+
+when a client joins the server and a level is already in progress...
+
+when a client joins the server and a level is already in progress...
+
+
+how about when a client returns from level to overworld?
+in the transition, the client needs to know what level to return to
+
+this might be on of those things that I should completely figure out and document
+
+How it is supposed to work.
+
+Single player local:
+last touched gate is set in player0 and in config
+
+does it need to be this complicated?
+
+could it be something like last level played?
+just never let it be 1
+
+
+why don't I tackle it from the other end?
+what do I use it for?
+
+1 read:
+int mwItem::find_gate_for_player(int p)
+void mwItem::set_player_start_pos(int p)
+
+the only usage is to set player start position for overworld, only 1 use
+
+I'm getting stuck, lets see if I can reproduce it:
+
+
+on pmh server, stop, delete pm.cfg start
+
+on 6430 delete pm.cfg
+
+nothing...
+
+try it with 2 clients??
+
+nothing??
+
+maybe I am not erasing enough...
+rebuilt the server from git
+connected 2 clients with pm.cfg removed
+nothing..
+
+what about removing level icons on client?
+I think that did it!!
+so its not a server thing, its a client thing
+I'm not sure at all about what I am doing...
+
+lets move on to something else...
+
+OK I moved on and completed all the other open tasks...
+
+now back to this
+
+when should I set it?
+
+for local set when gate touched and save
+use p0 for this, it can get done on server also
+it would not hurt to do it for client also, but unneccesary
+the only one that saves is local 
+
+
+where else is it modified?
+
+
+reset to 0 in clear_data when all level data is cleared
+
+server sets it to play level when setting up new client in sjon
+void mwNetgame::server_proc_cjon_packet(char *data, char * address)
+{
+...
+   else // inactive player found, proceed with join
+   {
+      // initialize player
+      mLevel.mPlayer.init_player(p, 1);
+
+      // set the last touched gate level
+      mLevel.mPlayer.syn[p].overworld_last_touched_gate_level = mLevel.play_level;
+
+right here...what if play_level is overworld
+
+what if server set it to its local PO copy...that might be better
+
+I make sure in enter gate server mode that it is copied to all players
+
+   // -------------------------------------------------------
+   // enter with UP
+   // -------------------------------------------------------
+
+   // if not already in level_done_mode
+   // and not client (client can never locally enter gate)
+   // and UP pressed:
+   // start level_done_mode
+
+   if (!mGameState.level_done_mode && !mNetgame.ima_client && m_parent.mPlayer.syn[p].up)
+   {
+      mGameState.level_done_mode = 29;
+      mGameState.gate_enter_item = i;
+      // force page 0 (level icon) for transition
+      item[i][7] = 0;
+
+      // if server, force all players last touched gate level to the one we are going to enter
+      // this is so clients will have something to return to instead of 0 in transitions
+      // it is important to set it for server also, so when new clients join in the overworld, it can be used to set theirs
+      if (mNetgame.ima_server)
+         for (int pp=0; pp<NUM_PLAYERS; pp++)
+            if (mLevel.mPlayer.syn[pp].active)
+               m_parent.mPlayer.syn[pp].overworld_last_touched_gate_level = lev;
+
+
+
+
+
+
+
+
+
+
+transitions (3)
+
+   if (mGameState.level_done_mode == 7)
+   {
+      // --------------------------------------------------------------
+      // level to overworld transition
+      // --------------------------------------------------------------
+      if (next_lev == PM_OVERWORLD_LEVEL)
+      {
+         // set all players last touched gate
+         for (int p=0; p<NUM_PLAYERS; p++)
+            l2.mPlayer.syn[p].overworld_last_touched_gate_level = curr_lev;
+
+         // load overworld into l2
+         l2.load_level_l2(PM_OVERWORLD_LEVEL);
+
+
+
+   if (enter_gate)
+   {
+
+      mLog.add(LOG_OTH_LEVEL_DONE, mGameState.level_done_mode, -1, 0,0,0,0,0,0,0,0,0,0, "Enter gate");
+
+      int lev = mLevel.mItem.item[mGameState.gate_enter_item][6];
+      mGameState.level_done_next_level = lev;
+      // server sets last touched gate for all clients (and itself!)
+      if (mNetgame.ima_server)
+      {
+         for (int pp=0; pp<8; pp++)
+            if (mLevel.mPlayer.syn[pp].active) mLevel.mPlayer.syn[pp].overworld_last_touched_gate_level = lev;
+      }
+
+      mLoop.quit_action = 2;
+      mLoop.done_action = 2;
+
+
+      mGameState.level_done_mode = 1;
+
+   }
+
+
+
+
+   if (final == 3) // gate
+   {
+      // this is used for single player quit level to overworld and demo quit to overworld
+      // load overworld level into l2 and find out where player will be
+
+      // set gate level last touched, so player's position in l2 is set by that gate
+      l2.mPlayer.syn[0].overworld_last_touched_gate_level = mLevel.last_level_loaded;
+
+      // force reload
+      l2.valid_level_loaded = 0;
+
+      // load overworld into l2
+      l2.load_level_l2(1);
+
+
+
+I think I have done all I can do for now...
+commit and test
+
+2026-12-29 15:28:51
+
+bump version?
+
+8.0.261229.rc8
+
+
+pm.h
+help files
+lin_make_release
+win_make_release
+
+
+compile
+
+remove all logs and savegame
+
+test all demos
+
+set all settings to defaults
+reset all level data...
+
+unlock all areas
+rebuild level icons and web icons
+reset all level data...
+
+commit
+
+lin version
+
+win_copy_to_pmh.bat   git_reclone             192.168.1.142
+win_copy_to_pmh.bat   lin_build_and_release   192.168.1.142
+
+win version
+
+https://github.com/mweiss001/purple_martians
 
 reclone server from git...
 
 restore sessions on server
 
-pscp -r -pw zaiden C:\Users\m\Desktop\sessions_backup_o7040_20261224_071534 m@purplemartians.org:dev/purple_martians/session_import
 
-all good
 
-now copy these session backups somewhere...done
-
-2026-12-24 08:57:18
-
-The next thing I want to do is:
-
-make it so that clicking on timeline does not change its current view
-
-setup to do this on o7040
-
-reclone and restore sessions
-
-pscp -r -pw zaiden C:\Users\m\Desktop\sessions_backup_o7040_20261224_071534 m@192.168.1.138:dev/purple_martians/session_import
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261213_zm m@purplemartians.org:dev/purple_martians/session_import
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261223_km m@purplemartians.org:dev/purple_martians/session_import
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261226_lkzm m@purplemartians.org:dev/purple_martians/session_import
 
 
 
-notes 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

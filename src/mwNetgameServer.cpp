@@ -748,6 +748,16 @@ void mwNetgame::server_proc_cjon_packet(char *data, char * address)
       // set the last touched gate level
       mLevel.mPlayer.syn[p].overworld_last_touched_gate_level = mLevel.play_level;
 
+      // what if that is overworld?
+
+      // how about this?
+      mLevel.mPlayer.syn[p].overworld_last_touched_gate_level = mLevel.mPlayer.syn[0].overworld_last_touched_gate_level;
+
+      // maybe, but on headless server P0 might not get set
+
+
+
+
       // add game move to make client active and set color
       mGameMoves.add_game_move(mLoop.frame_num, PM_GAMEMOVE_TYPE_PLAYER_ACTIVE, p, color);
 

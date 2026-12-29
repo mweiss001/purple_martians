@@ -117,7 +117,7 @@ sudo systemctl enable pm
 sudo systemctl start pm
 sudo systemctl status pm
 sudo systemctl restart pm
-
+sudo systemctl stop pm
 
 ---------------------------------------------------------------------------------------------------------------
 end of install instructions    -------     extra notes below

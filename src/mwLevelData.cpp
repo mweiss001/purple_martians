@@ -518,9 +518,9 @@ void mwLevel::create_area_msg(int area)
    float ay1 = overworld_area_array[area].y;
    float ay2 = ay1 + overworld_area_array[area].h;
 
-
    // message size and position
-   int mw = 95;
+   int mw = 80;
+
    int mh =  23;
    int mx = axc*20 - mw/2;
    int my = ay1*20;
@@ -532,10 +532,8 @@ void mwLevel::create_area_msg(int area)
    // areas 2-6 are 10 pixels up from top of area
    if (area > 1 && area < 7) my -=10;
 
-
    // create always on message with area name
    create_msg_helper(mx-20, my, mx, my, mw, mh, col, PM_ITEM_MESSAGE_FRAME4 + PM_ITEM_MESSAGE_SHOW_ALWAYS, overworld_area_array[area].name);
-
 
    // create level stats area message and trigger to display it
    char msg[80];
@@ -545,8 +543,7 @@ void mwLevel::create_area_msg(int area)
 
    // create a platform to stand on to trigger the area stats message
    // it is a lift that is initially transparent to player, but becomes solid when triggered
-   create_platform_helper(axc*20-40, my, 80, 20);
-
+   create_platform_helper(axc*20-32, my, 64, 20);
 
 
    // create trigger and message for what needs to be completed to unlock next area
@@ -570,7 +567,7 @@ void mwLevel::create_area_msg(int area)
    }
    if (area == 2 && overworld_area_array[3].visible == 0)
    {
-      create_msg_helper_trigger(tx, ty, tw, th, 0, mx, my, mw, mh, col, PM_ITEM_MESSAGE_FRAME4, "Complete 4 Outskirts\nlevels to unlock");
+      create_msg_helper_trigger(tx, ty, tw, th, 0, mx, my, mw, mh, col, PM_ITEM_MESSAGE_FRAME4, "Complete 4 Border\nlevels to unlock");
    }
    if (area == 3 && overworld_area_array[4].visible == 0)
    {
@@ -823,8 +820,8 @@ void mwLevel::fill_overworld_area_array()
    // load base overworld level
    load_level_by_number(PM_OVERWORLD_BASE_LEVEL, 1, 0);
 
-   overworld_area_array_add(1, "Surface",     9,    1, 0,    0,  0,   100,  12);
-   overworld_area_array_add(2, "Outskirts",   13,   0, 0,    0,  12,  100,  10);
+   overworld_area_array_add(1, "Surface",      9,   1, 0,    0,  0,   100,  12);
+   overworld_area_array_add(2, "Border",      13,   0, 0,    0,  12,  100,  10);
    overworld_area_array_add(3, "Suburbs",      6,   0, 0,    0,  22,  100,  10);
    overworld_area_array_add(4, "Downtown",     7,   0, 0,    0,  32,  100,  10);
    overworld_area_array_add(5, "Dungeon",      8,   0, 0,    0,  42,  100,  10);

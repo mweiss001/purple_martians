@@ -247,7 +247,7 @@ void mwTransitions::proc_level_done_mode()
       mGameState.level_done_next_level = 1;
 
       // set so we will be in front of rocket level
-      mLevel.mPlayer.syn[0].overworld_last_touched_gate_level = 64;
+//      mLevel.mPlayer.syn[0].overworld_last_touched_gate_level = 64;
 
 
 
@@ -272,6 +272,10 @@ void mwTransitions::proc_level_done_mode()
    if (mGameState.level_done_mode == 29)
    {
       mLog.add(LOG_OTH_LEVEL_DONE, mGameState.level_done_mode, -1, 0,0,0,0,0,0,0,0,0,0, "Entry point");
+
+      // if server, set all clients last touched gate to this
+
+
       mGameState.level_done_timer = 0;
    }
 
@@ -672,14 +676,15 @@ void mwTransitions::proc_level_done_mode()
       // --------------------------------------------------------------
       // level to overworld transition
       // --------------------------------------------------------------
-      if (next_lev == 1) // overworld
+      if (next_lev == PM_OVERWORLD_LEVEL)
       {
          // set all players last touched gate
          for (int p=0; p<NUM_PLAYERS; p++)
             l2.mPlayer.syn[p].overworld_last_touched_gate_level = curr_lev;
 
-         // load the next level (overworld) into l2
-         l2.load_level_l2(1);
+         // load overworld into l2
+         l2.load_level_l2(PM_OVERWORLD_LEVEL);
+
 
          if (!mMain.headless_server)
          {
@@ -692,9 +697,10 @@ void mwTransitions::proc_level_done_mode()
 
          // find the gate item for current level
          int gate_index = l2.mItem.find_gate_for_level(curr_lev);
+
          if (gate_index == -1)
          {
-            printf("mGameState.level_done_mode == 4 --  could not find gate with level:%d\n", curr_lev);
+            printf("level_done_mode == 7 -- could not find gate with level:%d\n", curr_lev);
             return;
          }
 

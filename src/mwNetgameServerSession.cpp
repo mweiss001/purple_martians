@@ -115,7 +115,6 @@ void mwNetgame::session_open(const char* address, const char* hostname, int p, i
    mMiscFnx.chop_first_x_char(ad, c+1);
    int port = atoi(ad);
 
-   std::string name = mLevel.mPlayer.getName(p);
 
 
 
@@ -134,8 +133,8 @@ void mwNetgame::session_open(const char* address, const char* hostname, int p, i
    }
 
    sprintf(sql,
-   "INSERT INTO sessions (muid, archive, dt_start, ip, port, hostname, player_num, player_color,         player_name, endreason) VALUES('%s', %d, '%s', '%s', %d, '%s', %d, %d, '%s', 'open');" ,
-                          muid.c_str(), 0, ts.c_str(),   ip, port, hostname, p,          mLevel.mPlayer.syn[p].color, name.c_str());
+"INSERT INTO sessions (muid, archive, dt_start, ip, port, hostname, player_num, player_color,         player_name, endreason) VALUES('%s', %d, '%s', '%s', %d, '%s', %d, %d, '%s', 'open');" ,
+                       muid.c_str(), 0, ts.c_str(),   ip, port, hostname, p,          mLevel.mPlayer.syn[p].color, mLevel.mPlayer.getName(p).c_str());
 
    mSql.execute_sql(sql, mSql.db_sessions);
 

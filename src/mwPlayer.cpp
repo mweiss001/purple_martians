@@ -1113,11 +1113,7 @@ void mwPlayer::draw_player(int p, bool draw_icon_on_level_buffer)
          bool draw_name = false;
          if (loc[0].name_display == 2) draw_name = true; // always draw
          if (loc[0].name_display == 1 && p != active_local_player) draw_name = true; // remote only
-         if (draw_name)
-         {
-            std::string name = getName(p);
-            al_draw_textf(mFont.pixl, mColor.pc[syn[p].color], px+11, py-11, ALLEGRO_ALIGN_CENTER, "%s", name.c_str());
-         }
+         if (draw_name) al_draw_text(mFont.pixl, mColor.pc[syn[p].color], px+11, py-11, ALLEGRO_ALIGN_CENTER, getName(p).c_str());
       }
    }
 }
@@ -1127,19 +1123,21 @@ void mwPlayer::draw_players(bool draw_icon_on_level_buffer)
 {
    for (int p=0; p<NUM_PLAYERS; p++)
       if (syn[p].active) draw_player(p, draw_icon_on_level_buffer);
-   draw_player(active_local_player, draw_icon_on_level_buffer); // do this so that that local player is always drawn on top
+
+   // do this so that that local player is always drawn on top
+   draw_player(active_local_player, draw_icon_on_level_buffer);
 
    // in some weird cases (demo record) active local player might not be active
-   if (mLoop.state[1] == PM_PROGRAM_STATE_DEMO_RECORD)
-      if (syn[active_local_player].active) draw_player(active_local_player, draw_icon_on_level_buffer);
+   // this makes no sense...whatever is done here has just been done 1 line ago
+   // whether or not it is active...hmmmm...
+
+   //   if (mLoop.state[1] == PM_PROGRAM_STATE_DEMO_RECORD)
+//      if (syn[active_local_player].active) draw_player(active_local_player, draw_icon_on_level_buffer);
 }
 
 void mwPlayer::draw_player_direct_to_screen(int p)
 {
-//   if (syn[p].paused_type == 3) return;
-
    if (is_player_hidden(p)) return;
-
    float scale = syn[p].draw_scale * mDisplay.scale_factor_current;
    float rot = syn[p].draw_rot;
    float px, py;
@@ -1149,7 +1147,6 @@ void mwPlayer::draw_player_direct_to_screen(int p)
    al_draw_scaled_rotated_bitmap(mBitmap.player_tile[syn[p].color][syn[p].shape], 10, 10, px, py, scale, scale, rot, flags);
 }
 
-
 void mwPlayer::draw_players_direct_to_screen()
 {
    for (int p=0; p<NUM_PLAYERS; p++)
@@ -1158,9 +1155,18 @@ void mwPlayer::draw_players_direct_to_screen()
    // do this so that that local player is always drawn on top
    draw_player_direct_to_screen(active_local_player);
 
+
+
    // in some weird cases (demo record) active local player might not be active
-   if (mLoop.state[1] == PM_PROGRAM_STATE_DEMO_RECORD)
-      if (syn[active_local_player].active) draw_player_direct_to_screen(active_local_player);
+   // this makes no sense...whatever is done here has just been done 1 line ago
+   // whether or not it is active...hmmmm...
+
+//   if (mLoop.state[1] == PM_PROGRAM_STATE_DEMO_RECORD)
+  //    if (syn[active_local_player].active) draw_player_direct_to_screen(active_local_player);
+
+
+
+
 }
 
 
@@ -1234,16 +1240,13 @@ int mwPlayer::find_inactive_player()
 int mwPlayer::is_player_color_used(int color)
 {
    for (int p=0; p<NUM_PLAYERS; p++)
-      if (is_player_active_and_not_hidden(p))
-         if (color == syn[p].color) return 1;
-
+      if (is_player_active_and_not_hidden(p) && syn[p].color == color) return 1;
    return 0;
 }
 
 
 
 // do you not suffer needlessly?
-
 std::string mwPlayer::getName(int p)
 {
    std::string tmp(syn[p].name);
@@ -1281,9 +1284,6 @@ void mwPlayer::init_player(int p, int t)
       syn[p].paused = 0;
       syn[p].control_method = PM_PLAYER_CONTROL_METHOD_SINGLE_PLAYER;
 
-      syn[p].old_health = 100;
-      syn[p].health = 100;
-
       sprintf(syn[p].name, "default");
 
       if (p == 0) mConfig.load_config(PM_CFG_LOAD_PLAYER_NAME_AND_COLOR); // to reset local name and color only
@@ -1291,18 +1291,11 @@ void mwPlayer::init_player(int p, int t)
       loc[p].hostname[0] = 0;
       loc[p].fake_keypress_mode = 0;
 
-      init_player(p, 17); // clear player common
-      init_player(p, 21); // clear netgame counters, etc
-      init_player(p, 23); // clear bandwidth counters
+      init_player(p, 2); // next level common
    }
 
-   if (t == 2) // next level
+   if (t == 2) // next level only
    {
-      // changed this on 20260304
-      // server gm files would not play back properly, maybe because originally they started the level with less than 100 health ...see if this fixes that...
-      syn[p].old_health = 100;
-      syn[p].health = 100;
-
       init_player(p, 17); // clear player common
       init_player(p, 21); // clear netgame counters, etc
       init_player(p, 23); // clear bandwidth counters
@@ -1315,6 +1308,8 @@ void mwPlayer::init_player(int p, int t)
       syn[p].paused_mode = 0;
       syn[p].paused_mode_count = 0;
 
+      syn[p].old_health = 100;
+      syn[p].health = 100;
 
       syn[p].carry_item = 0;
       syn[p].player_ride = 0;

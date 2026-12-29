@@ -148,15 +148,51 @@ void mwDrawSequence::ds_draw(int setup_only, int flip)
    if (packet_check) mPacketBuffer.check_for_packets();
 
 
+   // // level statistic messages are drawn here to make sure they are on top
+   // if (setup_only) ds_add_names(i, "d-lsta", "level stats");
+   // else
+   // {
+   //    for (int i=0; i<500; i++)
+   //       if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_MESSAGE) && (!strncmp(mLevel.mItem.mMessageText.get_text(i).c_str(), "Level Statistics", 16)))
+   //          mLevel.mItem.draw_pmsg(i, mLevel.mItem.item[i][4], mLevel.mItem.item[i][5], 0);
+   //    ds_add(i);
+   // }
+
+
+
    // level statistic messages are drawn here to make sure they are on top
+   // they are only drawn for local player
    if (setup_only) ds_add_names(i, "d-lsta", "level stats");
    else
    {
+      // local player position
+      int px = mLevel.mPlayer.syn[mLevel.mPlayer.active_local_player].x;
+      int py = mLevel.mPlayer.syn[mLevel.mPlayer.active_local_player].y;
+
       for (int i=0; i<500; i++)
          if ((mLevel.mItem.item[i][0] == PM_ITEM_TYPE_MESSAGE) && (!strncmp(mLevel.mItem.mMessageText.get_text(i).c_str(), "Level Statistics", 16)))
-            mLevel.mItem.draw_pmsg(i, mLevel.mItem.item[i][4], mLevel.mItem.item[i][5], 0);
+         {
+            // get event trigger for message
+            int ev = mLevel.mItem.item[i][1];
+
+            // find trigger with this event
+            for (int it=0; it<500; it++)
+               if ((mLevel.mItem.item[it][0] == PM_ITEM_TYPE_TRIGGER) && (mLevel.mItem.item[it][11] == ev))
+               {
+                  // trigger field
+                  int tfx1 = mLevel.mItem.item[it][6]-10;
+                  int tfy1 = mLevel.mItem.item[it][7]-10;
+                  int tfx2 = tfx1 + mLevel.mItem.item[it][8];
+                  int tfy2 = tfy1 + mLevel.mItem.item[it][9];
+
+                  // draw if player is within field
+                  if ((px > tfx1) && (px < tfx2) && (py > tfy1) && (py < tfy2))
+                     mLevel.mItem.draw_pmsg(i, mLevel.mItem.item[i][4], mLevel.mItem.item[i][5], 0);
+               }
+         }
       ds_add(i);
    }
+
 
 
    if (packet_check) mPacketBuffer.check_for_packets();
