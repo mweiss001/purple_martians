@@ -106,9 +106,6 @@ int mwMenu::zmenu(int menu_num, int menu_pos)
 
    init_zmenu(menu_num);
 
-   int y = mScreen.menu_y;
-   int mx = mScreen.menu_x;
-
    mDemoMode.countdown_val = mDemoMode.countdown_reset;
 
    int demo_mode_menu_item_num = 0; // off by default
@@ -136,16 +133,11 @@ int mwMenu::zmenu(int menu_num, int menu_pos)
       while (!mEventQueue.menu_update) mEventQueue.proc_menu(); // block while waiting for menu timer
       mEventQueue.menu_update = 0;
 
-      mx = mScreen.menu_x; // re-load every frame in case screen size changes
-
+      al_set_target_backbuffer(mDisplay.display);
       mScreen.draw_line_of_players();
-
       mLogo.mdw_an(mScreen.menu_logo_x, mScreen.menu_logo_y, mScreen.menu_logo_scale);
-
       mScreen.draw_level_map_under_menu();
-
       if (mMain.classic_mode) mScreen.draw_level_info();
-
       mScreen.frame_and_title();
 
       if (demo_mode_menu_item_num)
@@ -187,6 +179,9 @@ int mwMenu::zmenu(int menu_num, int menu_pos)
          if ((menu_num == 1) && (!mLevel.resume_allowed) && (c==2)) b+=80; // dimmer if can't resume
 
          // is mouse on menu item
+         int mx = mScreen.menu_x;
+         int y = mScreen.menu_y;
+
          float mix1 = mx-sl-2;
          float miy1 = y+(c*10)-1;
          float mix2 = mx+sl;

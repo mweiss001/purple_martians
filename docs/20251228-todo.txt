@@ -8,14 +8,6 @@ BUGS!!
 
 
 
-
-
-
-
-
-
-
-
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------
@@ -49,9 +41,6 @@ help screens
 level editor main menu
 
 
-
-
-
 -------------------------------------------
 code documentation web pages
 -------------------------------------------
@@ -63,12 +52,10 @@ with lots of diagrams, text just does not cut it...
 start with one page and just go through them all...
 
 
-
 done:
 -----------
 
 redo the about page with CLION..done
-
 
 block_flags
 tiles
@@ -82,8 +69,6 @@ shots
 game moves array
 project org 
 
-
-
 netgame_main
 netgame_state_and_dif
 netgame_state_history
@@ -91,7 +76,10 @@ netgame_client_state
 netgame_client_control_change
 netgame_client_timer_adjust
 netgame_packets
-
+netgame_server_setup
+netgame_join
+netgame_ping
+netgame_config
 
 
 to do:
@@ -100,8 +88,13 @@ logo (still valid, but I want to redo it with many pictures)
 level done (this is huge!)
 items (not linked)
 rolling average (not linked)
+netgame_control_and_monitoring
 
-6 x netgame
+
+
+
+
+
 
 
 

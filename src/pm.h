@@ -1,6 +1,6 @@
 // pm.h
 
-#define PM_VERSION "8.0.261229.rc8"
+#define PM_VERSION "8.0.261230.rc9"
 
 #include <stdio.h>
 #include <math.h>

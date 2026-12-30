@@ -19,6 +19,8 @@
 #include "mwDrawSequence.h"
 #include "mwGameState.h"
 
+/*
+
 int mwNetgame::serverInitNetwork()
 {
    int error = 0;
@@ -41,6 +43,31 @@ int mwNetgame::serverInitNetwork()
    }
    mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_START, -1, error);
    if (error) return 0;
+
+   ima_server = 1;
+   return 1;
+}
+*/
+
+
+int mwNetgame::serverInitNetwork()
+{
+   if (networkInit())
+   {
+      mLog.log_error("failed to initialize network");
+      mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_START, -1, 1);
+      return 0;
+   }
+
+   // open the server channel
+   char port[256];
+   sprintf(port, ":%d", server_port);
+   if (!(Channel = net_openchannel(networkDriver, port)))
+   {
+      mLog.log_error("failed to open server channel");
+      mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_START, -1, 2);
+      return 0;
+   }
 
    ima_server = 1;
    return 1;
@@ -561,13 +588,17 @@ void mwNetgame::server_proc_player_drop()
       }
 
       // check to see if we need to drop clients due to no activity
-      int drop_frame_limit = mLoop.frame_num - 200; // 5 seconds
       for (int p=1; p<NUM_PLAYERS; p++)
-         if ((mLevel.mPlayer.syn[p].active) && (mLevel.mPlayer.syn[p].control_method == PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE) && (mLevel.mPlayer.loc[p].server_last_stak_rx_frame_num < drop_frame_limit))
+         if ((mLevel.mPlayer.syn[p].active) && (mLevel.mPlayer.syn[p].control_method == PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE))
          {
-            mGameMoves.add_game_move(mLoop.frame_num + 4, PM_GAMEMOVE_TYPE_PLAYER_INACTIVE, p, 71); // make client inactive (reason no stak for x frames)
-            session_close(p, 4); // reason 4 - comm loss
-            mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_DROP, p, mLevel.mPlayer.loc[p].server_last_stak_rx_frame_num); // "Server dropped player:%d (last stak rx:%d)", p, mLevel.mPlayer.loc[p].server_last_stak_rx_frame_num);
+            int dif = mLoop.frame_num - mLevel.mPlayer.loc[p].server_last_stak_rx_frame_num;
+            if (dif > 200) // 5 seconds
+            {
+               //printf("Server dropped client p:%d due to no response\n", p);
+               mGameMoves.add_game_move(mLoop.frame_num + 4, PM_GAMEMOVE_TYPE_PLAYER_INACTIVE, p, 71); // make client inactive (reason no stak for x frames)
+               session_close(p, 4); // reason 4 - comm loss
+               mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_DROP, p, mLevel.mPlayer.loc[p].server_last_stak_rx_frame_num); // "Server dropped player:%d (last stak rx:%d)", p, mLevel.mPlayer.loc[p].server_last_stak_rx_frame_num);
+            }
          }
    }
 }
@@ -715,7 +746,7 @@ void mwNetgame::server_proc_cjon_packet(char *data, char * address)
       // send sjon reply
       server_send_sjon_packet(address, 0, 0, 99, 0);
 
-      // add session log
+      // add session
       session_open(address, hostname, 0, 1);
    }
    else // inactive player found, proceed with join
@@ -746,17 +777,7 @@ void mwNetgame::server_proc_cjon_packet(char *data, char * address)
       color = mLevel.mPlayer.get_new_client_color(requested_color);
 
       // set the last touched gate level
-      mLevel.mPlayer.syn[p].overworld_last_touched_gate_level = mLevel.play_level;
-
-      // what if that is overworld?
-
-      // how about this?
       mLevel.mPlayer.syn[p].overworld_last_touched_gate_level = mLevel.mPlayer.syn[0].overworld_last_touched_gate_level;
-
-      // maybe, but on headless server P0 might not get set
-
-
-
 
       // add game move to make client active and set color
       mGameMoves.add_game_move(mLoop.frame_num, PM_GAMEMOVE_TYPE_PLAYER_ACTIVE, p, color);
@@ -767,7 +788,7 @@ void mwNetgame::server_proc_cjon_packet(char *data, char * address)
       // send sjon reply
       server_send_sjon_packet(address, mLevel.play_level, mLoop.frame_num, p, color);
 
-      // start session log
+      // start session
       session_open(address, hostname, p, 0);
    }
    mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_CJON, -1, full, requested_color, color, mLevel.play_level, p, mLoop.frame_num, server_lev_seq_num, 0, 0, 0, playername, hostname);
@@ -823,7 +844,6 @@ void mwNetgame::server_proc_pang_packet(char *data, int p)
    double t0 = mPacketBuffer.PacketGetDouble(data, pos);
    mPacketBuffer.RA[p].add_data(al_get_time() - t0);
 }
-
 
 
 

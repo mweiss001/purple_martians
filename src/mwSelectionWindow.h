@@ -43,12 +43,14 @@ public:
    void init();
    tileSetGroup tileSetGroups[32];
 
-   void setupTileSetGroups();
 
+   void setupTileSetGroupsHelper(int i, std::string name, int display_tile, bool visible);
+
+   void setupTileSetGroups();
 
    std::vector<pde> pdes;
 
-   int block_array[100][16];
+   int block_array[200][16];
 
    bool block_on;
    bool special_on;

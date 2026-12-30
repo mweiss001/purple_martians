@@ -70,7 +70,6 @@ void mwPacketBuffer::proc_rx_buffer()
 // receives all waiting packets and puts them in the rx buffer or processes them immediately
 void mwPacketBuffer::check_for_packets()
 {
-   //if ((!mNetgame.ima_server) && (!mNetgame.ima_client)) return;
    if (!mNetgame.active()) return;
 
    char data[PACKET_BUFFER_SIZE] = {0};

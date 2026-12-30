@@ -84,8 +84,7 @@ PM_PROGRAM_STATE_SERVER_EXIT
 
 <pre><code class="language-cpp">   if (state[1] == PM_PROGRAM_STATE_SERVER_NEW_GAME)
    {
-      mLog.add(LOG_OTH_program_state, 0, "[PM_PROGRAM_STATE_SERVER_NEW_GAME]\n");
-      if (!mNetgame.ServerInitNetwork())
+      if (!mNetgame.serverInitNetwork())
       {
          state[0] = PM_PROGRAM_STATE_SERVER_EXIT;
          return;
@@ -102,35 +101,24 @@ PM_PROGRAM_STATE_SERVER_EXIT
 When a server game is started, the first thing that happens is the network initialization.
 </mh3>
 
-<pre><code class="language-cpp">int mwNetgame::ServerInitNetwork(void)
+<pre><code class="language-cpp">int mwNetgame::serverInitNetwork()
 {
-   mLog.log_versions();
-   mLog.add_fw (LOG_NET, 0, 76, 10, "+", "-", "");
-   mLog.add_fw (LOG_NET, 0, 76, 10, "|", " ", "Server mode started");
-   mLog.add_fwf(LOG_NET, 0, 76, 10, "|", " ", "Server hostname:    [%s]", mLoop.local_hostname);
-   mLog.add_fwf(LOG_NET, 0, 76, 10, "|", " ", "Level:              [%d]", mLevel.play_level);
-
-   char msg[256];
-   if (NetworkInit())
+   if (networkInit())
    {
-      sprintf(msg, "Error: failed to initialize network");
-      mLog.add_fw(LOG_error, 0, 76, 10, "|", " ", msg);
-      mInput.m_err(msg);
+      mLog.log_error("failed to initialize network");
+      mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_START, -1, 1);
       return 0;
    }
 
    // open the server channel
    char port[256];
    sprintf(port, ":%d", server_port);
-   if (!(Channel = net_openchannel(NetworkDriver, port)))
+   if (!(Channel = net_openchannel(networkDriver, port)))
    {
-      sprintf(msg, "Error opening server channel");
-      mLog.add_fw(LOG_error, 0, 76, 10, "|", " ", msg);
-      mInput.m_err(msg);
+      mLog.log_error("failed to open server channel");
+      mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_START, -1, 2);
       return 0;
    }
-   mLog.add_fw(LOG_NET, 0, 76, 10, "|", " ", "Server network initialized");
-   mLog.add_fw(LOG_NET, 0, 76, 10, "+", "-", "");
 
    ima_server = 1;
    return 1;
@@ -145,72 +133,87 @@ When a server game is started, the first thing that happens is the network initi
 <mh3>
 When the server receives a cjon packet from an unknown address, it sets up a channel and replies.
 </mh3>
-<pre><code class="language-cpp">
-void mwPacketBuffer::add_to_rx_buffer(void)
+<pre><code class="language-cpp">void mwPacketBuffer::check_for_packets()
 {
-   char data[1024] = {0};
-   char address[256];
-   if (mNetgame.ima_server)
-      while (int len = net_receive(mNetgame.Channel, data, 1024, address))
+...
+   while (int len = net_receive(mNetgame.Channel, data, PACKET_BUFFER_SIZE, address))
+   {
+      if (mNetgame.ima_server)
       {
          int p = mNetgame.server_check_address(address);
          if (p == -1) // unknown address
          {
-            if (PacketRead(data, "cjon")) mNetgame.server_proc_cjon_packet(data, address); // setup channel and reply with sjon
-         }
+            if (PacketRead(data, "cjon")) mNetgame.server_proc_cjon_packet(data, address); // setup channel and replay with sjon
+
 ....
 
 void mwNetgame::server_proc_cjon_packet(char *data, char * address)
 {
    int pos = 4;
-   int color  = mPacketBuffer.PacketGetByte(data, pos);
-   char hostname[16];
-   mPacketBuffer.PacketReadString(data, pos, hostname);
+   int requested_color = mPacketBuffer.PacketGetInt32(data, pos);
+   int color = requested_color;
 
-   mLog.add_fwf(LOG_NET, 0, 76, 10, "+", "-", "");
-   mLog.add_fwf(LOG_NET, 0, 76, 10, "|", " ", "Server received join request from %s requesting color:%d", hostname, color);
+   char playername[9];
+   mPacketBuffer.PacketReadStringN(data, pos, playername);
+   char hostname[17];
+   mPacketBuffer.PacketReadStringN(data, pos, hostname);
 
-   int p = mPlayer.find_inactive_player();
+   int full = 0;
+
+   int p = mLevel.mPlayer.find_inactive_player();
    if (p == 99) // no inactive player found
    {
-      mLog.add_fwf(LOG_NET, 0, 76, 10, "|", " ", "Reply sent: 'SERVER FULL'");
-      mLog.add_fwf(LOG_NET, 0, 76, 10, "+", "-", "");
+      full = 1;
+
+      // send sjon reply
       server_send_sjon_packet(address, 0, 0, 99, 0);
-      if (mLog.log_types[LOG_NET_session].action) session_add_entry(address, hostname, 99, 0, 1);
+
+      // add session log
+      session_open(address, hostname, 0, 1);
    }
    else // inactive player found, proceed with join
    {
-      // set up channel, use the player number as the index to the channel
-      mwChannels[p].active = 1;
-      strcpy(mwChannels[p].address, address);
+      // initialize player
+      mLevel.mPlayer.init_player(p, 1);
+
+      // set channel address
+      mwChannels[p].channel_active = 1;
+      strcpy(mwChannels[p].channel_address, address);
+
+      // copy hostname to player struct
+      strcpy(mLevel.mPlayer.loc[p].hostname, hostname);
+
+      // copy playername to player struct
+      strcpy(mLevel.mPlayer.syn[p].name, playername);
+
+      // initialize state history
+      mStateHistory[p].initialize();
+
+      // to prevent dropping newly added player for the first 5s
+      mLevel.mPlayer.loc[p].server_last_stak_rx_frame_num = mLoop.frame_num + 200;
+
+      // keep track of when client joined
+      mLevel.mPlayer.loc[p].join_frame = mLoop.frame_num;
 
       // try to use requested color, unless already used by another player
-      while (mPlayer.is_player_color_used(color)) if (++color > 15) color = 1;
+      color = mLevel.mPlayer.get_new_client_color(requested_color);
 
-      mPlayer.init_player(p, 1); // full player reset
-      mStateHistory[p].initialize();
-      mItem.set_player_start_pos(p);
+      // set the last touched gate level
+      mLevel.mPlayer.syn[p].overworld_last_touched_gate_level = mLevel.mPlayer.syn[0].overworld_last_touched_gate_level;
 
-      mPlayer.syn[p].active = 1;
+      // add game move to make client active and set color
+      mGameMoves.add_game_move(mLoop.frame_num, PM_GAMEMOVE_TYPE_PLAYER_ACTIVE, p, color);
 
-      mPlayer.syn[p].control_method = PM_PLAYER_CONTROL_METHOD_NETGAME_REMOTE;
-      mPlayer.loc[p].server_last_stak_rx_frame_num = mLoop.frame_num + 200;
-      sprintf(mPlayer.loc[p].hostname, "%s", hostname);
+      // game move will skip being applied because it's set to current frame, so force it to be applied right now
+      mGameMoves.proc_game_move_player_active(p, color);
 
-      mGameMoves.add_game_move(mLoop.frame_num, PM_GAMEMOVE_TYPE_PLAYER_ACTIVE, p, color); // add game move to make client active
-
+      // send sjon reply
       server_send_sjon_packet(address, mLevel.play_level, mLoop.frame_num, p, color);
 
-      if (mLog.log_types[LOG_NET_session].action) session_add_entry(address, hostname, p, 1, 0);
-
-      mLog.add_fwf(LOG_NET,               0, 76, 10, "|", " ", "Server replied with join invitation:");
-      mLog.add_fwf(LOG_NET_join_details,  0, 76, 10, "|", " ", "Level:[%d]", mLevel.play_level);
-      mLog.add_fwf(LOG_NET_join_details,  0, 76, 10, "|", " ", "Player Number:[%d]", p);
-      mLog.add_fwf(LOG_NET_join_details,  0, 76, 10, "|", " ", "Player Color:[%d]", color);
-      mLog.add_fwf(LOG_NET_join_details,  0, 76, 10, "|", " ", "Server Frame:[%d]", mLoop.frame_num);
-      mLog.add_fwf(LOG_NET_join_details,  0, 76, 10, "|", " ", "Server Level Sequence Num:[%d]", mPlayer.syn[0].server_lev_seq_num);
-      mLog.add_fwf(LOG_NET,               0, 76, 10, "+", "-", "");
+      // start session log
+      session_open(address, hostname, p, 0);
    }
+   mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_CJON, -1, full, requested_color, color, mLevel.play_level, p, mLoop.frame_num, server_lev_seq_num, 0, 0, 0, playername, hostname);
 }</code></pre>
 
 
@@ -221,30 +224,29 @@ void mwNetgame::server_proc_cjon_packet(char *data, char * address)
 
 <a name="PM_PROGRAM_STATE_SERVER_EXIT"></a>
 <mh7>PM_PROGRAM_STATE_SERVER_EXIT</mh7>
-<pre><code class="language-cpp">   if (state[1] == PM_PROGRAM_STATE_SERVER_EXIT)
-   {
-      mLog.add(LOG_OTH_program_state, 0, "[PM_PROGRAM_STATE_SERVER_EXIT]\n");
-
-      if (mGameMoves.autosave_game_on_level_quit) mGameMoves.save_gm_make_fn("autosave on level quit", 0);
-
-      mNetgame.ServerExitNetwork();
-      state[0] = PM_PROGRAM_STATE_MENU;
-   }
-
-void mwNetgame::ServerExitNetwork(void)
+<pre><code class="language-cpp">if (state[1] == PM_PROGRAM_STATE_SERVER_EXIT)
 {
-   mLog.add_header(LOG_NET, 0, 0, "Shutting down the server network");
+   if (mGameMoves.autosave_game_on_level_quit) mGameMoves.save_gm_make_fn("autosave on level quit", 0);
+   mNetgame.serverExitNetwork();
+   state[0] = PM_PROGRAM_STATE_GAME_LOOP_QUIT;
 
-   if (Channel) net_closechannel(Channel);
-   Channel = NULL;
+   // force server quit to go to menu, not overworld
+   quit_action = 1;
+}
+
+void mwNetgame::serverExitNetwork()
+{
+   mLog.add(LOG_NET, LOG_NET_SUBTYPE_SERVER_STOP, -1);
+
+   networkExit();
 
    ima_server = 0;
 
    // reset player data
-   for (int p=0; p < NUM_PLAYERS; p++) mPlayer.init_player(p, 1);
-   mPlayer.syn[0].active = 1;
+   for (int p=0; p < NUM_PLAYERS; p++) mLevel.mPlayer.init_player(p, 1);
+   mLevel.mPlayer.syn[0].active = 1;
 
-   if (mLog.log_types[LOG_NET_session].action) session_flush_active_at_server_exit();
+   if (mLog.log_types[LOG_NET_SESSION].action) session_flush_active_at_server_exit();
 }</code></pre>
 
 

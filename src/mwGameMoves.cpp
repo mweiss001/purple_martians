@@ -480,8 +480,9 @@ void mwGameMoves::add_game_move(int frame, int type, int data1, int data2)
 
    // ----------------------------------------------------------------------------------------
    // the normal method of simply entering the game move
+   // this is needed (I tried removing it and then server could not drop clients)
    // ----------------------------------------------------------------------------------------
-//   add_game_move2(frame, type, data1, data2);
+   add_game_move2(frame, type, data1, data2);
 }
 
 
@@ -532,6 +533,8 @@ void mwGameMoves::proc_game_move_player_inactive(int p, int reason)
 {
    mLevel.mPlayer.loc[p].quit_reason = reason;
    mLevel.mPlayer.loc[p].quit_frame = mLoop.frame_num;
+
+   //printf("f:%d proc_game_move_player_inactive p:%d pa:%d\n", mLoop.frame_num, p, mLevel.mPlayer.syn[p].active);
 
    if (mLevel.mPlayer.syn[p].active)
    {

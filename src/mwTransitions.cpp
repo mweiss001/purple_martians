@@ -609,6 +609,8 @@ void mwTransitions::proc_level_done_mode()
 
    // -----------------------------------
    // setup for transition
+   // can you be more specific?
+   // transition from players on exit to...
    // -----------------------------------
    if (mGameState.level_done_mode == 7)
    {
@@ -684,7 +686,6 @@ void mwTransitions::proc_level_done_mode()
 
          // load overworld into l2
          l2.load_level_l2(PM_OVERWORLD_LEVEL);
-
 
          if (!mMain.headless_server)
          {

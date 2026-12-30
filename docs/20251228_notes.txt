@@ -66301,7 +66301,6 @@ reclone server from git...
 restore sessions on server
 
 
-
 pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261213_zm m@purplemartians.org:dev/purple_martians/session_import
 pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261223_km m@purplemartians.org:dev/purple_martians/session_import
 pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261226_lkzm m@purplemartians.org:dev/purple_martians/session_import
@@ -66688,11 +66687,213 @@ reclone server from git...
 
 restore sessions on server
 
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261213_zm m@purplemartians.org:dev/purple_martians/session_import
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261223_km m@purplemartians.org:dev/purple_martians/session_import
+pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261226_lkzm m@purplemartians.org:dev/purple_martians/session_import
 
+
+
+2026-12-29 17:26:18
+
+I do not see any errors printed in the console!!
+
+It happened again
+
+GCC Version: 13.1.0 - C++20
+System ID: Windows
+Desktop Resolution: 3840x2160
+level_done_mode == 7 -- could not find gate with level:12
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+level 0 icon not found
+
+
+
+
+
+
+also, why do I have a extra m36 client stuck on the server
+why does the server not simply drop the player
+it is in p1 slot, hostname m36, constant base resets, difs 7600
+resetting the level does nothing, fakekey does nothing...
+the server thinks the client is still alive and keeps sending difs
+
+it is very reproducible...I just have to end the client forcefully and it gets stuck...
+
+i did it to myself when I commented this out at the end...arrgh!!!
+
+void mwGameMoves::add_game_move(int frame, int type, int data1, int data2)
+{
+...
+   // ----------------------------------------------------------------------------------------
+   // the normal method of simply entering the game move
+   // ----------------------------------------------------------------------------------------
+   add_game_move2(frame, type, data1, data2);
+
+I need to do a new release
+
+
+2026-12-30 06:22:35
+
+         // find the gate item for current level
+         int gate_index = l2.mItem.find_gate_for_level(curr_lev);
+
+         if (gate_index == -1)
+         {
+            printf("level_done_mode == 7 -- could not find gate with level:%d\n", curr_lev);
+
+            //mGameState.level_done_mode = 1; // skip to the end ??
+
+            // why can't we find it, and what can I do about it?
+
+            // could it be that this client version does not have that gate unlocked yet
+
+            // I think that is exactly it!!!
+
+            // what can I do about it?
+
+            // I get l2 with overworld barriers loaded?? probably not...
+
+            // I might be able to swing it with l1, but not l2...its is used to set overworld barriers
+
+            // maybe I could set overworld barriers for level 1 when starting client mode
+
+            // but where, how about right after client gets initial state...have client load level 1 to set overworld barriers
+
+
+   if (state[1] == PM_PROGRAM_STATE_CLIENT_WAIT_FOR_INITIAL_STATE)
+   {
+      mScreen.rtextout_centre(mFont.bltn, NULL, mDisplay.SCREEN_W/2, mDisplay.SCREEN_H/2, 10, -2, 1, "Waiting for game state from server");
+      al_flip_display();
+      if (mInput.key[ALLEGRO_KEY_ESCAPE][3]) state[0] = PM_PROGRAM_STATE_CLIENT_EXIT;
+
+      mPacketBuffer.rx_and_proc();
+
+      mNetgame.client_apply_dif();
+
+      /*  
+         the client will need its overworld to match the server's overworld
+         normally this would not matter, as all levels on the client come directly from server states
+         but for transitions, overworld needs to be loaded to l2 ....
+      
+         this is how it works:
+
+         client gets the initial state from server and applies it (this is how it used to work)
+         client makes a temp copy of that state
+         client loads overworld and sets overworld barriers (this uses the overworld area data from the server)
+         client restores state from temp copy
+      
+      */
+      
+      // make a copy of this state
+      char base[STATE_SIZE] = {0};
+      mNetgame.game_vars_to_state(base);
+
+      // load overworld and set overworld barriers
+      mLevel.load_level_by_number(PM_OVERWORLD_LEVEL, 1, 1);
+      mLevel.set_overworld_barriers();
+
+      // restore state
+      //load_and_setup_level(mLevel.play_level, 2);
+      mNetgame.state_to_game_vars(base);
+
+
+      if (frame_num > 0) state[0] = PM_PROGRAM_STATE_GAME_LOOP_RUN;
+   }
+
+
+BUG - Expand all in tile selection freezes everything
+I think there are just too many lines... 101 to be exact
+fixed
+
+BUG - when toggling fullscreen on main menu, logo and player row get drawn on level icon
+where would I look for that?
+added al_set_target_backbuffer(mDisplay.display);
+fixed
+
+
+
+2026-12-30 06:30:07
+
+I think I am ready for another rc
+
+8.0.261230.rc9
+
+pm.h
+help files
+lin_make_release
+win_make_release
+
+
+compile
+
+remove all logs and savegame
+
+test all demos
+
+set all settings to defaults
+reset all level data...
+
+unlock all areas
+rebuild level icons and web icons
+reset all level data...
+
+commit
+
+lin version
+
+win_copy_to_pmh.bat   git_reclone             192.168.1.142
+win_copy_to_pmh.bat   lin_build_and_release   192.168.1.142
+
+win version
+
+https://github.com/mweiss001/purple_martians
+
+reclone server from git...
+
+restore sessions on server
 
 pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261213_zm m@purplemartians.org:dev/purple_martians/session_import
 pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261223_km m@purplemartians.org:dev/purple_martians/session_import
 pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261226_lkzm m@purplemartians.org:dev/purple_martians/session_import
+
+
+
+
+
+
+
+
+
 
 
 

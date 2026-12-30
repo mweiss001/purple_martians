@@ -713,7 +713,9 @@ void mwLevel::set_overworld_barriers()
    }
 
    // save overworld level
+   //if (!mNetgame.ima_client) save_level(PM_OVERWORLD_LEVEL);
    save_level(PM_OVERWORLD_LEVEL);
+
 
    // update overworld level icon ... only local player and server (but not headless server)
    if (!mMain.headless_server && !mNetgame.ima_client) mLevelIcons.update_level_icon(PM_OVERWORLD_LEVEL);

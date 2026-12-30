@@ -403,23 +403,24 @@ void mwLoop::proc_program_state_change()
    if (state[1] == PM_PROGRAM_STATE_SETTINGS) mSettings.settings_pages(-1);
    if (state[1] == PM_PROGRAM_STATE_DEMO_RECORD) mDemoRecord.demo_record();
 
-//-----------------------------------------------------------------
-// PM_PROGRAM_STATE_CLIENT_PREEXIT1
-//-----------------------------------------------------------------
+
+//------------------------------------------------------------------------------------------------------------------------------
    if (state[1] == PM_PROGRAM_STATE_CLIENT_PREEXIT1)
    {
-      if ((mGameMoves.autosave_game_on_level_quit) && (mLevel.play_level != 1)) // not overworld
+      // if the special option "autosave_game_on_level_quit" is enabled
+      // the client goes through some extra states to request the savegame file from the server
+      if ((mGameMoves.autosave_game_on_level_quit) && (mLevel.play_level != PM_OVERWORLD_LEVEL))
       {
-         // when client quits with escape, send a file request to the server to get the gm file
+         // send file request to server
          mNetgame.client_send_crfl();
+
+         // go to waiting state
          state[0] = PM_PROGRAM_STATE_CLIENT_PREEXIT2;
       }
       else state[0] = PM_PROGRAM_STATE_CLIENT_EXIT;
    }
 
-//-----------------------------------------------------------------
-// PM_PROGRAM_STATE_CLIENT_PREEXIT2
-//-----------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------
    if (state[1] == PM_PROGRAM_STATE_CLIENT_PREEXIT2)
    {
       mScreen.rtextout_centre(mFont.bltn, NULL, mDisplay.SCREEN_W/2, mDisplay.SCREEN_H/2, 10, -2, 1, "Waiting for file from server");
@@ -434,37 +435,29 @@ void mwLoop::proc_program_state_change()
       if (mInput.key[ALLEGRO_KEY_ESCAPE][2]) state[0] = PM_PROGRAM_STATE_CLIENT_EXIT; // give an escape option
    }
 
-//-----------------------------------------------------------------
-// PM_PROGRAM_STATE_CLIENT_EXIT
-//-----------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------
    if (state[1] == PM_PROGRAM_STATE_CLIENT_EXIT)
    {
       mNetgame.clientExitNetwork();
-      //quit_action = 1; // to prevent quitting clients from automatically going to overworld
+
       // do it like this so we can go back to settings if called from there
       if (quit_action != 3) quit_action = 1; // to prevent quitting clients from automatically going to overworld
-
 
       // to restore local overworld area data
       mLevel.load_data();
 
-
       state[0] = PM_PROGRAM_STATE_GAME_LOOP_QUIT;
    }
 
-//-----------------------------------------------------------------
-// PM_PROGRAM_STATE_CLIENT_NEW_GAME
-//-----------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------
    if (state[1] == PM_PROGRAM_STATE_CLIENT_NEW_GAME)
    {
-
       mLog.add(LOG_NET, LOG_NET_SUBTYPE_CLIENT_START, -1,  0,0,0,0,0,0,0,0,0,0, local_hostname);
 
       mEventQueue.reset_fps_timer();
 
       for (int p=0; p<NUM_PLAYERS; p++) mLevel.mPlayer.init_player(p, 1); // full reset
       mLevel.mPlayer.syn[0].active = 1;
-
 
       if (!mNetgame.clientInitNetwork())
       {
@@ -484,22 +477,16 @@ void mwLoop::proc_program_state_change()
       state[0] = PM_PROGRAM_STATE_CLIENT_LEVEL_SETUP;
    }
 
-//-----------------------------------------------------------------
-// PM_PROGRAM_STATE_CLIENT_LEVEL_SETUP
-//-----------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------
    if (state[1] == PM_PROGRAM_STATE_CLIENT_LEVEL_SETUP)
    {
-
       if (load_and_setup_level(mLevel.play_level, 2)) state[0] = PM_PROGRAM_STATE_CLIENT_WAIT_FOR_INITIAL_STATE;
       else state[0] = PM_PROGRAM_STATE_CLIENT_EXIT;
    }
 
-//-----------------------------------------------------------------
-// PM_PROGRAM_STATE_CLIENT_WAIT_FOR_INITIAL_STATE
-//-----------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------
    if (state[1] == PM_PROGRAM_STATE_CLIENT_WAIT_FOR_INITIAL_STATE)
    {
-
       mScreen.rtextout_centre(mFont.bltn, NULL, mDisplay.SCREEN_W/2, mDisplay.SCREEN_H/2, 10, -2, 1, "Waiting for game state from server");
       al_flip_display();
       if (mInput.key[ALLEGRO_KEY_ESCAPE][3]) state[0] = PM_PROGRAM_STATE_CLIENT_EXIT;
@@ -508,12 +495,34 @@ void mwLoop::proc_program_state_change()
 
       mNetgame.client_apply_dif();
 
+    /*
+         the client needs its overworld to match the server's overworld
+         normally this would not matter, as all levels on the client come directly from server states
+         but for transitions mode 7, overworld needs to be loaded to l2, and it has to match the server's overworld
+
+         this is how it works:
+
+         client gets the initial state from server and applies it (this is how it used to work)
+         client makes a temp copy of that state
+         client loads overworld and sets overworld barriers (this uses the overworld area data from the server)
+         client restores state from temp copy
+    */
+
+      // make a copy of this state
+      char base[STATE_SIZE] = {0};
+      mNetgame.game_vars_to_state(base);
+
+      // load overworld and set overworld barriers
+      mLevel.load_level_by_number(PM_OVERWORLD_LEVEL, 1, 1);
+      mLevel.set_overworld_barriers();
+
+      // restore state
+      //load_and_setup_level(mLevel.play_level, 2);
+      mNetgame.state_to_game_vars(base);
+
       if (frame_num > 0) state[0] = PM_PROGRAM_STATE_GAME_LOOP_RUN;
    }
-
-//---------------------------------------
-// PM_PROGRAM_STATE_SERVER_NEW_GAME
-//---------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------
    if (state[1] == PM_PROGRAM_STATE_SERVER_NEW_GAME)
    {
       if (!mNetgame.serverInitNetwork())
@@ -524,10 +533,7 @@ void mwLoop::proc_program_state_change()
       mEventQueue.reset_fps_timer();
       if (!load_and_setup_level(mLevel.play_level, 3)) state[0] = PM_PROGRAM_STATE_SERVER_EXIT;
    }
-
-//---------------------------------------
-// PM_PROGRAM_STATE_SERVER_EXIT
-//---------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------
    if (state[1] == PM_PROGRAM_STATE_SERVER_EXIT)
    {
       if (mGameMoves.autosave_game_on_level_quit) mGameMoves.save_gm_make_fn("autosave on level quit", 0);
@@ -536,13 +542,9 @@ void mwLoop::proc_program_state_change()
 
       // force server quit to go to menu, not overworld
       quit_action = 1;
-
    }
 
-
-//----------------------------------------------------------------------------------------------------------
-// PM_PROGRAM_STATE_NEXT_LEVEL
-//----------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------
    if (state[1] == PM_PROGRAM_STATE_NEXT_LEVEL)
    {
       mLog.add(LOG_NET, LOG_NET_SUBTYPE_NEXT_LEVEL, -1, mGameState.level_done_next_level); // NEXT LEVEL
@@ -1019,7 +1021,6 @@ void mwLoop::main_loop()
             // --------------------------------------------
             // update ping variables
             // --------------------------------------------
-            //if ((mNetgame.ima_server) || (mNetgame.ima_client))
             if (mNetgame.active())
                for (int p=0; p<NUM_PLAYERS; p++)
                {
@@ -1050,7 +1051,6 @@ void mwLoop::main_loop()
             if (mNetgame.ima_server)
             {
                mNetgame.server_insert_status_row();
-               //mNetgame.server_process_db_control();
 
                mNetgame.session_check_active_in_db();
 

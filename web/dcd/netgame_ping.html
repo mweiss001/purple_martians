@@ -85,12 +85,12 @@ The server measures and keeps track of ping times for each active client.
 The client starts the process by sending a 'ping' packet containing the client's local timestamp from when the packet was sent.
 </mh3>    
 
-<pre><code class="language-cpp">void mwNetgame::client_send_ping_packet(void)
+<pre><code class="language-cpp">void mwNetgame::client_send_ping_packet()
 {
    char data[PACKET_BUFFER_SIZE] = {0}; int pos;
    mPacketBuffer.PacketName(data, pos, "ping");
    mPacketBuffer.PacketPutDouble(data, pos, al_get_time());
-   ClientSend(data, pos);
+   clientSend(data, pos);
 }</code></pre>
 
 <mh3>
@@ -111,19 +111,15 @@ When the server receives a 'ping' packet, it immediately replies with a 'pong' p
 
 - the server's local timestamp from when it sends the 'pong' packet
 </mh3>    
-<pre><code class="language-cpp">void mwNetgame::server_proc_ping_packet(char *data, int who)
+<pre><code class="language-cpp">void mwNetgame::server_proc_ping_packet(char *data, int p)
 {
-   int p = server_get_player_num_from_who(who);
-   if (p != -1)
-   {
-      int pos = 4;
-      double t0 = mPacketBuffer.PacketGetDouble(data, pos);
-      double t1 = al_get_time();
-      mPacketBuffer.PacketName(data, pos, "pong");
-      mPacketBuffer.PacketPutDouble(data, pos, t0);
-      mPacketBuffer.PacketPutDouble(data, pos, t1);
-      ServerSendTo(data, pos, who);
-   }
+   int pos = 4;
+   double t0 = mPacketBuffer.PacketGetDouble(data, pos);
+   double t1 = al_get_time();
+   mPacketBuffer.PacketName(data, pos, "pong");
+   mPacketBuffer.PacketPutDouble(data, pos, t0);
+   mPacketBuffer.PacketPutDouble(data, pos, t1);
+   serverSendTo(data, pos, p);
 }</code></pre>
 
 
@@ -141,15 +137,20 @@ Then immediately replies with a 'pang' packet that contains the timestamp from t
 </mh3>    
 <pre><code class="language-cpp">void mwNetgame::client_proc_pong_packet(char *data)
 {
+   int p = mLevel.mPlayer.active_local_player;
    int pos = 4;
    double t0 = mPacketBuffer.PacketGetDouble(data, pos);
    double t1 = mPacketBuffer.PacketGetDouble(data, pos);
+   double ping = al_get_time() - t0;
 
-   mPacketBuffer.RA[mPlayer.active_local_player].add_data(al_get_time() - t0);
-
+   mPacketBuffer.RA[p].add_data(ping);
    mPacketBuffer.PacketName(data, pos, "pang");
    mPacketBuffer.PacketPutDouble(data, pos, t1);
-   ClientSend(data, pos);
+   clientSend(data, pos);
+
+   mLog.add(LOG_NET_CLIENT_PING, 0, p, ping, mLevel.mPlayer.loc[p].ping_avg);
+
+   mLog.add_tmrf(LOG_TMR_client_ping, "ping:[%5.1f] avg:[%5.1f]\n", ping*1000, mLevel.mPlayer.loc[p].ping_avg*1000);
 }</code></pre>
 
 
@@ -162,15 +163,11 @@ When the server receives a 'pang' packet, it calculates the round trip transit t
 
 Then adds the value to the rolling average algorithm.
 </mh3>    
-<pre><code class="language-cpp">void mwNetgame::server_proc_pang_packet(char *data, int who)
+<pre><code class="language-cpp">void mwNetgame::server_proc_pang_packet(char *data, int p)
 {
-   int p = server_get_player_num_from_who(who);
-   if (p != -1)
-   {
-      int pos = 4;
-      double t0 = mPacketBuffer.PacketGetDouble(data, pos);
-      mPacketBuffer.RA[p].add_data(al_get_time() - t0);
-   }
+   int pos = 4;
+   double t0 = mPacketBuffer.PacketGetDouble(data, pos);
+   mPacketBuffer.RA[p].add_data(al_get_time() - t0);
 }</code></pre>
 
 
@@ -187,11 +184,16 @@ Once per frame the current and average ping times are copied from the rolling av
 
 The client has its one local ping time, and the server has a ping time for each active client.
 </mh3>    
-<pre><code class="language-cpp">for (int p=0; p < NUM_PLAYERS; p++)
-{
-   mPlayer.loc[p].ping = mPacketBuffer.RA[p].last_input;
-   mPlayer.loc[p].ping_avg = mPacketBuffer.RA[p].avg;
-}</code></pre>
+<pre><code class="language-cpp">// --------------------------------------------
+// update ping variables
+// --------------------------------------------
+if (mNetgame.active())
+   for (int p=0; p < NUM_PLAYERS; p++)
+   {
+      mLevel.mPlayer.loc[p].ping = mPacketBuffer.RA[p].last_input;
+      mLevel.mPlayer.loc[p].ping_avg = mPacketBuffer.RA[p].avg;
+   }
+</code></pre>
 
 <mh3>
 In  <a href="netgame_client_timing_sync.html#Determine the setpoint" target="_top">client_timer_adjust()</a>, 'ping_avg' is used to adjust the timing offset.

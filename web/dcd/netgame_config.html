@@ -70,17 +70,12 @@ There are a number of variables in the file 'pm.cfg' used to setup and control n
 Some of these can also be changed in 'Settings' -> 'Netgame'
 </mh3>
 <pre><code class="language-cpp">[NETWORK]
-server_IP = 192.168.1.3
-
-player_vs_player_shots=1
-player_vs_player_shot_damage=5
-player_vs_self_shots=1
-
-client_chase_offset= -0.02
-client_chase_offset_auto_offset= -0.005
-client_chase_offset_mode=2
+server_IP=purplemartians.org
+mNetgame.server_port=24785
+mNetgame.client_chase_offset_mode=1
+mNetgame.client_chase_offset=0.020000
+mNetgame.client_chase_offset_auto_offset=0.005000
 </code></pre>
-
 
 
 <a name="Settings you can change"></a><mh7>Settings you can change</mh7>
@@ -91,58 +86,8 @@ This value is completely ignored by the server. A server doesn't need to have an
 </mh3>
 <pre><code class="language-cpp">valid entries: 
 server_IP=192.168.1.3
-server_IP=myhostname</code></pre>
-
-
-
-<mh5><hr>player_vs_player_shots</mh5>
-<mh3>Controls whether player's shots affect other players.
-</mh3>
-<pre><code class="language-cpp">valid entries: 
-player_vs_player_shots=0 
-player_vs_player_shots=1
-
-default: 
-player_vs_player_shots=1
-</code></pre>
-
-
-<mh5><hr>player_vs_self_shots</mh5>
-<mh3>Controls whether player's shots affect the same player that shot them.
-
-This can happen if a player shoots, then immediately takes a door to where the shot is headed.
-It can also happen when shooting upwards, then jumping on a spring.
-</mh3>
-<pre><code class="language-cpp">valid entries: 
-player_vs_self_shots=0 
-player_vs_self_shots=1
-
-default: 
-player_vs_self_shots=1
-</code></pre>
-
-
-<mh5><hr>player_vs_player_shot_damage</mh5>
-<mh3>Used to set the amount of damage player's shots do othee players and themselves
-
-The value is the amount of health lost when shot by another player.
-100 will instantly kill. 50 will take 50 health...etc.
-
-Note: If set to zero, shots will not take any health, but will still cause the player to recoil.
-
-Note: If set to a negative value, shots will actually give health!
-</mh3>
-<pre><code class="language-cpp">valid entries: 
-player_vs_player_shot_damage=100
-player_vs_player_shot_damage=50
-player_vs_player_shot_damage=10
-player_vs_player_shot_damage=0
-player_vs_player_shot_damage=-10
-
-default: 
-player_vs_player_shot_damage=5
-</code></pre>
-
+server_IP=purplemartians.org
+server_IP=mylocalhostname</code></pre>
 
 
 <a name="Settings you probably shouldn't change!"></a><mh7>Settings you probably shouldn't change!</mh7>
@@ -150,6 +95,12 @@ player_vs_player_shot_damage=5
 For the variables below, it is not recommended to change them from their default values.
 </mh3>
 
+<mh5><hr>server_port</mh5>
+<mh3>The UDP the server listens on.
+Do not change this unless you really know what you are doing!
+</mh3>
+<pre><code class="language-cpp">default: 
+server_port=24785</code></pre>
 
 
 <mh5><hr>client_chase_offset_mode</mh5>

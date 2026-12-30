@@ -19,45 +19,73 @@
 #include "mwGameState.h"
 #include "mwMiscFnx.h"
 
+// int mwNetgame::clientInitNetwork()
+// {
+//    char target[300];
+//    sprintf(target, "%s", "");
+//
+//    int error = 0;
+//    if (networkInit())
+//    {
+//       //mLog.log_error("failed to initialize network");
+//       error = 1;
+//    }
+//    if (!error)
+//    {
+//       Channel = net_openchannel(networkDriver, NULL); // dynamic port
+//       if (Channel == NULL)
+//       {
+//          //mLog.log_error("failed to create NetChannel");
+//          error = 2;
+//       }
+//       if (!error)
+//       {
+//          sprintf(target, "%s:%d", server_address, server_port);
+//          if (net_assigntarget(Channel, target))
+//          {
+//             //char msg[512];
+//             //sprintf(msg, "client failed to set NetChannel target:[%s]", target);
+//             //mLog.log_error(msg);
+//             error = 3;
+//          }
+//       }
+//    }
+//
+//    mLog.add(LOG_NET, LOG_NET_SUBTYPE_CLIENT_INIT, -1, error,0,0,0,0,0,0,0,0,0, target, net_getlocaladdress(Channel));
+//
+//    if (error) return 0;
+//    return 1;
+// }
 
 int mwNetgame::clientInitNetwork()
 {
    char target[300];
    sprintf(target, "%s", "");
 
-   int error = 0;
    if (networkInit())
    {
-      //mLog.log_error("failed to initialize network");
-      error = 1;
+      // mLog.log_error("failed to initialize network");
+      mLog.add(LOG_NET, LOG_NET_SUBTYPE_CLIENT_INIT, -1, 1, 0,0,0,0,0,0,0,0,0, target, net_getlocaladdress(Channel));
+      return 0;
    }
-   if (!error)
+
+   Channel = net_openchannel(networkDriver, NULL); // dynamic port
+   if (Channel == NULL)
    {
-      Channel = net_openchannel(networkDriver, NULL); // dynamic port
-      if (Channel == NULL)
-      {
-         //mLog.log_error("failed to create NetChannel");
-         error = 2;
-      }
-      if (!error)
-      {
-         sprintf(target, "%s:%d", server_address, server_port);
-         if (net_assigntarget(Channel, target))
-         {
-            //char msg[512];
-            //sprintf(msg, "client failed to set NetChannel target:[%s]", target);
-            //mLog.log_error(msg);
-            error = 3;
-         }
-      }
+      //mLog.log_error("failed to create NetChannel");
+      mLog.add(LOG_NET, LOG_NET_SUBTYPE_CLIENT_INIT, -1, 2, 0,0,0,0,0,0,0,0,0, target, net_getlocaladdress(Channel));
+      return 0;
    }
 
-   mLog.add(LOG_NET, LOG_NET_SUBTYPE_CLIENT_INIT, -1, error,0,0,0,0,0,0,0,0,0, target, net_getlocaladdress(Channel));
-
-
-
-
-   if (error) return 0;
+   sprintf(target, "%s:%d", server_address, server_port);
+   if (net_assigntarget(Channel, target))
+   {
+      //char msg[512];
+      //sprintf(msg, "client failed to set NetChannel target:[%s]", target);
+      //mLog.log_error(msg);
+      mLog.add(LOG_NET, LOG_NET_SUBTYPE_CLIENT_INIT, -1, 3, 0,0,0,0,0,0,0,0,0, target, net_getlocaladdress(Channel));
+      return 0;
+   }
    return 1;
 }
 

@@ -20,216 +20,37 @@
 
 mwSelectionWindow mSelectionWindow;
 
+void mwSelectionWindow::setupTileSetGroupsHelper(int i, std::string name, int display_tile, bool visible)
+{
+   tileSetGroups[i].name = name;
+   tileSetGroups[i].display_tile = display_tile;
+   tileSetGroups[i].visible= visible;
+}
+
 void mwSelectionWindow::setupTileSetGroups()
 {
+   for (int i=0; i<32; i++)
+      setupTileSetGroupsHelper(i, "", 0, 0);
 
-   // set up tile set groups
-
-   int i;
-
-   for (i=0; i<32; i++)
-   {
-      tileSetGroups[i].name = "";
-      tileSetGroups[i].display_tile = 0;
-      tileSetGroups[i].visible= 0;
-   }
-
-   i=0;
-
-   tileSetGroups[i].name = "Basic";
-   tileSetGroups[i].display_tile = 23;
-   tileSetGroups[i].visible = 1;
-
-
-   i++;
-   tileSetGroups[i].name = "Platforms";
-   tileSetGroups[i].display_tile = 609;
-   tileSetGroups[i].visible = 1;
-
-
-   i++;
-   tileSetGroups[i].name = "Columns";
-   tileSetGroups[i].display_tile = 612;
-   tileSetGroups[i].visible = 1;
-
-
-   i++;
-   tileSetGroups[i].name = "Extended";
-   tileSetGroups[i].display_tile = 1024;
-   tileSetGroups[i].visible = 0;
-
-   i++;
-   tileSetGroups[i].name = "Wires"; // and 24
-   tileSetGroups[i].display_tile = 832;
-   tileSetGroups[i].visible = 1;
-
-
-   i++;
-   tileSetGroups[i].name = "Screen";
-   tileSetGroups[i].display_tile = 928;
-   tileSetGroups[i].visible = 1;
-
-   i++;
-   tileSetGroups[i].name = "Dirt";
-   tileSetGroups[i].display_tile = 920;
-   tileSetGroups[i].visible = 1;
-
-   i++;
-   tileSetGroups[i].name = "Blocks";
-   tileSetGroups[i].display_tile = 1009;
-   tileSetGroups[i].visible = 1;
-
-   i++;
-   tileSetGroups[i].name = "Rare";
-   tileSetGroups[i].display_tile = 504;
-   tileSetGroups[i].visible = 0;
-
-
-   i++;
-   tileSetGroups[i].name = "Template";
-   tileSetGroups[i].display_tile = 1418+3;
-   tileSetGroups[i].visible = 1;
-
-   i++;
-   tileSetGroups[i].name = "Alien Dark";
-   tileSetGroups[i].display_tile = 1508+3;
-   tileSetGroups[i].visible = 1;
-
-   i++;
-   tileSetGroups[i].name = "Alien Machine";
-   tileSetGroups[i].display_tile = 1598+3;
-   tileSetGroups[i].visible = 1;
-
-   i++;
-   tileSetGroups[i].name = "Alien Wood";
-   tileSetGroups[i].display_tile = 1688+3;
-   tileSetGroups[i].visible = 1;
-
-   i++;
-   tileSetGroups[i].name = "Alien Ice";
-   tileSetGroups[i].display_tile = 1778+3;
-   tileSetGroups[i].visible = 1;
-
-   i++;
-   tileSetGroups[i].name = "Military";
-   tileSetGroups[i].display_tile = 1868+3;
-   tileSetGroups[i].visible = 1;
-
-   i++;
-   tileSetGroups[i].name = "Space";
-   tileSetGroups[i].display_tile = 1958+3;
-   tileSetGroups[i].visible = 1;
-
-
-/*
-
-   i++;
-   tileSetGroups[i].name = "Purple Bricks";
-   tileSetGroups[i].display_tile = 192;
-   tileSetGroups[i].visible= 1;
-
-
-   i++;
-   tileSetGroups[i].name = "Purple Pipes";
-   tileSetGroups[i].display_tile = 256;
-   tileSetGroups[i].visible= 0;
-
-   i++;
-   tileSetGroups[i].name = "Red Pipes";
-   tileSetGroups[i].display_tile = 320;
-   tileSetGroups[i].visible= 0;
-
-   i++;
-   tileSetGroups[i].name = "Green Pipes";
-   tileSetGroups[i].display_tile = 384;
-   tileSetGroups[i].visible= 0;
-
-   i++;
-   tileSetGroups[i].name = "Blue Pipes";
-   tileSetGroups[i].display_tile = 448;
-   tileSetGroups[i].visible= 0;
-
-
-
-
-   i++;
-   tileSetGroups[i].name = "Wires";
-   tileSetGroups[i].display_tile = 832;
-   tileSetGroups[i].visible= 1;
-
-
-
-   i++;
-   tileSetGroups[i].name = "Template";
-   tileSetGroups[i].display_tile = 737;
-   tileSetGroups[i].visible= 0;
-
-   i++;
-   tileSetGroups[i].name = "Industrial 1";
-   tileSetGroups[i].display_tile = 776;
-   tileSetGroups[i].visible= 0;
-
-   i++;
-   tileSetGroups[i].name = "Industrial 2";
-   tileSetGroups[i].display_tile = 808;
-   tileSetGroups[i].visible= 0;
-
-
-   i++;
-   tileSetGroups[i].name = "Purple Bricks2";
-   tileSetGroups[i].display_tile = 640;
-   tileSetGroups[i].visible= 1;
-
-
-   i++;
-   tileSetGroups[i].name = "Yellow Thatch";
-   tileSetGroups[i].display_tile = 864;
-   tileSetGroups[i].visible= 0;
-
-   i++;
-   tileSetGroups[i].name = "Brain";
-   tileSetGroups[i].display_tile = 896;
-   tileSetGroups[i].visible= 0;
-
-   i++;
-   tileSetGroups[i].name = "Grey Bricks";
-   tileSetGroups[i].display_tile = 928;
-   tileSetGroups[i].visible= 0;
-
-   i++;
-   tileSetGroups[i].name = "Brown Bricks";
-   tileSetGroups[i].display_tile = 960;
-   tileSetGroups[i].visible= 0;
-
-   i++;
-   tileSetGroups[i].name = "Slate Bricks";
-   tileSetGroups[i].display_tile = 880;
-   tileSetGroups[i].visible= 1;
-
-   i++;
-   tileSetGroups[i].name = "Red Dirt";
-   tileSetGroups[i].display_tile = 944;
-   tileSetGroups[i].visible= 1;
-
-   i++;
-   tileSetGroups[i].name = "Grey Rock";
-   tileSetGroups[i].display_tile = 977;
-   tileSetGroups[i].visible= 1;
-
-   i++;
-   tileSetGroups[i].name = "Grey Blocks";
-   tileSetGroups[i].display_tile = 1009;
-   tileSetGroups[i].visible= 1;
-
-   i++;
-   tileSetGroups[i].name = "Rainbow";
-   tileSetGroups[i].display_tile = 712;
-   tileSetGroups[i].visible= 1;
-
-*/
-
-
+   int i=0;
+   setupTileSetGroupsHelper(i, "Basic",           23, 1); i++;
+   setupTileSetGroupsHelper(i, "Platforms",      609, 0); i++;
+   setupTileSetGroupsHelper(i, "Columns",        612, 0); i++;
+   setupTileSetGroupsHelper(i, "Extended",      1024, 0); i++;
+   setupTileSetGroupsHelper(i, "Wires",          832, 0); i++;
+   setupTileSetGroupsHelper(i, "Screen",         928, 0); i++;
+   setupTileSetGroupsHelper(i, "Dirt",           920, 0); i++;
+   setupTileSetGroupsHelper(i, "Blocks",        1009, 0); i++;
+   setupTileSetGroupsHelper(i, "Rare",           504, 0); i++;
+   setupTileSetGroupsHelper(i, "Template",      1421, 0); i++;
+   setupTileSetGroupsHelper(i, "Alien Dark",    1511, 0); i++;
+   setupTileSetGroupsHelper(i, "Alien Machine", 1601, 0); i++;
+   setupTileSetGroupsHelper(i, "Alien Wood",    1691, 0); i++;
+   setupTileSetGroupsHelper(i, "Alien Ice",     1781, 0); i++;
+   setupTileSetGroupsHelper(i, "Military",      1871, 0); i++;
+   setupTileSetGroupsHelper(i, "Space",         1961, 0); i++;
 }
+
 
 
 
@@ -240,7 +61,6 @@ void mwSelectionWindow::init()
 
    fill_block_array();
    load_pde();
-
 }
 
 
@@ -249,7 +69,7 @@ void mwSelectionWindow::fill_block_array()
 {
    // erase all
    block_array_num_lines = 0;
-   for (int y=0; y<100; y++)
+   for (int y=0; y<200; y++)
       for (int x=0; x<16; x++)
          block_array[y][x] = 0;
 
@@ -388,7 +208,6 @@ void mwSelectionWindow::fill_block_array()
       set_block_set_16(896,  x, y); // semi-solid screens
    }
 
-
    if (isTileSetGroupVisible("Dirt"))
    {
       set_block_set_16(912,  x, y); // Brown dirt and grass
@@ -396,7 +215,6 @@ void mwSelectionWindow::fill_block_array()
       set_block_set_16(944,  x, y); // Red Dirt
       set_block_set_16(976,  x, y); // Grey Rock
    }
-
 
    if (isTileSetGroupVisible("Rare"))
    {
@@ -412,11 +230,10 @@ void mwSelectionWindow::fill_block_array()
    if (isTileSetGroupVisible("Military"))      {  set_block_set_90(1868, x, y);  }
    if (isTileSetGroupVisible("Space"))         {  set_block_set_90(1958, x, y);  }
 
-//   block_array_num_lines = lasty + 1;
-
    if (lasty) block_array_num_lines = lasty + 1;
    else block_array_num_lines = 0;
 
+   //printf("block_array_num_lines:%d\n", block_array_num_lines);
 
 }
 
@@ -1320,7 +1137,6 @@ void mwSelectionWindow::draw(mwRect<int> &rect, int d, int have_focus)
       }
 
 
-
       if (!d)
       {
 
@@ -1330,15 +1146,12 @@ void mwSelectionWindow::draw(mwRect<int> &rect, int d, int have_focus)
          {
             int ret = mSelectionWindow.block_array[my/20][mx/20];
 
-
-
             if (gridline_size)
             {
                int mpx = x1+(mx/20)*20;
                int mpy = block_area_rect.y1+(my/20)*20;
                al_draw_rectangle(mpx+1, mpy, mpx+21, mpy+20, mColor.Red, gridline_size-1);
             }
-
 
             int syt = select_window_text_y;
             int tl = 3; // text lines
