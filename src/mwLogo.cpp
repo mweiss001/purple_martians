@@ -26,7 +26,7 @@ void mwLogo::initialize()
 
 void mwLogo::seed_logo()
 {
-   // outer arms start and end pos are all fixed
+   // outer arms start and end pos are fixed
    points[0][0] = -200;
    points[0][1] = 0;
    points[0][6] = -200;
@@ -47,11 +47,14 @@ void mwLogo::seed_logo()
    points[5][6] = 200;
    points[5][7] = 200;
 
+
    // outer arm (spline 0) control points
    points[0][2] = -115;
    points[0][3] = -93;
    points[0][4] = -105;
    points[0][5] = -169;
+
+
 
    // inner arm (spline 2) control points
    points[2][0] = -170;
@@ -62,6 +65,7 @@ void mwLogo::seed_logo()
    points[2][5] = -147;
    points[2][6] = -91;
    points[2][7] = -131;
+
 
    // 'D' has only 1 spline, start point and first control point are mirrored in the y axis
    points[8][0] = -70;
@@ -83,7 +87,7 @@ void mwLogo::seed_logo()
 
 // they meet at the lower right corner of M and the upper left corner of W
 // that spot is the origin (0, 0) and also the center of the entire grid
-// this makes scaling easy as I can mutlipy all the values by a scaler
+// this makes scaling easy as I can multiply all the values by a scaler
 // or just all the x or y values
 
 
@@ -93,13 +97,13 @@ void mwLogo::fill_logo()
    // --- outer arms ---
    // mirror spline 0 to 1, 4, 5
 
-   // get control points from spline 0
+   // get control point offsets from spline 0 (relative to point 0)
    float cp1x = points[0][0] - points[0][2];
    float cp1y = points[0][1] - points[0][3];
    float cp2x = points[0][0] - points[0][4];
    float cp2y = points[0][1] - points[0][5];
 
-   // apply to other splines
+   // apply offsets other splines
    points[1][2] = points[1][0] + cp1x;
    points[1][3] = points[1][1] - cp1y;
    points[1][4] = points[1][0] + cp2x;
@@ -118,13 +122,13 @@ void mwLogo::fill_logo()
    // --- inner arms ---
    // mirror spline 2 to 3, 6, 7
 
-   // get inner arm offsets from outer arm
-   float ia1x = points[0][0] - points[2][0]; // inner arm x1
-   float ia1y = points[0][1] - points[2][1]; // inner arm y1
-   float ia2x = points[0][0] - points[2][6]; // inner arm x2
-   float ia2y = points[0][1] - points[2][7]; // inner arm y2
+   // get spline 2 (inner arm seed) offsets relative to spline 0 (outer arm seed) p0
+   float ia1x = points[0][0] - points[2][0]; // inner arm p01
+   float ia1y = points[0][1] - points[2][1]; // inner arm p0y
+   float ia2x = points[0][0] - points[2][6]; // inner arm p3x
+   float ia2y = points[0][1] - points[2][7]; // inner arm p3x
 
-   // get inner arm control points
+   // get inner arm control point offsets relative to spline 2 p0
    cp1x = points[2][0] - points[2][2]; // inner arm x1
    cp1y = points[2][1] - points[2][3]; // inner arm y1
    cp2x = points[2][0] - points[2][4]; // inner arm x2
@@ -603,56 +607,85 @@ void mwLogo::spline_test()
 }
 
 
-void mwLogo::redraw_spline(int s)
+void mwLogo::redraw_spline(int s, int sxc, int syc)
 {
-   fill_logo();
-   draw_logo(200, 200, 1.0, 1.0);
-   al_draw_textf(mFont.pr8, mColor.pc[15], 100, 412, 0, "current spline:%d -- Change with [UP] and [DOWN]", s);
+   // gridlines every 20
+   for (int i=-200; i<=200; i+=20)
+   {
+      al_draw_line(sxc+i, syc-200, sxc+i, syc+200, mColor.pc[15+160], 0);
+      al_draw_line(sxc-200, syc+i, sxc+200, syc+i, mColor.pc[15+160], 0);
+   }
 
+   // gridlines every 100
+   for (int i=-200; i<=200; i+=100)
+   {
+      al_draw_line(sxc+i, syc-220, sxc+i, syc+200, mColor.White, 0);
+      al_draw_textf(mFont.pixl, mColor.pc[15], sxc+i, syc-232, ALLEGRO_ALIGN_CENTRE, "%+d", i);
+      al_draw_line(sxc-220, syc+i, sxc+200, syc+i, mColor.White, 0);
+      al_draw_textf(mFont.pixl, mColor.pc[15], sxc-234, syc+i-6, ALLEGRO_ALIGN_CENTRE, "%+4d", i);
+   }
+
+   draw_logo(sxc, syc, 1.0, 1.0);
+
+
+   // current spline
+   al_draw_textf(mFont.pr8, mColor.pc[15], sxc-200, syc+212, 0, "current spline:%d -- Change with [UP] and [DOWN]", s);
    for (int i=0; i<8; i+=2)
    {
-      al_draw_circle(points[s][i]+200, points[s][i+1]+200, 4, mColor.pc[11], 1);
-      al_draw_textf(mFont.pr8, mColor.pc[15], 100, 420+i*4, 0, "x:%-4.0f y:%-4.0f", points[s][i], points[s][i+1] );
+      // draw green circles on control points
+      al_draw_circle(points[s][i]+sxc, points[s][i+1]+syc, 4, mColor.pc[11], 1);
+
+      // draw info for current spline
+      al_draw_textf(mFont.pr8, mColor.pc[15], sxc-200, syc+220+i*4, 0, "x:%-4.0f y:%-4.0f", points[s][i], points[s][i+1] );
    }
 }
 
 void mwLogo::spline_adjust()
 {
-   al_show_mouse_cursor(mDisplay.display);
+   // spline center
+   int sxc = 400;
+   int syc = 400;
 
+   al_show_mouse_cursor(mDisplay.display);
    int current_spline = 0;
-//   seed_mdw();
-//   fill_mdw();
    int quit = 0;
    while (!quit)
    {
       al_clear_to_color(al_map_rgb(0,0,0));
-      redraw_spline(current_spline);
-      al_flip_display();
-      mEventQueue.proc(1);
-
-      int mx = mInput.mouse_x-200;
-      int my = mInput.mouse_y-200;
+      redraw_spline(current_spline, sxc, syc);
+      int mx = mInput.mouse_x-sxc;
+      int my = mInput.mouse_y-syc;
       for (int i=0; i<8; i+=2)
       {
-         int px = points[current_spline][i];
+         int px = points[current_spline][i+0];
          int py = points[current_spline][i+1];
          if ((mx > px-4) && (mx < px+4) && (my > py-4) && (my < py+4))
          {
-            al_draw_circle(points[current_spline][i]+200, points[current_spline][i+1]+200, 6, mColor.pc[10], 2);
+            // red circle to show hovered point
+            al_draw_circle(points[current_spline][i]+sxc, points[current_spline][i+1]+syc, 6, mColor.pc[10], 2);
             while (mInput.mouse_b[1][0])
             {
+               // adjust points with mouse position
+               points[current_spline][i+0] = mInput.mouse_x-sxc;
+               points[current_spline][i+1] = mInput.mouse_y-syc;
+
+               // copy to other splines
+               fill_logo();
+
                al_clear_to_color(al_map_rgb(0,0,0));
-               redraw_spline(current_spline);
-               al_draw_circle(points[current_spline][i]+200, points[current_spline][i+1]+200, 6, mColor.pc[10], 3);
+               redraw_spline(current_spline, sxc, syc);
+
+               // red circle to show point being adjusted
+               al_draw_circle(points[current_spline][i]+sxc, points[current_spline][i+1]+syc, 6, mColor.pc[10], 3);
+
                al_flip_display();
                mEventQueue.proc(1);
-
-               points[current_spline][i] = mInput.mouse_x-200;
-               points[current_spline][i+1] = mInput.mouse_y-200;
             }
          }
       }
+
+      al_flip_display();
+      mEventQueue.proc(1);
 
       if (mInput.key[ALLEGRO_KEY_UP][3])
       {
@@ -664,11 +697,7 @@ void mwLogo::spline_adjust()
          if (current_spline == 2) current_spline = 0;
          else if (current_spline == 8) current_spline = 2;
       }
-      while ((mInput.key[ALLEGRO_KEY_ESCAPE][0]) || (mInput.mouse_b[2][0]))
-      {
-         mEventQueue.proc(1);
-         quit = 1;
-      }
+      if ((mInput.key[ALLEGRO_KEY_ESCAPE][3]) || (mInput.mouse_b[2][3])) quit = 1;
    }
 }
 

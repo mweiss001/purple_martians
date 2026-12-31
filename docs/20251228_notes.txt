@@ -66886,6 +66886,84 @@ pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session
 pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261223_km m@purplemartians.org:dev/purple_martians/session_import
 pscp -r -pw zaiden \\x\mw\docs\aa_mdw_programs\pm\aa_session_backup_2026\session_backup_20261226_lkzm m@purplemartians.org:dev/purple_martians/session_import
 
+deploy to alien, scat, e6430, d5414
+seems to work well
+alien first return to overworld did not look right, second was fine
+
+
+2026-12-30 08:31:44
+
+I am returning to docs...
+perl script for dcd..done and docs updates
+
+do netgame control and monitoring
+
+
+2026-12-30 12:27:04 I have been at it for 4 hours
+
+it looks great, I have many pictures...
+
+I am not even though debug overlay yet....
+
+I still need to do the client debug grid and the server and client controls
+
+2026-12-30 13:19:14
+done client debug grid and the server and client controls
+
+wow, that was a lot
+
+I have not even touched on the other thing...server remote control
+
+Should I make that its own file?
+
+
+
+ffmpeg -i input.mp4 -an -c:v copy output.mp4
+
+ffmpeg -i logo.mp4 -an -c:v copy logona.mp4
+
+pscp -pw zaiden m@192.168.1.142:dev/purple_martians/*.mp4  c:\pm\
+
+old
+
+<div style="text-align: left;"><video src="../assets/img/logo.mp4" poster="../assets/img/logo1.png" controls width="800" height="600" preload="auto"></video></div>
+
+test server file transfer..works like it should
+
+
+2026-12-30 19:06:43
+
+I have done a lot more on the web pages...but there is still so much to do...
+
+I really think I have all the bugs squashed...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

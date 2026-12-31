@@ -34,7 +34,7 @@ class mwLogo
    int splash_screen_done = 0;
 
    void spline_test();
-   void redraw_spline(int s);
+   void redraw_spline(int s, int cx, int cy);
    void spline_adjust();
 
 };

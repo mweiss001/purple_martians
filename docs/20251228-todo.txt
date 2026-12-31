@@ -20,6 +20,9 @@ BUGS!!
 
 
 
+
+
+
 -----------------------------
 STEAM
 -----------------------------
@@ -44,19 +47,27 @@ level editor main menu
 -------------------------------------------
 code documentation web pages
 -------------------------------------------
-update sections:
-level done: many changes
-I want the logo docs to be much better
-with lots of diagrams, text just does not cut it...
-
-start with one page and just go through them all...
-
 
 done:
 -----------
+How many levels should I say on main page?  "Over 70 fun and challenging levels"
+
+39 - main
+16 - extra
+8  - training
+2  - pvp
+14 - dev demo
+
+47 - main train
+54 - main extra
+62 - main train extra
+64 - main train extra pvp
+78 - all
+Lets go with 60...or I could just leave it at 70...
+
+
 
 redo the about page with CLION..done
-
 block_flags
 tiles
 level_array
@@ -80,28 +91,32 @@ netgame_server_setup
 netgame_join
 netgame_ping
 netgame_config
+netgame_control_and_monitoring
+rolling average
+logo
+items (done but not linked)
 
 
 to do:
 ------------
-logo (still valid, but I want to redo it with many pictures)
-level done (this is huge!)
-items (not linked)
-rolling average (not linked)
-netgame_control_and_monitoring
+level done / transitions (this is huge!)
+server remote control (not even started)
+
+level data
+how the database works
+sessions
+savegames
 
 
+update history
 
+do something to show off the sessions pages
 
+make a demo video
 
-
-
-
-
-
-
-
-
+load live ubuntu
+download game and join server
+show session after on another machine
 
 
 
@@ -119,51 +134,18 @@ netgame_control_and_monitoring
 linux 
 ----------------------------------------------------
 
+
 figure out linux version
 - appimage?
 can linux have desktop launcher icon?
-can linux run saved files with associations like windows
-I am pretty happy with the way I have it now...
+can linux run saved files with associations like windows?
 
-build a u20 or u22 machine to do linux releases
+Bottom line, I am pretty happy with the way I have it now...
+-------------------------------------------------------------
+
+build a u20 or u22 machine to do linux releases...or don't and just stay with u24...
 
 figure out how to do clion and cmake on linux
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -181,19 +163,6 @@ make mines tossable
 also level 60 bomb toss
 then make demos for both
 
-take these out of extra area, make them stand alone levels
-does not work, If they are not in an area they will not show in overworld
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -208,6 +177,11 @@ at the very simplest:
 A pair of vertical or horizontal lines
 when passing through it you instantly jump to the other line
 ------------------------------------------------
+
+
+
+
+
 
 
 ------------------------------------------------
@@ -338,8 +312,6 @@ why am i scared of 8K? I do server client file transfer all the time
 
 in level editor, when loading new level and cancelling, new level is loaded anyway
 don't know if it is possible to fix, I think the visual preview loads the level...
-
-
 
 
 I want to make my own custom file dialogs

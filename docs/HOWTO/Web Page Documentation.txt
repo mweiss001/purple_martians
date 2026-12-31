@@ -62,41 +62,43 @@ win_copy_to_pmh.bat html_copy_html
 
 
 20261214
------------------
-
+----------------
 Web pages are now all in the dir 'web' and 'docs' is back to having all my doc stuff
 
 many more changes
 
+The 'Detailed Code Descriptions' are in the folder: 'web\dcd'
 
 
+To run the perl scripts:
+- navigate to the dcd folder: 'cd C:\pm\web\dcd'
+- preface all perl scripts with: 'C:\Strawberry\perl\bin\perl.exe'
 
 
+new footer:
+-------------------------
+edit 'new_footer.txt'
+C:\Strawberry\perl\bin\perl.exe update_footer.pl 
+replaces the footer section with the contents of the file 'new_footer.txt' in every .html file
 
 
+new lhs nav:
+-------------------------
+edit 'new_lhs_nav.txt'
+C:\Strawberry\perl\bin\perl.exe update_lhs_nav.pl 
+replaces the lhs nav section with the contents of the file 'new_lhs_nav.txt' in every .html file
 
 
+show all mh7 tags
+------------------
+C:\Strawberry\perl\bin\perl.exe mh7.pl
+shows where all mh7 tags are in all .html files
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+make toc from mh7 tags
+------------------
+'make_toc.pl'
+C:\Strawberry\perl\bin\perl.exe make_toc.pl
+Iterates all .html files and makes a TOC at the top of each based on mh7 tags in that file.
 
 
